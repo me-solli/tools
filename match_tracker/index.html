@@ -8156,18 +8156,26 @@ button[title*="löschen" i]:hover{
 </nav>
 <script>
 function matchTrackerNavigate(section){
+  const navLinks=[...document.querySelectorAll(".app-bottom-nav a")]
+  navLinks.forEach(link=>{
+    const active=section==="login"?link.getAttribute("href")==="#login":link.getAttribute("href")==="#nextGameCard"
+    link.classList.toggle("active",active)
+    link.setAttribute("aria-current",active?"page":"false")
+  })
   if(section==="live"){
+    document.body.classList.remove("mobile-login-open")
     const liveMatch=typeof findActiveLiveMatch==="function"?findActiveLiveMatch():null
     if(liveMatch&&typeof openLiveMode==="function"){openLiveMode(liveMatch.id);return false}
     const target=document.getElementById("nextGameCard")||document.getElementById("matches")
     target?.scrollIntoView({behavior:"smooth",block:"start"})
     return false
   }
+  document.body.classList.add("mobile-login-open")
   history.replaceState(null,"",location.pathname+location.search+"#login")
   document.querySelector(".team-hub")?.scrollIntoView({behavior:"smooth",block:"start"})
   return false
 }
-document.addEventListener("DOMContentLoaded",()=>{if(location.hash==="#login")document.querySelector(".team-hub")?.scrollIntoView({behavior:"smooth",block:"start"})})
+document.addEventListener("DOMContentLoaded",()=>{if(location.hash==="#login"){document.body.classList.add("mobile-login-open");matchTrackerNavigate("login")}})
 </script>
 <script>
 
@@ -14483,8 +14491,6 @@ document.addEventListener("visibilitychange", () => {
 </div>
 
 <footer class="footer">
-  <a href="spielplan.html">Spielplan</a> ·
-  <a href="team.html">Team & Kader</a> ·
   <a href="impressum.html">Impressum</a> · 
   <a href="datenschutz.html">Datenschutz</a>
   <div style="margin-top:8px;font-size:10px;opacity:.55;">Interne Version</div>

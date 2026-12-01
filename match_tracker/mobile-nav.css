@@ -2,6 +2,19 @@
 .app-bottom-nav{display:none}
 @media(max-width:780px){
   body.has-bottom-nav{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+  body.has-bottom-nav:not(.mobile-login-open) .app>.sidebar{display:none!important}
+  body.has-bottom-nav:not(.mobile-login-open) .app .matches-panel,
+  body.has-bottom-nav:not(.mobile-login-open) .app .calendar-panel,
+  body.has-bottom-nav:not(.mobile-login-open) .app #reactionLightBox,
+  body.has-bottom-nav:not(.mobile-login-open) .app .scorer-panel,
+  body.has-bottom-nav:not(.mobile-login-open) .app #toolsPanel{display:none!important}
+  body.has-bottom-nav.mobile-login-open .app>.sidebar{display:block!important;width:100%!important;margin:0!important}
+  body.has-bottom-nav.mobile-login-open .app .main,
+  body.has-bottom-nav.mobile-login-open .app .matches-panel,
+  body.has-bottom-nav.mobile-login-open .app .calendar-panel,
+  body.has-bottom-nav.mobile-login-open .app #reactionLightBox,
+  body.has-bottom-nav.mobile-login-open .app .scorer-panel,
+  body.has-bottom-nav.mobile-login-open .app #toolsPanel{display:none!important}
   .app-bottom-nav{
     position:fixed;z-index:5000;left:50%;bottom:max(9px,env(safe-area-inset-bottom));transform:translateX(-50%);
     display:flex;align-items:stretch;gap:3px;width:min(440px,calc(100% - 24px));padding:6px;
@@ -16,5 +29,6 @@
   .app-bottom-nav a span:first-child{font-size:16px;line-height:1}
   .app-bottom-nav a.active{background:#1c3b25;color:#efffae;box-shadow:inset 0 0 0 1px #638845}
   .app-bottom-nav a:focus-visible{outline:2px solid #a8d66a;outline-offset:1px}
+  .app-bottom-nav a:active{background:#1c3b25;color:#efffae}
   .nav{display:none!important}
 }
