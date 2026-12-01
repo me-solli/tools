@@ -52,6 +52,11 @@ main{margin-top:0}
 label{color:#c5d2d7}
 .has-bottom-nav select{color-scheme:dark}
 .has-bottom-nav select,.filters select{background:#1b2931;color:#eef7fa;border-color:rgba(180,220,232,.16)}
+.segmented{padding:4px;border:1px solid rgba(180,220,232,.14);border-radius:12px;background:#17232a;box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
+.segmented button{border:1px solid transparent;border-radius:8px;color:#c4d0d5;background:transparent;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.segmented button:hover{background:rgba(88,224,255,.07);color:#eaf8fb}
+.segmented button.active{border-color:rgba(185,239,103,.38);background:rgba(185,239,103,.13);color:#caff80;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+.segmented button:focus-visible{outline:2px solid #58e0ff;outline-offset:2px}
 
 /* Match center and roster panels follow the home page's readable dark cards. */
 .roster-card,.summary-card,.match-card,.loading,.empty,.error{
