@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 54" preserveAspectRatio="none">
+  <defs><linearGradient id="chip" x2="0" y2="1"><stop stop-color="#203627"/><stop offset="1" stop-color="#111b14"/></linearGradient></defs>
+  <rect x="1" y="1" width="218" height="52" rx="12" fill="url(#chip)" stroke="#35563a" stroke-width="2"/>
+  <path d="M12 2h44" stroke="#d8f36a" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+  <path d="m188 2 30 30v3L185 2Z" fill="#d8f36a" fill-opacity=".06"/>
+</svg>

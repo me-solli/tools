@@ -1,9 +1,19 @@
-const CACHE_VERSION = "mt-cache-v4"
+const CACHE_VERSION = "mt-cache-v6"
 const APP_SHELL = [
   "./",
   "./index.html",
   "./spielplan.html",
   "./team.html",
+  "./ui-theme.css",
+  "./img/ui/frame-card.svg",
+  "./img/ui/frame-dark.svg",
+  "./img/ui/bar-matchday.svg",
+  "./img/ui/button-primary.svg",
+  "./img/ui/button-secondary.svg",
+  "./img/ui/nav-active.svg",
+  "./img/ui/score-chip.svg",
+  "./img/ui/chip-dark.svg",
+  "./img/ui/divider-pitch.svg",
   "./manifest.json"
 ]
 

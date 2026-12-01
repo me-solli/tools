@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="button" x2="0" y2="1"><stop stop-color="#248653"/><stop offset="1" stop-color="#105b39"/></linearGradient>
+    <linearGradient id="shine" x2="1"><stop stop-color="#d8f36a"/><stop offset="1" stop-color="#d8f36a" stop-opacity="0"/></linearGradient>
+  </defs>
+  <path d="M15 1h210q14 0 14 14v34q0 14-14 14H15Q1 63 1 49V15Q1 1 15 1Z" fill="url(#button)" stroke="#0d4f32" stroke-width="2"/>
+  <path d="M16 3h112" stroke="url(#shine)" stroke-width="2" stroke-linecap="round"/>
+  <path d="m192 2 45 45v2L190 2Z" fill="#fff" fill-opacity=".045"/>
+  <path d="M12 12v40" stroke="#d8f36a" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+</svg>

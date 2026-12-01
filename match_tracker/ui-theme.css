@@ -1,0 +1,131 @@
+/* Shared Match Tracker component skin. All labels and controls remain HTML. */
+:root{
+  --ui-ink:#17251c;
+  --ui-muted:#6d7c71;
+  --ui-line:#dce7dc;
+  --ui-green:#177b4e;
+  --ui-forest:#102017;
+  --ui-lime:#d8f36a;
+}
+
+button.primary,
+.primary,
+.match-report-button:not(.secondary),
+.quickbar-button.primary{
+  color:#f7fff6!important;
+  border:1px solid #0d5133!important;
+  background-color:#145f3c!important;
+  background-image:url("./img/ui/button-primary.svg")!important;
+  background-size:100% 100%!important;
+  box-shadow:0 4px 11px rgba(14,79,49,.16)!important;
+}
+
+button.secondary,
+.secondary,
+.quickbar-button,
+.match-report-button{
+  color:#254a34!important;
+  border:1px solid #cbdccb!important;
+  background-color:#f2f7f1!important;
+  background-image:url("./img/ui/button-secondary.svg")!important;
+  background-size:100% 100%!important;
+  box-shadow:0 2px 6px rgba(30,60,37,.055)!important;
+}
+
+.panel,.sidebar-section,.roster-card,.summary-card,.match-card{
+  background-color:#fff;
+  background-image:url("./img/ui/frame-card.svg")!important;
+  background-size:100% 100%!important;
+  background-repeat:no-repeat!important;
+}
+
+.matches-panel-head,.calendar-head,.roster-head{
+  background-color:#101a14!important;
+  background-image:url("./img/ui/bar-matchday.svg")!important;
+  background-size:100% 100%!important;
+  background-repeat:no-repeat!important;
+  border:0!important;
+  border-radius:12px;
+  padding:12px 14px!important;
+}
+
+.matches-panel-head .panel-title,
+.matches-panel-head .panel-eyebrow,
+.matches-panel-head .panel-live-dot,
+.calendar-head .calendar-title,
+.roster-head h2{
+  color:#f6fff4!important;
+}
+
+.matches-panel-head .panel-eyebrow,
+.roster-head .eyebrow{
+  color:var(--ui-lime)!important;
+}
+
+.last-recap-score{
+  color:#e8f7b0!important;
+  border-color:#477a42!important;
+  background-color:#122017!important;
+  background-image:url("./img/ui/score-chip.svg")!important;
+  background-size:100% 100%!important;
+}
+
+.last-matchday-card{
+  border-color:#31553a!important;
+  background-color:#101a14!important;
+  background-image:url("./img/ui/frame-dark.svg")!important;
+  background-size:100% 100%!important;
+  box-shadow:0 12px 30px rgba(11,28,16,.22)!important;
+}
+.last-matchday-head{background:transparent!important;border-bottom:1px solid rgba(200,238,156,.12)!important}
+.last-matchday-kicker,.last-matchday-title,.last-matchday-date{color:#f2f7ef!important}
+.last-matchday-kicker{color:#d8f36a!important}
+.last-matchday-count{background:#203627!important;border-color:#446c43!important;color:#e5f4b4!important}
+.last-recap-match{background:rgba(15,26,19,.78)!important;border-bottom-color:rgba(196,228,185,.12)!important}
+.last-recap-team{color:#f2f7ef!important}
+.last-recap-meta,.last-recap-eventline{color:#b5c3b6!important}
+.last-recap-score{background-color:#101a14!important;background-image:url("./img/ui/score-chip.svg")!important;background-size:100% 100%!important;border-color:#477a42!important;color:#e8f7b0!important}
+.last-event-pill{background-color:#132019!important;background-image:url("./img/ui/chip-dark.svg")!important;background-size:100% 100%!important;border-color:#35563a!important;color:#e1ebdf!important}
+.last-recap-no-photo{color:#aab8aa!important}
+.last-recap-photo-lock{background:#19261c!important;border-color:#35563a!important;color:#eff8ed!important}
+.last-recap-photo-lock-text strong{color:#e8f7b0!important}.last-recap-photo-lock-text small{color:#b5c3b6!important}
+
+.last-event-pill,.venue,.count,.scorer-goal-count{
+  border-color:#d6e5d4!important;
+  background-image:url("./img/ui/button-secondary.svg");
+  background-size:100% 100%;
+}
+
+.section-title::after,.panel-eyebrow::after{
+  background-image:url("./img/ui/divider-pitch.svg");
+  background-size:100% 100%;
+  background-repeat:no-repeat;
+}
+
+.team-chip-full.active,
+.team-chip.active,
+.app-bottom-nav a.active,
+.nav a[aria-current=page]{
+  background-color:#122017!important;
+  background-image:url("./img/ui/nav-active.svg")!important;
+  background-size:100% 100%!important;
+  color:#efffae!important;
+}
+
+.player,.match,.team-chip-full,.team-chip,.stat-row{
+  border-color:var(--ui-line)!important;
+}
+.team-chip-full:not(.active),.team-chip:not(.active),#scorerRanking>.stat-row,.player{
+  background-image:url("./img/ui/button-secondary.svg")!important;
+  background-size:100% 100%!important;
+}
+
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
+  outline:3px solid rgba(95,160,63,.42)!important;
+  outline-offset:2px!important;
+}
+
+@media(max-width:780px){
+  .matches-panel-head,.calendar-head,.roster-head{padding:10px 11px!important;border-radius:10px}
+  .panel,.sidebar-section,.roster-card,.summary-card,.match-card{background-size:cover}
+}
