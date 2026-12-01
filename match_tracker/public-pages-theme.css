@@ -46,7 +46,8 @@ body.has-bottom-nav{
 .hero-badge .pulse{width:8px;height:8px;border-radius:50%;background:#b9ef67;box-shadow:0 0 12px rgba(185,239,103,.56)}
 
 .nav a{border-color:rgba(180,220,232,.12);background:rgba(13,21,27,.88);color:#dbe7eb;box-shadow:0 3px 12px rgba(0,0,0,.14)}
-.nav a:hover,.nav a[aria-current=page]{border-color:rgba(88,224,255,.30);background:rgba(88,224,255,.08);color:#8ceaff}
+.nav a:hover{border-color:rgba(88,224,255,.30);background:rgba(88,224,255,.08);color:#8ceaff}
+.nav a[aria-current=page]{border-color:rgba(184,201,158,.42);background:rgba(184,201,158,.13);color:#dbe7c9}
 main{margin-top:0}
 .intro h1{color:#f4f8fa}
 .intro p{color:#b4c3ca}
@@ -57,7 +58,7 @@ label{color:#c5d2d7}
 .segmented{padding:4px;border:1px solid rgba(180,220,232,.14);border-radius:12px;background:#17232a;box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
 .segmented button{border:1px solid transparent;border-radius:8px;color:#c4d0d5;background:transparent;transition:background .15s ease,border-color .15s ease,color .15s ease}
 .segmented button:hover{background:rgba(88,224,255,.07);color:#eaf8fb}
-.segmented button.active{border-color:rgba(185,239,103,.38);background:rgba(185,239,103,.13);color:#caff80;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+.segmented button.active{border-color:rgba(184,201,158,.42);background:rgba(184,201,158,.13);color:#dbe7c9;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
 .segmented button:focus-visible{outline:2px solid #58e0ff;outline-offset:2px}
 
 /* Match center and roster panels follow the home page's readable dark cards. */
@@ -83,10 +84,10 @@ label{color:#c5d2d7}
 .section-heading .section-title{flex:1;min-width:0;margin:0;color:#f1f7f9}
 .section-heading .section-title::before{content:"";flex:0 0 4px;width:4px;height:22px;border-radius:99px;background:linear-gradient(180deg,#b9ef67,#58e0ff)}
 .section-heading .section-count{flex:0 0 auto;padding:6px 10px;border:1px solid rgba(185,239,103,.20);border-radius:999px;background:rgba(185,239,103,.07);color:#caff80;font-size:10px;font-weight:800;white-space:nowrap}
-.match-card.upcoming{border-color:rgba(185,239,103,.20);background:linear-gradient(115deg,rgba(185,239,103,.075),transparent 42%),linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),rgba(13,21,27,.96)}
-.match-card.upcoming .datebox{border-color:rgba(185,239,103,.22);background:rgba(185,239,103,.06)}
-.match-card.upcoming .datebox span{color:#caff80}
-.match-card.upcoming .result.scheduled{border-color:rgba(185,239,103,.24);background:rgba(185,239,103,.09);color:#d2ff9a}
+.match-card.upcoming{border-color:rgba(184,201,158,.22);background:linear-gradient(115deg,rgba(184,201,158,.065),transparent 42%),linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),rgba(13,21,27,.96)}
+.match-card.upcoming .datebox{border-color:rgba(184,201,158,.25);background:rgba(184,201,158,.07)}
+.match-card.upcoming .datebox span{color:#dbe7c9}
+.match-card.upcoming .result.scheduled{border-color:rgba(184,201,158,.28);background:rgba(184,201,158,.10);color:#dbe7c9}
 .footer{border-color:rgba(255,255,255,.1);color:#a6b4bb}
 .footer a:hover{color:#b9ef67}
 
@@ -114,6 +115,6 @@ label{color:#c5d2d7}
   .section-heading .section-title{font-size:11px;letter-spacing:.11em}
   .section-heading .section-count{padding:5px 8px;font-size:9px}
   .match-card{min-height:72px;padding:10px;border-radius:15px}
-  .match-card.upcoming{box-shadow:inset 3px 0 0 rgba(185,239,103,.72),0 12px 28px rgba(0,0,0,.26)}
+  .match-card.upcoming{box-shadow:inset 3px 0 0 rgba(184,201,158,.72),0 12px 28px rgba(0,0,0,.26)}
   .match-card.upcoming .result.scheduled{min-height:38px;display:grid;place-items:center}
 }
