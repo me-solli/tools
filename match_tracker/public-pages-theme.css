@@ -40,8 +40,8 @@ body.has-bottom-nav{
 .hero-banner-img::after{content:"";position:absolute;z-index:3;inset:0 0 auto;height:2px;pointer-events:none;background:#b8c99e;opacity:.86}
 .hero-overlay{position:relative;z-index:2;height:100%;padding:0 22px;display:flex;align-items:center;justify-content:space-between}
 .hero-brand{padding:0;background:transparent}
-.hero-kicker{margin:0 0 6px;color:#d9d2e8;font-size:8px;font-weight:850;letter-spacing:.25em;line-height:1;text-transform:uppercase}
-.hero-title{color:#d9d2e8;font-size:28px;font-weight:850;letter-spacing:-.045em;line-height:1;text-shadow:none}
+.hero-kicker{margin:0 0 5px;color:#d9d2e8;font-size:8px;font-weight:700;letter-spacing:.18em;line-height:1;text-transform:uppercase}
+.hero-title{color:#d9d2e8;font-size:29px;font-weight:720;letter-spacing:-.012em;line-height:1.08;text-shadow:none}
 .hero-badge{display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid rgba(88,224,255,.14);border-radius:999px;background:rgba(9,18,24,.76);color:#eaf3f6;font-size:9px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
 .hero-badge .pulse{width:8px;height:8px;border-radius:50%;background:#b9ef67;box-shadow:0 0 12px rgba(185,239,103,.56)}
 
@@ -95,7 +95,7 @@ label{color:#c5d2d7}
   .hero-banner-img{height:78px;border-radius:14px}
   .hero-overlay{padding:0 14px}
   .hero-kicker{font-size:7px;margin-bottom:4px}
-  .hero-title{font-size:23px}
+  .hero-title{font-size:24px}
   .hero-badge{padding:6px 9px;font-size:8px}
 }
 @media(max-width:700px){
