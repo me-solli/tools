@@ -15,6 +15,8 @@
   body.has-bottom-nav.mobile-login-open .app #reactionLightBox,
   body.has-bottom-nav.mobile-login-open .app .scorer-panel,
   body.has-bottom-nav.mobile-login-open .app #toolsPanel{display:none!important}
+  body.has-bottom-nav.mobile-login-open .matchday-header-panel .topbar,
+  body.has-bottom-nav.mobile-login-open .matchday-header-panel .weather-bar{display:none!important}
   .app-bottom-nav{
     position:fixed;z-index:5000;left:50%;bottom:max(9px,env(safe-area-inset-bottom));transform:translateX(-50%);
     display:flex;align-items:stretch;gap:3px;width:min(440px,calc(100% - 24px));padding:6px;

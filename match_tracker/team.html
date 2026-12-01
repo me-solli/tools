@@ -18,7 +18,7 @@
     @media(max-width:360px){.players{grid-template-columns:1fr}}
   </style>
   <link rel="stylesheet" href="./mobile-nav.css">
-  <link rel="stylesheet" href="./public-pages-theme.css?v=16">
+  <link rel="stylesheet" href="./public-pages-theme.css?v=17">
 </head>
 <body class="has-bottom-nav">
   <div class="hero-wrap"><header class="hero-banner-img"><div class="hero-overlay"><div class="hero-brand"><div><div class="hero-kicker">MATCHDAY • TEAM MANAGEMENT</div><div class="hero-title">Match Tracker</div></div></div><div class="hero-badge"><span class="pulse" aria-hidden="true"></span><span>Jugendfußball</span></div></div></header></div>
@@ -37,9 +37,11 @@
     <a href="index.html#login"><span aria-hidden="true">↪</span><span>Login</span></a>
   </nav>
   <main>
-    <section class="intro">
-      <div><div class="eyebrow">Mannschaft · öffentlich</div><h1>Team & Kader</h1><p>Die Spielerinnen und Spieler unserer Mannschaften auf einen Blick.</p></div>
-      <div class="team-picker"><label for="teamSelect">Mannschaft auswählen</label><select id="teamSelect" disabled><option>Kader werden geladen …</option></select></div>
+    <section class="team-toolbar" aria-label="Teamübersicht">
+      <section class="intro">
+        <div><div class="eyebrow">Mannschaft · öffentlich</div><h1>Team & Kader</h1><p>Die Spielerinnen und Spieler unserer Mannschaften auf einen Blick.</p></div>
+        <div class="team-picker"><label for="teamSelect">Mannschaft auswählen</label><select id="teamSelect" disabled><option>Kader werden geladen …</option></select></div>
+      </section>
     </section>
     <section class="roster" id="roster" aria-live="polite"><div class="loading">Kader werden geladen …</div></section>
   </main>

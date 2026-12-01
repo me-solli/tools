@@ -105,6 +105,11 @@ label{color:#c5d2d7}
   .plan-page .hero-banner-img{border-radius:14px 14px 0 0;border-bottom:0}
   .plan-page .plan-toolbar{margin:0 auto 22px;padding-top:14px;border-top:0;border-radius:0 0 17px 17px}
   .plan-toolbar{margin:14px 0 22px;padding:16px 12px 10px;border:1px solid rgba(180,220,232,.12);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),rgba(13,21,27,.94);box-shadow:0 14px 34px rgba(0,0,0,.22),0 1px 0 rgba(255,255,255,.025) inset}
+  .team-toolbar{margin:14px 0 16px;padding:16px 12px 13px;border:1px solid rgba(180,220,232,.12);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),rgba(13,21,27,.94);box-shadow:0 14px 34px rgba(0,0,0,.22),0 1px 0 rgba(255,255,255,.025) inset}
+  .team-toolbar .intro{margin:0;gap:14px}
+  .team-toolbar .intro h1{font-size:30px}
+  .team-toolbar .team-picker{width:100%;flex-basis:auto}
+  .team-toolbar .team-picker select{height:42px;border-radius:9px;background:rgba(255,255,255,.025);border-color:rgba(180,220,232,.10)}
   .plan-toolbar .intro{margin:0 2px 13px}
   .plan-toolbar .intro h1{font-size:30px}
   .plan-toolbar .filters{display:grid;grid-template-columns:1fr;gap:7px;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
