@@ -8058,7 +8058,7 @@ button[title*="löschen" i]:hover{
   <div class="main">
 
   <div id="saveStatus" style="font-size:12px;opacity:.7;margin-top:-10px;margin-bottom:10px"></div>
-  <div class="mobile-start-heading" aria-hidden="true"><div class="mobile-start-eyebrow">MATCHDAY · ÖFFENTLICH</div><h1>Startseite</h1></div>
+  <div class="mobile-start-heading"><div class="mobile-start-heading-top"><div><div class="mobile-start-eyebrow">MATCHDAY · ÖFFENTLICH</div><h1>Startseite</h1></div><button id="pushSubscribeButton" class="push-subscribe-button" type="button" onclick="toggleMatchPushNotifications()"><span aria-hidden="true">🔔</span><span id="pushSubscribeLabel">Aktivieren</span></button></div><p id="pushNotificationStatus" class="push-notification-status" aria-live="polite">Spielbeginn · Tore · Endstand</p></div>
   <div id="teamQuickBar" class="matchday-quickbar" aria-label="Trainer-Zentrale Schnellzugriff"></div>
   <div id="nextGameCard"></div>
   <div id="lastMatchdayCard" class="last-matchday-wrap"></div>
@@ -16127,5 +16127,87 @@ body.has-bottom-nav::before{display:none !important}
 .matchday-header-panel .hero-title{font-size:29px !important;line-height:1.08 !important}
 @media(max-width:620px){.matchday-header-panel .hero-title{font-size:24px !important}}
 </style>
+<script>
+let matchPushKey=null
+function setPushMessage(message,isError=false){
+  const status=document.getElementById("pushNotificationStatus")
+  if(status){status.textContent=message;status.classList.toggle("error",isError)}
+}
+function setPushButton(label,disabled=false){
+  const button=document.getElementById("pushSubscribeButton"),text=document.getElementById("pushSubscribeLabel")
+  if(button)button.disabled=disabled
+  if(text)text.textContent=label
+}
+function decodePushKey(key){
+  const normalized=key.replace(/-/g,"+").replace(/_/g,"/")
+  const raw=atob(normalized+"=".repeat((4-normalized.length%4)%4))
+  return Uint8Array.from(raw,char=>char.charCodeAt(0))
+}
+async function getMatchPushConfig(){
+  if(!matchPushKey){
+    const response=await fetch(API+"/push/public-key",{cache:"no-store"})
+    const result=await response.json()
+    if(!response.ok||!result.enabled||!result.publicKey)throw new Error(result.error||"Push-Mitteilungen sind gerade nicht verfügbar.")
+    matchPushKey=result.publicKey
+  }
+  return matchPushKey
+}
+async function matchPushRegistration(){
+  await navigator.serviceWorker.register("./sw.js")
+  return navigator.serviceWorker.ready
+}
+async function savePushSubscription(subscription){
+  const response=await fetch(API+"/push/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subscription:subscription.toJSON()})})
+  const result=await response.json()
+  if(!response.ok||!result.ok)throw new Error(result.error||"Anmeldung konnte nicht gespeichert werden.")
+}
+async function initializeMatchPushButton(){
+  const button=document.getElementById("pushSubscribeButton")
+  if(!button)return
+  const appleMobile=/iPhone|iPad|iPod/i.test(navigator.userAgent)
+  const installed=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true
+  if(appleMobile&&!installed){setPushButton("Zum Home-Bildschirm",true);setPushMessage("Auf dem iPhone muss Match Tracker zuerst zum Home-Bildschirm hinzugefügt und von dort geöffnet werden.");return}
+  if(!window.isSecureContext||!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
+    setPushButton("Nicht verfügbar",true);setPushMessage("Push-Mitteilungen werden von diesem Browser nicht unterstützt.",true);return
+  }
+  try{
+    const registration=await matchPushRegistration()
+    const subscription=await registration.pushManager.getSubscription()
+    if(subscription){
+      await getMatchPushConfig();await savePushSubscription(subscription)
+      setPushButton("Deaktivieren");setPushMessage("Aktiv: Spielbeginn, Tore und Endstand.")
+    }else if(Notification.permission==="denied"){
+      setPushButton("Im Browser erlauben",true);setPushMessage("Mitteilungen sind im Browser blockiert. Erlaube sie in den Website-Einstellungen.",true)
+    }else{
+      await getMatchPushConfig();setPushButton("Aktivieren");setPushMessage("Spielbeginn · Tore · Endstand")
+    }
+  }catch(error){setPushButton("Nicht verfügbar",true);setPushMessage(error.message||"Push-Mitteilungen sind gerade nicht verfügbar.",true)}
+}
+async function toggleMatchPushNotifications(){
+  const button=document.getElementById("pushSubscribeButton")
+  if(!button||button.disabled)return
+  const isDisabling=document.getElementById("pushSubscribeLabel")?.textContent==="Deaktivieren"
+  button.disabled=true
+  try{
+    // Permission must be requested during the original tap, before any async wait.
+    const permissionRequest=!isDisabling&&Notification.permission!=="granted"?Notification.requestPermission():null
+    const registration=await matchPushRegistration()
+    const existing=await registration.pushManager.getSubscription()
+    if(existing){
+      const response=await fetch(API+"/push/subscribe",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:existing.endpoint})})
+      const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"Deaktivieren fehlgeschlagen.")
+      await existing.unsubscribe();setPushButton("Aktivieren");setPushMessage("Benachrichtigungen sind ausgeschaltet.");return
+    }
+    const permission=Notification.permission==="granted"?"granted":await permissionRequest
+    if(permission!=="granted"){setPushButton("Aktivieren");setPushMessage("Ohne deine Freigabe können keine Mitteilungen gesendet werden.",true);return}
+    const publicKey=await getMatchPushConfig()
+    const subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodePushKey(publicKey)})
+    await savePushSubscription(subscription)
+    setPushButton("Deaktivieren");setPushMessage("Aktiv: Spielbeginn, Tore und Endstand.")
+  }catch(error){setPushButton("Aktivieren");setPushMessage(error.message||"Aktivieren fehlgeschlagen.",true)}
+  finally{if(button.textContent.includes("Aktivieren"))button.disabled=false}
+}
+document.addEventListener("DOMContentLoaded",initializeMatchPushButton)
+</script>
 </body>
 </html>

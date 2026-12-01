@@ -1,4 +1,4 @@
-const CACHE_VERSION = "mt-cache-v29"
+const CACHE_VERSION = "mt-cache-v30"
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -30,6 +30,32 @@ self.addEventListener("activate", event => {
   self.clients.claim()
 })
 
+self.addEventListener("push", event => {
+  let message = {}
+  try { message = event.data ? event.data.json() : {} } catch {}
+  const url = message.url || "./index.html#ticker"
+  event.waitUntil(self.registration.showNotification(message.title || "Match Tracker", {
+    body: message.body || "Es gibt Neuigkeiten zu einem Spiel.",
+    icon: "./img/icon.png",
+    badge: "./img/icon.png",
+    tag: message.tag || "match-tracker-update",
+    data: { url }
+  }))
+})
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close()
+  const target = new URL(event.notification.data?.url || "./index.html#ticker", self.registration.scope).href
+  event.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(async windows => {
+    const sameOrigin = windows.find(client => client.url.startsWith(self.registration.scope))
+    if(sameOrigin){
+      await sameOrigin.navigate(target)
+      return sameOrigin.focus()
+    }
+    return self.clients.openWindow(target)
+  }))
+})
+
 self.addEventListener("fetch", event => {
   const { request } = event
   const url = new URL(request.url)
@@ -41,6 +67,8 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) {
     return
   }
+
+  if(url.pathname.startsWith("/push/")) return
 
   if (request.mode === "navigate") {
     event.respondWith(

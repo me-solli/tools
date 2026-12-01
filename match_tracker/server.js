@@ -3,6 +3,7 @@ const fs = require("fs")
 const path = require("path")
 const cors = require("cors")
 const crypto = require("crypto")
+const webPush = require("web-push")
 
 const app = express()
 
@@ -18,6 +19,8 @@ const LIVE_PHOTO_FILE = path.join(DATA_DIR, "live_photos.json")
 const REACTIONS_FILE = path.join(DATA_DIR, "reactions.json")
 const GUEST_TOKENS_FILE = path.join(DATA_DIR, "guest_ticker_tokens.json")
 const TEAM_SESSIONS_FILE = path.join(DATA_DIR, "team_sessions.json")
+const PUSH_SUBSCRIPTIONS_FILE = path.join(DATA_DIR, ".push-subscriptions.json")
+const PUSH_VAPID_FILE = path.join(DATA_DIR, ".push-vapid.json")
 const LIVE_PHOTO_DIR = path.join(DATA_DIR, "live_photos")
 const STATIC_DIR = __dirname
 
@@ -38,6 +41,104 @@ const LIVE_PHOTO_TTL_MS = 30 * 24 * 60 * 60 * 1000
 
 let livePhotoQueue = Promise.resolve()
 let reactionsQueue = Promise.resolve()
+
+function pushKeys(){
+  if(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY){
+    return {publicKey:process.env.VAPID_PUBLIC_KEY,privateKey:process.env.VAPID_PRIVATE_KEY}
+  }
+  ensureStorage()
+  if(fs.existsSync(PUSH_VAPID_FILE)){
+    try{return JSON.parse(fs.readFileSync(PUSH_VAPID_FILE,"utf8"))}catch{}
+  }
+  const keys=webPush.generateVAPIDKeys()
+  fs.writeFileSync(PUSH_VAPID_FILE,JSON.stringify(keys),{mode:0o600})
+  return keys
+}
+
+function configurePush(){
+  const keys=pushKeys()
+  webPush.setVapidDetails(process.env.VAPID_SUBJECT || "https://rare-kindness-production.up.railway.app",keys.publicKey,keys.privateKey)
+  return keys
+}
+
+function readPushSubscriptions(){
+  ensureStorage()
+  try{
+    const subscriptions=JSON.parse(fs.readFileSync(PUSH_SUBSCRIPTIONS_FILE,"utf8"))
+    return Array.isArray(subscriptions)?subscriptions:[]
+  }catch{return []}
+}
+
+function writePushSubscriptions(subscriptions){
+  ensureStorage()
+  const temp=PUSH_SUBSCRIPTIONS_FILE+".tmp"
+  fs.writeFileSync(temp,JSON.stringify(subscriptions,null,2),{mode:0o600})
+  fs.renameSync(temp,PUSH_SUBSCRIPTIONS_FILE)
+}
+
+function validPushEndpoint(value){
+  try{
+    const url=new URL(value)
+    const host=url.hostname.toLowerCase()
+    const allowed=host==="fcm.googleapis.com" || host==="web.push.apple.com" || host.endsWith(".push.apple.com") || host==="updates.push.services.mozilla.com" || host.endsWith(".push.services.mozilla.com") || host.endsWith(".notify.windows.com")
+    return url.protocol==="https:" && !url.username && !url.password && (!url.port || url.port==="443") && allowed
+  }catch{return false}
+}
+
+function scoreForMatch(match){
+  const events=Array.isArray(match?.events)?match.events:[]
+  const forUs=events.filter(event=>event?.type==="goal" || (event?.type==="ownGoal"&&event?.ownGoalResult==="forUs")).length
+  const againstUs=events.filter(event=>event?.type==="goalAgainst" || (event?.type==="ownGoal"&&event?.ownGoalResult==="againstUs")).length
+  const away=match?.homeAway==="away"
+  return away?{home:againstUs,away:forUs}:{home:forUs,away:againstUs}
+}
+
+function eventSignature(event){
+  return String(event?.id || [event?.type,event?.time,event?.minute,event?.player,event?.opponentNumber,event?.ownGoalResult].join("|"))
+}
+
+async function sendPush(payload){
+  const subscriptions=readPushSubscriptions()
+  if(!subscriptions.length)return
+  configurePush()
+  const expired=new Set()
+  await Promise.allSettled(subscriptions.map(async entry=>{
+    try{
+      await webPush.sendNotification(entry.subscription,JSON.stringify(payload),{TTL:300})
+    }catch(error){
+      if(error.statusCode===404 || error.statusCode===410)expired.add(entry.subscription.endpoint)
+      else console.warn("PUSH SEND FAILED:",error.statusCode||error.message)
+    }
+  }))
+  if(expired.size)writePushSubscriptions(subscriptions.filter(entry=>!expired.has(entry.subscription.endpoint)))
+}
+
+function matchSides(match){
+  return match?.homeAway==="away"
+    ? {home:match.opponent||"Gegner offen",away:match.team||"Mannschaft"}
+    : {home:match.team||"Mannschaft",away:match.opponent||"Gegner offen"}
+}
+
+function notifyMatchChanges(previous,next){
+  if(!previous||!next)return
+  const oldState=previous?.liveState||{},state=next.liveState||{}
+  const sides=matchSides(next),score=scoreForMatch(next)
+  const matchup=`${sides.home} – ${sides.away}`
+  const scoreText=`${sides.home} ${score.home}–${score.away} ${sides.away}`
+  const notifications=[]
+  const firstStart=!oldState.startTime && state.startTime && !state.pausedAt && !oldState.completed && Number(state.period||1)===1 && state.phase!=="ended"
+  if(firstStart)notifications.push({title:"⚽ Das Spiel beginnt",body:matchup,url:"./index.html#ticker",tag:`match-${next.id}-start`})
+  const oldEvents=new Set((Array.isArray(previous?.events)?previous.events:[]).map(eventSignature))
+  const newGoals=(Array.isArray(next.events)?next.events:[]).filter(event=>["goal","goalAgainst","ownGoal"].includes(event?.type)&&!oldEvents.has(eventSignature(event)))
+  for(const event of newGoals){
+    const minute=Number.isFinite(Number(event.minute))?` · ${event.minute}. Minute`:""
+    notifications.push({title:"🥅 Tor gefallen",body:`${scoreText}${minute}`,url:"./index.html#ticker",tag:`match-${next.id}-goal-${eventSignature(event)}`})
+  }
+  if(!oldState.completed && state.completed){
+    notifications.push({title:"🏁 Spiel beendet",body:scoreText,url:"./index.html#ticker",tag:`match-${next.id}-finished`})
+  }
+  for(const payload of notifications)sendPush(payload).catch(error=>console.warn("PUSH ERROR:",error.message))
+}
 
 function withLivePhotoLock(task) {
   const run = livePhotoQueue.then(task, task)
@@ -104,6 +205,7 @@ function ensureStorage() {
   }
   if (!fs.existsSync(GUEST_TOKENS_FILE)) fs.writeFileSync(GUEST_TOKENS_FILE, JSON.stringify({}, null, 2))
   if (!fs.existsSync(TEAM_SESSIONS_FILE)) fs.writeFileSync(TEAM_SESSIONS_FILE, JSON.stringify({}, null, 2))
+  if (!fs.existsSync(PUSH_SUBSCRIPTIONS_FILE)) fs.writeFileSync(PUSH_SUBSCRIPTIONS_FILE, JSON.stringify([]), { mode: 0o600 })
 }
 
 
@@ -951,11 +1053,12 @@ app.post("/guest-ticker/:token/update", (req,res)=>{
     } else if(next.length!==oldEvents.length || oldEvents.some((ev,i)=>JSON.stringify(ev)!==JSON.stringify(next[i]))) {
       return res.status(403).json({error:"Gastzugriff darf bestehende Ereignisse nicht ändern oder löschen"});
     }
+    const previous={...match,liveState:{...(match.liveState||{})},events:oldEvents};
     const state={...(match.liveState||{})}; for(const key of allowedState) if(Object.prototype.hasOwnProperty.call(incoming.liveState,key)) state[key]=incoming.liveState[key];
     if(state.startTime!==null && state.startTime!==undefined && !Number.isFinite(Number(state.startTime))) return res.status(400).json({error:"Ungültiger Timer"});
     if(state.pausedAt!==null && state.pausedAt!==undefined && !Number.isFinite(Number(state.pausedAt))) return res.status(400).json({error:"Ungültige Pause"});
     if(!Number.isInteger(Number(state.period)) || Number(state.period)<1 || Number(state.period)>4) return res.status(400).json({error:"Ungültiges Viertel"});
-    match.liveState=state; match.events=next; const tmp=FILE+".tmp"; fs.writeFileSync(tmp,JSON.stringify(data,null,2)); fs.renameSync(tmp,FILE); res.json({ok:true});
+    match.liveState=state; match.events=next; const tmp=FILE+".tmp"; fs.writeFileSync(tmp,JSON.stringify(data,null,2)); fs.renameSync(tmp,FILE); notifyMatchChanges(previous,match); res.json({ok:true});
   } catch(e){ console.error("GUEST TICKER UPDATE",e); res.status(500).json({error:"Live-Ticker konnte nicht gespeichert werden"}) }
 });
 
@@ -996,6 +1099,47 @@ app.get(
     }
   }
 )
+
+app.get("/push/public-key",(req,res)=>{
+  try{
+    const keys=configurePush()
+    res.setHeader("Cache-Control","no-store")
+    res.json({enabled:true,publicKey:keys.publicKey})
+  }catch(error){
+    console.error("PUSH CONFIG ERROR:",error.message)
+    res.status(503).json({enabled:false,error:"Push-Mitteilungen sind aktuell nicht verfügbar"})
+  }
+})
+
+app.post("/push/subscribe",(req,res)=>{
+  try{
+    const subscription=req.body?.subscription||req.body
+    if(!subscription || !validPushEndpoint(subscription.endpoint) || typeof subscription.keys?.p256dh!=="string" || typeof subscription.keys?.auth!=="string") return res.status(400).json({ok:false,error:"Ungültige Geräte-Anmeldung"})
+    configurePush()
+    const subscriptions=readPushSubscriptions()
+    const existing=subscriptions.findIndex(entry=>entry.subscription?.endpoint===subscription.endpoint)
+    const entry={subscription,createdAt:Date.now()}
+    if(existing>=0)subscriptions[existing]=entry;else subscriptions.push(entry)
+    writePushSubscriptions(subscriptions)
+    res.json({ok:true})
+  }catch(error){
+    console.error("PUSH SUBSCRIBE ERROR:",error.message)
+    res.status(500).json({ok:false,error:"Benachrichtigungen konnten nicht aktiviert werden"})
+  }
+})
+
+app.delete("/push/subscribe",(req,res)=>{
+  try{
+    const endpoint=String(req.body?.endpoint||"")
+    if(!validPushEndpoint(endpoint))return res.status(400).json({ok:false,error:"Ungültige Geräte-Anmeldung"})
+    const subscriptions=readPushSubscriptions().filter(entry=>entry.subscription?.endpoint!==endpoint)
+    writePushSubscriptions(subscriptions)
+    res.json({ok:true})
+  }catch(error){
+    console.error("PUSH UNSUBSCRIBE ERROR:",error.message)
+    res.status(500).json({ok:false,error:"Benachrichtigungen konnten nicht deaktiviert werden"})
+  }
+})
 
 // Small, read-only public views keep credentials and internal team data out of
 // the standalone roster and fixture pages.
@@ -1060,11 +1204,13 @@ app.post("/live-update/:matchId", (req, res) => {
     const match = data.matches.find(item => String(item.id) === matchId)
     if (!match) return res.status(404).json({ error: "Spiel nicht gefunden" })
 
+    const previous={...match,liveState:{...(match.liveState||{})},events:Array.isArray(match.events)?[...match.events]:[]}
     match.liveState = incoming.liveState
     match.events = incoming.events
     const tempFile = FILE + ".tmp"
     fs.writeFileSync(tempFile, JSON.stringify(data, null, 2))
     fs.renameSync(tempFile, FILE)
+    notifyMatchChanges(previous,match)
     res.json({ status: "ok" })
   } catch (err) {
     console.error("LIVE UPDATE ERROR:", err)
@@ -1238,6 +1384,9 @@ app.post(
       writeData(
         nextData
       )
+
+      const previousMatches=new Map((current.matches||[]).map(match=>[String(match.id),match]))
+      for(const match of nextData.matches||[]) notifyMatchChanges(previousMatches.get(String(match.id)),match)
 
 
       console.log(
