@@ -16023,8 +16023,9 @@ body::after{
   border-radius:0 !important;background:transparent !important;box-shadow:none !important;
 }
 @media(max-width:620px){
-  .matchday-header-panel{width:calc(100% + 48px);max-width:none;margin:0 -24px 10px;border:0;border-bottom:1px solid rgba(185,239,103,.22);border-radius:0 0 18px 18px}
-  .matchday-header-panel .hero-banner-img{height:66px !important}
+  .matchday-header-panel{width:calc(100% + 48px);max-width:none;margin:0 -24px 12px;overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none}
+  .matchday-header-panel .hero-banner-img{height:66px !important;border-bottom:1px solid rgba(185,239,103,.30) !important;border-radius:0 0 14px 14px !important}
+  .matchday-header-panel .hero-banner-img::before{background:linear-gradient(90deg,rgba(15,35,22,.80) 0%,rgba(20,37,40,.64) 100%),url("./img/matchday-football-bg.png") center/cover no-repeat !important;opacity:.92 !important;filter:saturate(.76) brightness(.92) !important}
   .matchday-header-panel .hero-logo{display:none !important}
   .matchday-header-panel .hero-brand{gap:0 !important}
   .matchday-header-panel .hero-overlay{padding:0 18px !important}
