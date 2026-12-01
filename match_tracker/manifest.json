@@ -5,8 +5,8 @@
   "scope": "./",
   "display": "standalone",
   "description": "Match Tracker fuer Spiele, Kader und Live-Events.",
-  "background_color": "#0f0f0f",
-  "theme_color": "#0f0f0f",
+  "background_color": "#f1f5f0",
+  "theme_color": "#101a14",
   "orientation": "portrait",
   "icons": [
     {

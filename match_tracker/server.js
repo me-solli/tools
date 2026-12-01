@@ -997,6 +997,49 @@ app.get(
   }
 )
 
+// Small, read-only public views keep credentials and internal team data out of
+// the standalone roster and fixture pages.
+app.get("/public/teams", (req, res) => {
+  try {
+    const data = readData()
+    const teams = (Array.isArray(data.teams) ? data.teams : [])
+      .map(team => typeof team === "string" ? team : team?.name)
+      .filter(name => typeof name === "string" && name.trim())
+    const knownTeams = new Set(teams)
+    const players = (Array.isArray(data.players) ? data.players : [])
+      .filter(player => player && knownTeams.has(player.team) && String(player.name || "").trim())
+      .map(player => ({ team: player.team, name: String(player.name).trim(), position: String(player.pos || player.position || "").trim().toUpperCase() }))
+    res.setHeader("Cache-Control", "no-store")
+    res.json({ teams, players })
+  } catch (error) {
+    console.error("PUBLIC TEAMS ERROR:", error)
+    res.status(500).json({ error: "Kader konnten nicht geladen werden" })
+  }
+})
+
+app.get("/public/schedule", (req, res) => {
+  try {
+    const data = readData()
+    const matches = (Array.isArray(data.matches) ? data.matches : []).map(match => {
+      const events = Array.isArray(match?.events) ? match.events : []
+      const goalsFor = events.filter(event => event?.type === "goal" || (event?.type === "ownGoal" && event?.ownGoalResult === "forUs")).length
+      const goalsAgainst = events.filter(event => event?.type === "goalAgainst" || (event?.type === "ownGoal" && event?.ownGoalResult === "againstUs")).length
+      const isAway = match?.homeAway === "away"
+      return {
+        id: String(match?.id ?? ""), team: String(match?.team || ""), opponent: String(match?.opponent || ""),
+        date: String(match?.date || ""), time: String(match?.time || ""), location: String(match?.location || ""),
+        homeAway: isAway ? "away" : "home", mode: String(match?.mode || ""),
+        score: events.length ? { home: isAway ? goalsAgainst : goalsFor, away: isAway ? goalsFor : goalsAgainst } : null
+      }
+    }).filter(match => match.id && match.team && match.date)
+    res.setHeader("Cache-Control", "no-store")
+    res.json({ matches })
+  } catch (error) {
+    console.error("PUBLIC SCHEDULE ERROR:", error)
+    res.status(500).json({ error: "Spielplan konnte nicht geladen werden" })
+  }
+})
+
 
 // ============================================================
 // SAVE
