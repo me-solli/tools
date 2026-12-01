@@ -8058,6 +8058,7 @@ button[title*="löschen" i]:hover{
   <div class="main">
 
   <div id="saveStatus" style="font-size:12px;opacity:.7;margin-top:-10px;margin-bottom:10px"></div>
+  <div class="mobile-start-heading" aria-hidden="true"><div class="mobile-start-eyebrow">MATCHDAY · ÖFFENTLICH</div><h1>Startseite</h1></div>
   <div id="teamQuickBar" class="matchday-quickbar" aria-label="Trainer-Zentrale Schnellzugriff"></div>
   <div id="nextGameCard"></div>
   <div id="lastMatchdayCard" class="last-matchday-wrap"></div>
@@ -8167,6 +8168,19 @@ button[title*="löschen" i]:hover{
   <a data-nav="login" href="index.html#login" onclick="return matchTrackerNavigate('login')"><span aria-hidden="true">↪</span><span>Login</span></a>
 </nav>
 <script>
+function openTickerWithLoadedData(){
+  pendingTickerNavigation=false
+  const liveMatch=typeof findActiveLiveMatch==="function"?findActiveLiveMatch():null
+  if(liveMatch&&typeof openLiveMode==="function")openLiveMode(liveMatch.id)
+  else if(typeof openLiveTickerEmpty==="function")openLiveTickerEmpty()
+}
+function showTickerLoading(){
+  if(typeof matchTrackerSetNav==="function")matchTrackerSetNav("ticker")
+  const box=document.getElementById("liveMode");if(!box)return
+  document.body.style.overflow="hidden"
+  box.innerHTML='<section class="empty-live-ticker" role="status"><div class="empty-live-kicker"><span></span> MATCH TRACKER · LIVE-TICKER</div><button class="live-close" type="button" aria-label="Live-Ticker schließen" onclick="matchTrackerNavigate(\'start\')">✕</button><div class="empty-live-content"><div class="empty-live-ball">◉</div><h1>Live-Spiel wird gesucht</h1><p>Die aktuellen Spieldaten werden geladen.</p></div></section>'
+  box.classList.remove("hidden")
+}
 function matchTrackerSetNav(section){
   document.querySelectorAll(".app-bottom-nav a").forEach(link=>{
     const active=link.dataset.nav===section
@@ -8179,6 +8193,7 @@ function matchTrackerNavigate(section){
   const liveBox=document.getElementById("liveMode")
   const dismissTicker=()=>{if(!liveBox||liveBox.classList.contains("hidden"))return;if(liveBox.querySelector(".empty-live-ticker")){liveBox.classList.add("hidden");document.body.style.overflow=""}else closeLiveMode()}
   if(section==="start"){
+    pendingTickerNavigation=false
     document.body.classList.remove("mobile-login-open")
     dismissTicker()
     history.replaceState(null,"",location.pathname+location.search)
@@ -8188,12 +8203,12 @@ function matchTrackerNavigate(section){
   if(section==="ticker"){
     document.body.classList.remove("mobile-login-open")
     history.replaceState(null,"",location.pathname+location.search+"#ticker")
-    const liveMatch=typeof findActiveLiveMatch==="function"?findActiveLiveMatch():null
-    if(liveMatch&&typeof openLiveMode==="function")openLiveMode(liveMatch.id)
-    else if(typeof openLiveTickerEmpty==="function")openLiveTickerEmpty()
+    pendingTickerNavigation=true
+    if(matchDataLoaded)openTickerWithLoadedData();else showTickerLoading()
     return false
   }
   if(section!=="login")return false
+  pendingTickerNavigation=false
   dismissTicker()
   document.body.classList.add("mobile-login-open")
   history.replaceState(null,"",location.pathname+location.search+"#login")
@@ -8481,6 +8496,8 @@ function getVisiblePlayers(){
 }
 let matches = []
 let activeTeam = null
+let matchDataLoaded = false
+let pendingTickerNavigation = false
   let isUnlocked = false
   let liveStartTime = null
 let livePausedAt = null
@@ -8583,6 +8600,8 @@ function applyLoadedData(sourceData){
   isUnlocked = false
 
   renderAll()
+  matchDataLoaded=true
+  if(pendingTickerNavigation && location.hash==="#ticker") openTickerWithLoadedData()
   maybeOpenPendingLiveMatch()
   restoreSavedTeamSession()
 }
@@ -8959,6 +8978,9 @@ function loadFromServer(){
 
   if(local){
     applyLoadedData(JSON.parse(local))
+  }else{
+    matchDataLoaded=true
+    if(pendingTickerNavigation && location.hash==="#ticker") openTickerWithLoadedData()
   }
 
 })
