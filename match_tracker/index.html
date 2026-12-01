@@ -8058,7 +8058,11 @@ button[title*="löschen" i]:hover{
   <div class="main">
 
   <div id="saveStatus" style="font-size:12px;opacity:.7;margin-top:-10px;margin-bottom:10px"></div>
-  <div class="mobile-start-heading"><div class="mobile-start-heading-top"><div><div class="mobile-start-eyebrow">MATCHDAY · ÖFFENTLICH</div><h1>Startseite</h1></div><button id="pushSubscribeButton" class="push-subscribe-button" type="button" onclick="toggleMatchPushNotifications()"><span aria-hidden="true">🔔</span><span id="pushSubscribeLabel">Aktivieren</span></button></div><p id="pushNotificationStatus" class="push-notification-status" aria-live="polite">Spielbeginn · Tore · Endstand</p></div>
+  <section class="mobile-push-strip" aria-label="Push-Nachrichten">
+    <div class="mobile-push-copy"><span class="mobile-push-icon" aria-hidden="true">🔔</span><div><strong>Spielbenachrichtigungen</strong><small id="pushNotificationStatus" class="push-notification-status" aria-live="polite">Spielbeginn · Tore · Endstand</small></div></div>
+    <button id="pushSubscribeButton" class="push-subscribe-button" type="button" onclick="toggleMatchPushNotifications()"><span id="pushSubscribeLabel">Push aktivieren</span></button>
+  </section>
+  <div class="mobile-start-heading"><div class="mobile-start-eyebrow">MATCHDAY · ÖFFENTLICH</div><h1>Startseite</h1></div>
   <div id="teamQuickBar" class="matchday-quickbar" aria-label="Trainer-Zentrale Schnellzugriff"></div>
   <div id="nextGameCard"></div>
   <div id="lastMatchdayCard" class="last-matchday-wrap"></div>
@@ -16175,18 +16179,18 @@ async function initializeMatchPushButton(){
     const subscription=await registration.pushManager.getSubscription()
     if(subscription){
       await getMatchPushConfig();await savePushSubscription(subscription)
-      setPushButton("Deaktivieren");setPushMessage("Aktiv: Spielbeginn, Tore und Endstand.")
+      setPushButton("Push deaktivieren");setPushMessage("Aktiv: Spielbeginn, Tore und Endstand.")
     }else if(Notification.permission==="denied"){
       setPushButton("Im Browser erlauben",true);setPushMessage("Mitteilungen sind im Browser blockiert. Erlaube sie in den Website-Einstellungen.",true)
     }else{
-      await getMatchPushConfig();setPushButton("Aktivieren");setPushMessage("Spielbeginn · Tore · Endstand")
+      await getMatchPushConfig();setPushButton("Push aktivieren");setPushMessage("Spielbeginn · Tore · Endstand")
     }
   }catch(error){setPushButton("Nicht verfügbar",true);setPushMessage(error.message||"Push-Mitteilungen sind gerade nicht verfügbar.",true)}
 }
 async function toggleMatchPushNotifications(){
   const button=document.getElementById("pushSubscribeButton")
   if(!button||button.disabled)return
-  const isDisabling=document.getElementById("pushSubscribeLabel")?.textContent==="Deaktivieren"
+  const isDisabling=document.getElementById("pushSubscribeLabel")?.textContent==="Push deaktivieren"
   button.disabled=true
   try{
     // Permission must be requested during the original tap, before any async wait.
@@ -16196,16 +16200,16 @@ async function toggleMatchPushNotifications(){
     if(existing){
       const response=await fetch(API+"/push/subscribe",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:existing.endpoint})})
       const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"Deaktivieren fehlgeschlagen.")
-      await existing.unsubscribe();setPushButton("Aktivieren");setPushMessage("Benachrichtigungen sind ausgeschaltet.");return
+      await existing.unsubscribe();setPushButton("Push aktivieren");setPushMessage("Benachrichtigungen sind ausgeschaltet.");return
     }
     const permission=Notification.permission==="granted"?"granted":await permissionRequest
-    if(permission!=="granted"){setPushButton("Aktivieren");setPushMessage("Ohne deine Freigabe können keine Mitteilungen gesendet werden.",true);return}
+    if(permission!=="granted"){setPushButton("Push aktivieren");setPushMessage("Ohne deine Freigabe können keine Mitteilungen gesendet werden.",true);return}
     const publicKey=await getMatchPushConfig()
     const subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodePushKey(publicKey)})
     await savePushSubscription(subscription)
-    setPushButton("Deaktivieren");setPushMessage("Aktiv: Spielbeginn, Tore und Endstand.")
-  }catch(error){setPushButton("Aktivieren");setPushMessage(error.message||"Aktivieren fehlgeschlagen.",true)}
-  finally{if(button.textContent.includes("Aktivieren"))button.disabled=false}
+    setPushButton("Push deaktivieren");setPushMessage("Aktiv: Spielbeginn, Tore und Endstand.")
+  }catch(error){setPushButton("Push aktivieren");setPushMessage(error.message||"Aktivieren fehlgeschlagen.",true)}
+  finally{if(button.textContent.includes("aktivieren"))button.disabled=false}
 }
 document.addEventListener("DOMContentLoaded",initializeMatchPushButton)
 </script>
