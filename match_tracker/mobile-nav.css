@@ -27,8 +27,8 @@
     color:#d4ddd5;background:transparent;text-decoration:none;font-size:10px;font-weight:700;text-align:center
   }
   .app-bottom-nav a span:first-child{font-size:16px;line-height:1}
-  .app-bottom-nav a.active{background:#1c3b25;color:#efffae;box-shadow:inset 0 0 0 1px #638845}
-  .app-bottom-nav a:focus-visible{outline:2px solid #a8d66a;outline-offset:1px}
-  .app-bottom-nav a:active{background:#1c3b25;color:#efffae}
+  .app-bottom-nav a.active{background:#1e3820;color:#d9ffad;box-shadow:inset 0 0 0 1px #7cb644}
+  .app-bottom-nav a:focus-visible{outline:2px solid #a5ef59;outline-offset:1px}
+  .app-bottom-nav a:active{background:#1e3820;color:#d9ffad}
   .nav{display:none!important}
 }
