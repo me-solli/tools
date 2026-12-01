@@ -8163,17 +8163,19 @@ button[title*="löschen" i]:hover{
   <a class="active" data-nav="start" href="index.html" onclick="return matchTrackerNavigate('start')"><span aria-hidden="true">⌂</span><span>Start</span></a>
   <a data-nav="schedule" href="spielplan.html"><span aria-hidden="true">▦</span><span>Spielplan</span></a>
   <a data-nav="team" href="team.html"><span aria-hidden="true">👥</span><span>Team</span></a>
-  <a data-nav="ticker" href="index.html#ticker"><span aria-hidden="true">◉</span><span>Live-Ticker</span></a>
+  <a data-nav="ticker" href="index.html#ticker" onclick="return matchTrackerNavigate('ticker')"><span aria-hidden="true">◉</span><span>Live-Ticker</span></a>
   <a data-nav="login" href="index.html#login" onclick="return matchTrackerNavigate('login')"><span aria-hidden="true">↪</span><span>Login</span></a>
 </nav>
 <script>
-function matchTrackerNavigate(section){
-  const navLinks=[...document.querySelectorAll(".app-bottom-nav a")]
-  navLinks.forEach(link=>{
+function matchTrackerSetNav(section){
+  document.querySelectorAll(".app-bottom-nav a").forEach(link=>{
     const active=link.dataset.nav===section
     link.classList.toggle("active",active)
     if(active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current")
   })
+}
+function matchTrackerNavigate(section){
+  matchTrackerSetNav(section)
   const liveBox=document.getElementById("liveMode")
   const dismissTicker=()=>{if(!liveBox||liveBox.classList.contains("hidden"))return;if(liveBox.querySelector(".empty-live-ticker")){liveBox.classList.add("hidden");document.body.style.overflow=""}else closeLiveMode()}
   if(section==="start"){
@@ -11765,16 +11767,15 @@ function renderTools(){
 }
 
 function findActiveLiveMatch(){
-  if(!activeTeam) return null
-
-  return matches.find(match =>
-    match.team === activeTeam &&
+  const isRunning=match =>
     match.liveState &&
     match.liveState.startTime &&
     !match.liveState.pausedAt &&
     !match.liveState.completed &&
     match.liveState.phase !== "ended"
-  ) || null
+  // Prefer the selected team, but the public ticker must still find a live
+  // match when another team (for example SV Testhausen) is currently selected.
+  return (activeTeam&&matches.find(match=>match.team===activeTeam&&isRunning(match))) || matches.find(isRunning) || null
 }
 
 function jumpToMatch(matchId){
@@ -12802,6 +12803,7 @@ function closeLiveMode(){
 
 function openLiveTickerEmpty(){
   forceHideTooltip()
+  if(typeof matchTrackerSetNav==="function")matchTrackerSetNav("ticker")
   const box=document.getElementById("liveMode")
   if(!box)return
   document.body.style.overflow="hidden"
@@ -12817,6 +12819,7 @@ function openLiveTickerEmpty(){
 function openLiveMode(matchId){
 
   forceHideTooltip()
+  if(typeof matchTrackerSetNav==="function")matchTrackerSetNav("ticker")
   document.body.style.overflow = "hidden";
 
   let match = matches.find(m=>m.id===matchId)
