@@ -18,31 +18,31 @@
   </style>
   <style>.segmented button{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:11px;font-weight:700}</style>
   <link rel="stylesheet" href="./mobile-nav.css">
-  <link rel="stylesheet" href="./public-pages-theme.css?v=17">
+  <link rel="stylesheet" href="./public-pages-theme.css?v=18">
 </head>
 <body class="has-bottom-nav plan-page">
   <div class="hero-wrap"><header class="hero-banner-img"><div class="hero-overlay"><div class="hero-brand"><div><div class="hero-kicker">MATCHDAY • TEAM MANAGEMENT</div><div class="hero-title">Match Tracker</div></div></div><div class="hero-badge"><span class="pulse" aria-hidden="true"></span><span>Jugendfußball</span></div></div></header></div>
   <nav class="nav" aria-label="Hauptnavigation">
     <img class="brandmark" src="img/icon.png" alt="">
-    <a href="index.html"><span aria-hidden="true">◉</span> Live</a>
+    <a href="index.html"><span aria-hidden="true">⌂</span> Start</a>
     <a href="spielplan.html" aria-current="page"><span aria-hidden="true">▦</span> Spielplan</a>
     <a href="team.html"><span aria-hidden="true">👥</span> Team</a>
+    <a href="index.html#ticker"><span aria-hidden="true">◉</span> Live-Ticker</a>
     <a href="index.html#login"><span aria-hidden="true">↪</span> Login</a>
     <span class="spacer"></span>
   </nav>
   <nav class="app-bottom-nav" aria-label="Schnellnavigation">
-    <a href="index.html#nextGameCard"><span aria-hidden="true">◉</span><span>Live-Ticker</span></a>
+    <a href="index.html"><span aria-hidden="true">⌂</span><span>Start</span></a>
     <a class="active" href="spielplan.html" aria-current="page"><span aria-hidden="true">▦</span><span>Spielplan</span></a>
     <a href="team.html"><span aria-hidden="true">👥</span><span>Team</span></a>
+    <a href="index.html#ticker"><span aria-hidden="true">◉</span><span>Live-Ticker</span></a>
     <a href="index.html#login"><span aria-hidden="true">↪</span><span>Login</span></a>
   </nav>
   <main>
-    <section class="plan-toolbar" aria-label="Spielplanübersicht und Filter">
-      <div class="intro"><div><div class="eyebrow">Saisonübersicht · öffentlich</div><h1>Spielplan</h1><p>Bevorstehende Begegnungen und Ergebnisse aller Mannschaften.</p></div></div>
-      <section class="filters" aria-label="Spielplan filtern">
-        <select id="teamFilter" aria-label="Mannschaft filtern"><option value="">Alle Mannschaften</option></select>
-        <div class="segmented" role="group" aria-label="Spiele filtern"><button class="active" type="button" data-filter="upcoming">Kommende</button><button type="button" data-filter="results">Ergebnisse</button><button type="button" data-filter="all">Alle Spiele</button></div>
-      </section>
+    <section class="intro"><div><div class="eyebrow">Saisonübersicht · öffentlich</div><h1>Spielplan</h1><p>Bevorstehende Begegnungen und Ergebnisse aller Mannschaften.</p></div></section>
+    <section class="filters plan-filters" aria-label="Spielplan filtern">
+      <select id="teamFilter" aria-label="Mannschaft filtern"><option value="">Alle Mannschaften</option></select>
+      <div class="segmented" role="group" aria-label="Spiele filtern"><button class="active" type="button" data-filter="upcoming">Kommende</button><button type="button" data-filter="results">Ergebnisse</button><button type="button" data-filter="all">Alle Spiele</button></div>
     </section>
     <div id="matchList"><div class="loading">Spielplan wird geladen …</div></div>
   </main>

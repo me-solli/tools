@@ -8012,6 +8012,12 @@ button[title*="löschen" i]:hover{
 
 </div>
 
+<section class="mobile-login-intro" aria-label="Login">
+  <div class="hero-kicker">MANNSCHAFT · ZUGANG</div>
+  <h1>Login</h1>
+  <p>Wähle deine Mannschaft und melde dich an.</p>
+</section>
+
 <div class="app">
 
 <div class="sidebar">
@@ -8154,33 +8160,45 @@ button[title*="löschen" i]:hover{
 </div> <!-- app 🔥 DAS HAT GEFEHLT -->
 
 <nav class="app-bottom-nav" aria-label="Hauptnavigation">
-  <a class="active" href="#nextGameCard" onclick="return matchTrackerNavigate('live')"><span aria-hidden="true">◉</span><span>Live-Ticker</span></a>
-  <a href="spielplan.html"><span aria-hidden="true">▦</span><span>Spielplan</span></a>
-  <a href="team.html"><span aria-hidden="true">👥</span><span>Team</span></a>
-  <a href="#login" onclick="return matchTrackerNavigate('login')"><span aria-hidden="true">↪</span><span>Login</span></a>
+  <a class="active" data-nav="start" href="index.html" onclick="return matchTrackerNavigate('start')"><span aria-hidden="true">⌂</span><span>Start</span></a>
+  <a data-nav="schedule" href="spielplan.html"><span aria-hidden="true">▦</span><span>Spielplan</span></a>
+  <a data-nav="team" href="team.html"><span aria-hidden="true">👥</span><span>Team</span></a>
+  <a data-nav="ticker" href="index.html#ticker"><span aria-hidden="true">◉</span><span>Live-Ticker</span></a>
+  <a data-nav="login" href="index.html#login" onclick="return matchTrackerNavigate('login')"><span aria-hidden="true">↪</span><span>Login</span></a>
 </nav>
 <script>
 function matchTrackerNavigate(section){
   const navLinks=[...document.querySelectorAll(".app-bottom-nav a")]
   navLinks.forEach(link=>{
-    const active=section==="login"?link.getAttribute("href")==="#login":link.getAttribute("href")==="#nextGameCard"
+    const active=link.dataset.nav===section
     link.classList.toggle("active",active)
-    link.setAttribute("aria-current",active?"page":"false")
+    if(active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current")
   })
-  if(section==="live"){
+  const liveBox=document.getElementById("liveMode")
+  const dismissTicker=()=>{if(!liveBox||liveBox.classList.contains("hidden"))return;if(liveBox.querySelector(".empty-live-ticker")){liveBox.classList.add("hidden");document.body.style.overflow=""}else closeLiveMode()}
+  if(section==="start"){
     document.body.classList.remove("mobile-login-open")
-    const liveMatch=typeof findActiveLiveMatch==="function"?findActiveLiveMatch():null
-    if(liveMatch&&typeof openLiveMode==="function"){openLiveMode(liveMatch.id);return false}
-    const target=document.getElementById("nextGameCard")||document.getElementById("matches")
-    target?.scrollIntoView({behavior:"smooth",block:"start"})
+    dismissTicker()
+    history.replaceState(null,"",location.pathname+location.search)
+    window.scrollTo({top:0,behavior:"smooth"})
     return false
   }
+  if(section==="ticker"){
+    document.body.classList.remove("mobile-login-open")
+    history.replaceState(null,"",location.pathname+location.search+"#ticker")
+    const liveMatch=typeof findActiveLiveMatch==="function"?findActiveLiveMatch():null
+    if(liveMatch&&typeof openLiveMode==="function")openLiveMode(liveMatch.id)
+    else if(typeof openLiveTickerEmpty==="function")openLiveTickerEmpty()
+    return false
+  }
+  if(section!=="login")return false
+  dismissTicker()
   document.body.classList.add("mobile-login-open")
   history.replaceState(null,"",location.pathname+location.search+"#login")
   document.querySelector(".team-hub")?.scrollIntoView({behavior:"smooth",block:"start"})
   return false
 }
-document.addEventListener("DOMContentLoaded",()=>{if(location.hash==="#login"){document.body.classList.add("mobile-login-open");matchTrackerNavigate("login")}})
+document.addEventListener("DOMContentLoaded",()=>{if(location.hash==="#login"){document.body.classList.add("mobile-login-open");matchTrackerNavigate("login")}else if(location.hash==="#ticker"){matchTrackerNavigate("ticker")}else{matchTrackerNavigate("start")}})
 </script>
 <script>
 
@@ -12780,6 +12798,20 @@ function closeLiveMode(){
     if(match.liveState.periodPausedTotal === undefined) match.liveState.periodPausedTotal = match.liveState.pausedTotal || 0
     if(match.liveState.completed === undefined) match.liveState.completed = false
   }
+}
+
+function openLiveTickerEmpty(){
+  forceHideTooltip()
+  const box=document.getElementById("liveMode")
+  if(!box)return
+  document.body.style.overflow="hidden"
+  box.innerHTML=`<section class="empty-live-ticker" role="status">
+    <div class="empty-live-kicker"><span></span> MATCH TRACKER · LIVE-TICKER</div>
+    <button class="live-close" type="button" aria-label="Live-Ticker schließen" onclick="closeLiveMode()">✕</button>
+    <div class="empty-live-content"><div class="empty-live-ball">◉</div><h1>Aktuell läuft kein Spiel</h1><p>Sobald ein Spiel live getickert wird, erscheinen hier Spielstand und Ereignisse.</p><a href="spielplan.html">Zum Spielplan <span aria-hidden="true">↗</span></a></div>
+  </section>`
+  box.classList.remove("hidden")
+  box.ontouchstart=null;box.ontouchend=null
 }
 
 function openLiveMode(matchId){
