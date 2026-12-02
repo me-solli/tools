@@ -12784,7 +12784,7 @@ function renderMobileTeamIdentity(){
   if(!teams.length){box.innerHTML='<span class="mobile-team-identity-empty">Noch keine Mannschaft angelegt</span>';return}
   const selected=teams.includes(activeTeam)?activeTeam:teams[0]
   box.innerHTML=`<span class="mobile-team-crest" aria-hidden="true">${teamCrestMarkup(selected)}</span>
-    <label class="mobile-team-picker"><small>TEAM</small><select aria-label="Aktive Mannschaft wählen" onchange="selectTeam(this.value)">${teams.map(team=>`<option value="${escapeHtml(team)}"${team===selected?" selected":""}>${escapeHtml(team)}</option>`).join("")}</select></label>
+    <label class="mobile-team-picker"><select aria-label="Aktive Mannschaft wählen" onchange="selectTeam(this.value)">${teams.map(team=>`<option value="${escapeHtml(team)}"${team===selected?" selected":""}>${escapeHtml(team)}</option>`).join("")}</select></label>
     <span class="mobile-team-picked" aria-hidden="true">⌄</span>`
 }
 

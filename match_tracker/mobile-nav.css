@@ -87,17 +87,16 @@
   body.has-bottom-nav:not(.mobile-login-open) .mobile-start-heading{display:block;margin:0 3px 13px;padding:0 2px;color:#f2f6f7}
   .mobile-start-eyebrow{margin-bottom:3px;color:#58e0ff;font-size:8px;font-weight:800;letter-spacing:.13em}
   .mobile-start-heading h1{margin:0;font-size:22px;font-weight:740;line-height:1.12;letter-spacing:-.025em}
-  body.has-bottom-nav:not(.mobile-login-open) .app-bottom-nav .mobile-team-identity{position:relative;z-index:auto;left:auto;bottom:auto;transform:none;display:flex;align-items:center;gap:5px;box-sizing:border-box;width:100%;height:22px;min-height:22px;margin:0;padding:0 5px 2px;border:0;border-bottom:1px solid rgba(180,220,232,.10);border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none}
+  body.has-bottom-nav:not(.mobile-login-open) .app-bottom-nav .mobile-team-identity{position:relative;z-index:auto;left:auto;bottom:auto;transform:none;display:flex;align-items:center;gap:5px;box-sizing:border-box;width:100%;height:24px;min-height:24px;margin:0;padding:0 7px 2px;border:0;border-bottom:1px solid rgba(180,220,232,.10);border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none}
   body:has(#liveMode:not(.hidden)) .app-bottom-nav .mobile-team-identity,
   body.mobile-login-open .app-bottom-nav .mobile-team-identity{display:none!important}
   .mobile-team-crest{display:grid;place-items:center;flex:0 0 18px;width:18px;height:20px}
   .mobile-team-crest img,.mobile-team-crest svg{display:block;max-width:100%;max-height:100%;object-fit:contain}
   .mobile-team-crest .match-team-crest,.mobile-team-crest .opponent-crest,.mobile-team-crest .club-crest{display:inline-flex;align-items:center;justify-content:center;width:18px;height:20px;max-width:18px;max-height:20px;overflow:hidden}
-  .mobile-team-picker{display:flex;flex:1;align-items:center;gap:6px;min-width:0;height:18px}
-  .mobile-team-picker small{flex:0 0 auto;color:#94a99f;font-size:6px;font-weight:850;letter-spacing:.1em}
-  .mobile-team-picker select{display:block;width:100%;height:18px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;outline:0;background:transparent;color:#f2f6f7;font:800 9px/18px Inter,ui-sans-serif,system-ui,sans-serif;text-overflow:ellipsis;appearance:none}
+  .mobile-team-picker{position:absolute;left:34px;right:34px;top:3px;display:block;height:18px;min-width:0}
+  .mobile-team-picker select{display:block;width:100%;height:18px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;outline:0;background:transparent;color:#f2f6f7;font:800 9px/18px Inter,ui-sans-serif,system-ui,sans-serif;text-align:center;text-align-last:center;text-overflow:ellipsis;appearance:none}
   .mobile-team-picker option{background:#17232a;color:#f2f6f7}
-  .mobile-team-picked{color:#b9ef67;font-size:11px;font-weight:800}
+  .mobile-team-picked{display:grid;place-items:center;flex:0 0 19px;width:19px;height:19px;border:1px solid rgba(185,239,103,.25);border-radius:7px;background:rgba(185,239,103,.10);color:#c8ed8c;font-size:14px;font-weight:900;line-height:1}
   .mobile-team-identity-empty{color:#aab8bf;font-size:8px}
   .push-subscribe-button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid rgba(184,201,158,.28);border-radius:10px;background:rgba(13,21,27,.56);color:#dbe7c9;font:700 10px/1 Inter,ui-sans-serif,system-ui,sans-serif;white-space:nowrap}
   .push-subscribe-button:disabled{opacity:.64}
