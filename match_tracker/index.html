@@ -16237,6 +16237,7 @@ body.has-bottom-nav::before{display:none !important}
 </style>
 <script>
 let matchPushKey=null
+let pushPermissionGuideVisible=false
 function setPushMessage(message,isError=false){
   const status=document.getElementById("pushNotificationStatus")
   if(status){status.textContent=message;status.classList.toggle("error",isError)}
@@ -16245,6 +16246,18 @@ function setPushButton(label,disabled=false){
   const button=document.getElementById("pushSubscribeButton"),text=document.getElementById("pushSubscribeLabel")
   if(button)button.disabled=disabled
   if(text)text.textContent=label
+}
+function showPushPermissionGuide(){
+  const isAndroid=/Android/i.test(navigator.userAgent)
+  const installed=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true
+  const message=isAndroid&&installed
+    ? "Android-Einstellungen → Apps → Match Tracker → Benachrichtigungen zulassen. Falls nötig zusätzlich: Chrome → Website-Einstellungen → Benachrichtigungen → Match Tracker → Zulassen. Kehre danach hierher zurück."
+    : isAndroid
+      ? "Chrome: ⋮ → Einstellungen → Website-Einstellungen → Benachrichtigungen → Match Tracker → Zulassen. Kehre danach hierher zurück."
+      : "Öffne in den Browser-Einstellungen die Website-Berechtigungen für diese Seite und erlaube Mitteilungen. Kehre danach hierher zurück."
+  pushPermissionGuideVisible=true
+  setPushButton("Erneut prüfen")
+  setPushMessage(message,true)
 }
 function decodePushKey(key){
   const normalized=key.replace(/-/g,"+").replace(/_/g,"/")
@@ -16281,12 +16294,15 @@ async function initializeMatchPushButton(){
   try{
     const registration=await matchPushRegistration()
     const subscription=await registration.pushManager.getSubscription()
-    if(subscription){
+    if(Notification.permission==="denied"){
+      pushPermissionGuideVisible=false
+      setPushButton("Anleitung");setPushMessage("Mitteilungen sind gesperrt. Tippe auf „Anleitung“ für die passenden Schritte.",true)
+    }else if(subscription){
       await getMatchPushConfig();await savePushSubscription(subscription)
+      pushPermissionGuideVisible=false
       setPushButton("Push deaktivieren");setPushMessage("Aktiv: Spielbeginn, Tore und Endstand.")
-    }else if(Notification.permission==="denied"){
-      setPushButton("Im Browser erlauben",true);setPushMessage("Mitteilungen sind im Browser blockiert. Erlaube sie in den Website-Einstellungen.",true)
     }else{
+      pushPermissionGuideVisible=false
       await getMatchPushConfig();setPushButton("Push aktivieren");setPushMessage("Spielbeginn · Tore · Endstand")
     }
   }catch(error){setPushButton("Nicht verfügbar",true);setPushMessage(error.message||"Push-Mitteilungen sind gerade nicht verfügbar.",true)}
@@ -16295,6 +16311,11 @@ async function toggleMatchPushNotifications(){
   const button=document.getElementById("pushSubscribeButton")
   if(!button||button.disabled)return
   const isDisabling=document.getElementById("pushSubscribeLabel")?.textContent==="Push deaktivieren"
+  if(!isDisabling&&Notification.permission==="denied"){
+    if(!pushPermissionGuideVisible){showPushPermissionGuide();return}
+    setPushMessage("Noch gesperrt? Ändere die Berechtigung in den eben gezeigten Einstellungen und tippe danach erneut.",true)
+    return
+  }
   button.disabled=true
   try{
     // Permission must be requested during the original tap, before any async wait.
@@ -16311,11 +16332,15 @@ async function toggleMatchPushNotifications(){
     const publicKey=await getMatchPushConfig()
     const subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodePushKey(publicKey)})
     await savePushSubscription(subscription)
+    pushPermissionGuideVisible=false
     setPushButton("Push deaktivieren");setPushMessage("Aktiv: Spielbeginn, Tore und Endstand.")
   }catch(error){setPushButton("Push aktivieren");setPushMessage(error.message||"Aktivieren fehlgeschlagen.",true)}
   finally{if(button.textContent.includes("aktivieren"))button.disabled=false}
 }
 document.addEventListener("DOMContentLoaded",initializeMatchPushButton)
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"&&pushPermissionGuideVisible)initializeMatchPushButton()
+})
 </script>
 <style id="mobile-header-refine">
 @media(max-width:620px){
