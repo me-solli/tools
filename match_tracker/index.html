@@ -14006,7 +14006,7 @@ function updateLiveQuickActions(){
   const match=matches.find(item=>String(item.id)===String(liveMatchId))
   const locked=!isUnlocked&&!isGuestTickerMode
   const completed=!!(match?.liveState?.completed)||livePhase==="ended"
-  bar.querySelectorAll("[data-live-quick]:not([data-live-quick='timer']):not([data-live-quick='quarter'])").forEach(button=>{button.disabled=locked})
+  bar.querySelectorAll("[data-live-quick]:not([data-live-quick='timer']):not([data-live-quick='quarter'])").forEach(button=>{button.disabled=locked||!match||completed})
   const timer=bar.querySelector("[data-live-quick='timer']")
   if(!timer)return
   const icon=timer.querySelector(".live-quick-timer-icon")
@@ -16287,8 +16287,8 @@ document.addEventListener("DOMContentLoaded",initializeMatchPushButton)
 <style id="live-quick-actions-style">
 .live-quick-actions{display:none}
 @media(max-width:780px){
-  body:has(#liveMode:not(.hidden) .live-control-card) #liveMode .live-control-card{display:none!important}
-  body:has(#liveMode:not(.hidden) .live-control-card) .live-quick-actions{
+  body:has(#liveMode:not(.hidden)) #liveMode .live-control-card{display:none!important}
+  body:has(#liveMode:not(.hidden)) .live-quick-actions{
     position:fixed;z-index:8100;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);
     display:flex;align-items:stretch;gap:3px;width:min(560px,calc(100% - 20px));padding:4px;
     border:1px solid rgba(180,220,232,.16);border-radius:14px;background:rgba(14,24,29,.97);
@@ -16310,9 +16310,57 @@ document.addEventListener("DOMContentLoaded",initializeMatchPushButton)
   .live-quick-actions button:active:not(:disabled){filter:brightness(1.25)}
 }
 @media(max-width:360px){
-  body:has(#liveMode:not(.hidden) .live-control-card) .live-quick-actions{gap:2px;padding:3px}
+  body:has(#liveMode:not(.hidden)) .live-quick-actions{gap:2px;padding:3px}
   .live-quick-actions button{min-height:42px;font-size:7px}
   .live-quick-actions button>span{font-size:12px}
+}
+</style>
+<style id="live-ticker-page-layout">
+/* Live-Ticker: klare Seitenstruktur statt ineinander geschachtelter dunkler Platten */
+#liveMode .live-ticker-shell{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+#liveMode .live-section-title{
+  position:relative;display:flex;align-items:center;gap:10px;
+  margin:12px 0 8px;padding:4px 2px 8px 13px;
+  border-bottom:1px solid rgba(180,220,232,.16);
+  color:#e7f1f3!important;font-size:11px;letter-spacing:.11em
+}
+#liveMode .live-section-title::before{
+  content:"";position:absolute;left:0;top:3px;bottom:8px;width:3px;
+  border-radius:4px;background:linear-gradient(180deg,#b9ef67,#63d6df)
+}
+#liveMode .live-section-title small{margin-left:auto;color:#a8bac0;font-size:10px;letter-spacing:0}
+#liveMode .live-feed{
+  height:auto!important;min-height:120px!important;max-height:none!important;
+  padding:8px 4px 12px!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;overflow:visible!important
+}
+#liveMode .live-feed:before{left:31px;top:10px;bottom:10px;background:linear-gradient(rgba(185,239,103,.25),rgba(99,214,223,.12),transparent)}
+#liveMode .live-feed .live-quarter-heading{margin:8px 0 4px!important;padding:7px 8px!important;border-bottom:1px solid rgba(180,220,232,.20);color:#c9d9dd}
+#liveMode .live-feed-item{
+  margin:3px 0!important;padding:7px 8px!important;border:1px solid rgba(180,220,232,.11)!important;
+  border-radius:10px!important;background:rgba(15,27,33,.52)!important
+}
+#liveMode .live-feed-item + .live-feed-item{border-top:1px solid rgba(180,220,232,.11)!important}
+#liveMode .live-feed .empty,#liveMode .live-feed .empty-state{margin:8px 0;padding:12px 10px;border-radius:10px;background:rgba(15,27,33,.38);color:#c4d2d7}
+#liveMode .live-control-card,#liveMode .live-photos{
+  border:0!important;border-top:1px solid rgba(180,220,232,.16)!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;padding:4px 0 12px!important
+}
+#liveMode .live-control-card .live-section-title{margin-top:8px}
+#liveMode .live-control-card .live-row{gap:7px!important}
+#liveMode .live-control-card .btn-live{min-height:42px!important}
+@media(max-width:780px){
+  #liveMode .live-ticker-shell{padding:8px 12px calc(164px + env(safe-area-inset-bottom))!important}
+  #liveMode .live-body{display:flex!important;flex-direction:column!important;gap:12px!important}
+  #liveMode .live-main-column{display:flex!important;flex-direction:column!important}
+  #liveMode .live-main-column > .live-section-title{order:0}
+  #liveMode .live-main-column > .live-feed{order:1;min-height:76px!important}
+  #liveMode .live-main-column > .live-feed-scroll-btn{order:2}
+  #liveMode .live-main-column > .live-control-card{order:3;margin-top:8px!important}
+  #liveMode .live-side-column{order:4}
+  #liveMode .live-feed:before{left:27px}
+  #liveMode .live-feed-item{grid-template-columns:38px 24px minmax(0,1fr) 44px!important;gap:5px!important}
+  #liveMode .live-photos{margin-bottom:10px}
 }
 </style>
 </body>
