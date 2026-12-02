@@ -13908,6 +13908,7 @@ function resetLiveMatch(){
 
     ensureLiveState(match);
     Object.assign(match.liveState, {
+      resetAt: Math.max(Date.now(), Number(match.liveState.resetAt||0)+1),
       startTime: null,
       pausedAt: null,
       pausedTotal: 0,
@@ -13946,6 +13947,7 @@ function resetLiveMatch(){
     // Events sind die maßgebliche Quelle für Tore und Spielstand.
     match.events = [];
     match.liveState = {
+      resetAt: Math.max(Date.now(), Number(match.liveState.resetAt||0)+1),
       startTime: null,
       pausedAt: null,
       pausedTotal: 0,
@@ -14304,7 +14306,7 @@ function openLivePlayerSelect(type){
   // Die Kaderbegrenzung gilt nur für Aufstellung und Wechsel.
   let teamPlayers = players
     .filter(p => p.team === match.team)
-    .sort((a,b) => getPositionRank(a.pos) - getPositionRank(b.pos) || a.name.localeCompare(b.name, "de"))
+    .sort((a,b) => getPositionRank(String(a.position||a.pos||"").toUpperCase()) - getPositionRank(String(b.position||b.pos||"").toUpperCase()) || a.name.localeCompare(b.name, "de"))
 
   let modal = document.getElementById("modal")
   let box = modal.querySelector(".modal-box")
@@ -14315,9 +14317,11 @@ function openLivePlayerSelect(type){
 
     let btn = document.createElement("button")
     btn.type = "button"
-    btn.classList.add("secondary")
-
-    btn.innerText = p.pos + " " + p.name
+    const position=String(p.position||p.pos||"").toUpperCase()
+    const group=position==="TW"?"tw":["IV","LV","RV"].includes(position)?"def":["ZM","LM","RM"].includes(position)?"mid":position==="ST"?"fwd":"other"
+    btn.classList.add("secondary","live-player-choice",`live-player-${group}`)
+    btn.setAttribute("aria-label",`${position||"Spieler"} ${p.name}`)
+    btn.innerHTML=`<span class="live-player-position">${escapeHtml(position||"•")}</span><span class="live-player-name">${escapeHtml(p.name)}</span>`
 
     btn.onclick = ()=>{
 
@@ -14415,6 +14419,10 @@ function startLiveAutoUpdate(){
           window.liveResetPending = false;
         }
 
+        const remoteResetAt=Number(serverMatch.liveState?.resetAt||0)
+        const localResetAt=Number(localMatch.liveState?.resetAt||0)
+        const receivedReset=remoteResetAt>localResetAt
+
         // Events UND Timerzustand vergleichen. Der alte reine Eventvergleich hat
         // Timeränderungen (Start, Pause, Viertelwechsel, Abpfiff) ignoriert, wenn
         // gerade kein neues Ereignis eingetragen wurde.
@@ -14430,16 +14438,17 @@ function startLiveAutoUpdate(){
         // UPDATE
         Object.assign(localMatch, serverMatch)
 
-        // 🔥 TIMER SYNC FIX
-if(!isUnlocked){  // nur Zuschauer!
+        // Teamgeräte behalten ihre lokale Uhr normalerweise selbst in der Hand.
+        // Ein explizites Reset-Signal muss jedoch auch dort den Timer sofort stoppen.
+        if(!isUnlocked||receivedReset){
+          liveStartTime = serverMatch.liveState?.startTime || null
+          livePausedAt = serverMatch.liveState?.pausedAt || null
+          livePausedTotal = serverMatch.liveState?.pausedTotal || 0
+          livePeriod = serverMatch.liveState?.period || 1
+          livePhase = serverMatch.liveState?.phase || "regular"
+        }
 
-  liveStartTime = serverMatch.liveState?.startTime || null
-  livePausedAt = serverMatch.liveState?.pausedAt || null
-  livePausedTotal = serverMatch.liveState?.pausedTotal || 0
-  livePeriod = serverMatch.liveState?.period || 1
-  livePhase = serverMatch.liveState?.phase || "regular"
-
-}
+        if(receivedReset) startLiveTimer()
 
         // 🔥 UI IMMER KOMPLETT REFRESHEN
         updateLiveScore()
@@ -16405,6 +16414,19 @@ document.addEventListener("DOMContentLoaded",initializeMatchPushButton)
   #liveMode .live-admin-panel .live-header-actions button{min-height:38px!important;font-size:7px!important}
   #liveMode .live-admin-panel .live-header-actions button span+span{font-size:6.5px!important}
 }
+</style>
+<style id="live-player-position-colors">
+#modal .modal-box button.live-player-choice{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-height:44px;padding:7px 10px;text-align:left;background:rgba(255,255,255,.035);border:1px solid rgba(180,220,232,.12);border-left:3px solid rgba(180,220,232,.2);color:#e7f0f3}
+#modal .live-player-choice .live-player-position{display:grid;place-items:center;flex:0 0 29px;height:29px;border:1px solid transparent;border-radius:9px;font-size:10px;font-weight:900;letter-spacing:.02em}
+#modal .live-player-choice .live-player-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:750}
+#modal .live-player-tw{border-left-color:#58d2ff!important;background:rgba(88,210,255,.055)!important}
+#modal .live-player-tw .live-player-position{background:rgba(88,210,255,.14);color:#70e5ff;border-color:rgba(88,210,255,.25)}
+#modal .live-player-def{border-left-color:#5dd381!important;background:rgba(93,211,129,.055)!important}
+#modal .live-player-def .live-player-position{background:rgba(93,211,129,.14);color:#91e7a5;border-color:rgba(93,211,129,.25)}
+#modal .live-player-mid{border-left-color:#ffb957!important;background:rgba(255,185,87,.055)!important}
+#modal .live-player-mid .live-player-position{background:rgba(255,185,87,.14);color:#ffd084;border-color:rgba(255,185,87,.25)}
+#modal .live-player-fwd{border-left-color:#ff6d89!important;background:rgba(255,109,137,.055)!important}
+#modal .live-player-fwd .live-player-position{background:rgba(255,109,137,.14);color:#ffa0ad;border-color:rgba(255,109,137,.25)}
 </style>
 </body>
 </html>
