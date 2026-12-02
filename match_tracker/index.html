@@ -12990,12 +12990,12 @@ function openLiveMode(matchId){
 
 
       ${isUnlocked ? `
-        <button class="secondary" onclick="createGuestTickerLink()">🔐 Gastticker-Link</button>
-        <button class="secondary" onclick="revokeGuestTickerLink()">⛔ Gastlink widerrufen</button>
-        <button class="secondary" ${getTooltipAttrs("Live-Spiel zurücksetzen")} onclick="resetLiveMatch()">↺ Reset</button>
-        <button class="secondary" ${getTooltipAttrs("Bilder aufnehmen oder hochladen")} onclick="openLivePhotoPicker()">📷 Bilder</button>
+        <button class="secondary" aria-label="Gastticker-Link" ${getTooltipAttrs("Gastticker-Link erstellen")} onclick="createGuestTickerLink()"><span aria-hidden="true">🔐</span><span>Gastlink</span></button>
+        <button class="secondary" aria-label="Gastlink widerrufen" ${getTooltipAttrs("Gastlink widerrufen")} onclick="revokeGuestTickerLink()"><span aria-hidden="true">⛔</span><span>Widerrufen</span></button>
+        <button class="secondary" aria-label="Live-Spiel zurücksetzen" ${getTooltipAttrs("Live-Spiel zurücksetzen")} onclick="resetLiveMatch()"><span aria-hidden="true">↺</span><span>Reset</span></button>
+        <button class="secondary" aria-label="Bilder aufnehmen oder hochladen" ${getTooltipAttrs("Bilder aufnehmen oder hochladen")} onclick="openLivePhotoPicker()"><span aria-hidden="true">📷</span><span>Bilder</span></button>
       ` : ""}
-      <button class="secondary" ${getTooltipAttrs("Live-Link kopieren")} onclick="shareLiveMatch()">🔗 Teilen</button>
+      <button class="secondary" aria-label="Live-Link kopieren und teilen" ${getTooltipAttrs("Live-Link kopieren")} onclick="shareLiveMatch()"><span aria-hidden="true">🔗</span><span>Teilen</span></button>
     </div>
   </div>
 </div>
@@ -16361,6 +16361,18 @@ document.addEventListener("DOMContentLoaded",initializeMatchPushButton)
   #liveMode .live-feed:before{left:27px}
   #liveMode .live-feed-item{grid-template-columns:38px 24px minmax(0,1fr) 44px!important;gap:5px!important}
   #liveMode .live-photos{margin-bottom:10px}
+  #liveMode .live-admin-panel{width:100%!important;margin:12px 0 16px!important;padding:10px 9px!important}
+  #liveMode .live-admin-title{margin:0 0 8px 2px!important}
+  #liveMode .live-admin-panel .live-header-actions{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px!important;width:100%}
+  #liveMode .live-admin-panel .live-header-actions button{display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:3px;box-sizing:border-box;width:100%;min-width:0;min-height:42px!important;padding:4px 2px!important;font-size:8px!important;line-height:1.05!important;white-space:normal!important;text-align:center}
+  #liveMode .live-admin-panel .live-header-actions button span:first-child{font-size:12px;line-height:1}
+  #liveMode .live-admin-panel .live-header-actions button span+span{overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+  #liveMode .live-admin-panel{padding:9px 7px!important}
+  #liveMode .live-admin-panel .live-header-actions{gap:4px!important}
+  #liveMode .live-admin-panel .live-header-actions button{min-height:38px!important;font-size:7px!important}
+  #liveMode .live-admin-panel .live-header-actions button span+span{font-size:6.5px!important}
 }
 </style>
 </body>
