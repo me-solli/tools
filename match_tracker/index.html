@@ -12968,15 +12968,8 @@ function openLiveMode(matchId){
     <div class="live-ticker-brand-left">
       <span class="live-brand-dot"></span>
       <span>MATCH TRACKER</span>
-      <small>LIVE</small>
     </div>
     <button class="live-close" ${getTooltipAttrs("Live-Modus schließen")} onclick="closeLiveMode()">✕</button>
-  </div>
-
-  <div class="live-competition">
-    <span>⚽ JUGENDFUSSBALL</span>
-    <span>•</span>
-    <span>LIVE-SPIEL</span>
   </div>
 
   <div class="live-score-big" id="liveScoreBig">
@@ -12999,16 +12992,6 @@ function openLiveMode(matchId){
 
 
 
-  <div class="live-status-strip">
-    <div class="live-left">
-      <div id="liveTimer" class="live-timer">
-        <span class="live-dot paused"></span>
-        <span class="live-phase">SPIELZEIT</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main live content must be a sibling of the thin status strip. -->
   <div class="live-body">
     <section class="live-main-column">
       <div class="live-section-title"><span>SPIELVERLAUF</span><small>Neueste Ereignisse zuerst</small></div>
@@ -16497,6 +16480,22 @@ document.addEventListener("visibilitychange",()=>{
   .app-bottom-nav .app-bottom-nav-links>a>span{display:block !important}
   .app-bottom-nav .app-bottom-nav-links>a>span:first-child{font-size:15px !important;line-height:1 !important}
 }
+</style>
+<style id="live-ticker-mobile-bar-order">
+@media(max-width:780px){
+  #liveMode .live-ticker-shell{padding-bottom:calc(228px + env(safe-area-inset-bottom)) !important}
+  #liveMode .live-admin-panel{position:fixed !important;z-index:8050 !important;left:50% !important;right:auto !important;bottom:calc(78px + env(safe-area-inset-bottom)) !important;transform:translateX(-50%) !important;box-sizing:border-box !important;width:min(560px,calc(100% - 20px)) !important;max-width:560px !important;margin:0 !important}
+  body:has(#liveMode:not(.hidden)) .live-quick-actions{bottom:calc(128px + env(safe-area-inset-bottom)) !important}
+  body:has(#liveMode:not(.hidden) .live-admin-panel[open]) .live-quick-actions{bottom:calc(204px + env(safe-area-inset-bottom)) !important}
+}
+</style>
+<style id="live-status-live-glow">
+@keyframes liveTextGlow{0%,100%{color:#c8f589;text-shadow:0 0 5px rgba(185,239,103,.38)}50%{color:#e7ffc0;text-shadow:0 0 12px rgba(185,239,103,.9),0 0 22px rgba(185,239,103,.38)}}
+.live-status-pill{position:static!important;overflow:visible!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:11px!important;font-weight:950!important;letter-spacing:.16em!important}
+.live-status-pill.live-active{color:#c8f589!important;text-shadow:0 0 5px rgba(185,239,103,.38);animation:liveTextGlow 1.45s ease-in-out infinite!important}
+.live-status-pill.live-active::after{content:none!important;display:none!important}
+.live-status-pill.live-paused{color:#b9ef67!important;opacity:.72!important;animation:none!important;box-shadow:none!important;text-shadow:none!important}
+@media(prefers-reduced-motion:reduce){.live-status-pill.live-active{animation:none!important;color:#e7ffc0!important;text-shadow:0 0 10px rgba(185,239,103,.65)!important}}
 </style>
 <style id="last-matchday-expandable-details">
 .last-recap-match{display:block !important;padding:12px 16px !important}
