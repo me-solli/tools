@@ -18,7 +18,7 @@
     @media(max-width:360px){.players{grid-template-columns:1fr}}
   </style>
   <link rel="stylesheet" href="./mobile-nav.css">
-  <link rel="stylesheet" href="./public-pages-theme.css?v=18">
+  <link rel="stylesheet" href="./public-pages-theme.css?v=19">
 </head>
 <body class="has-bottom-nav">
   <div class="hero-wrap"><header class="hero-banner-img"><div class="hero-overlay"><div class="hero-brand"><div><div class="hero-kicker">MATCHDAY • TEAM MANAGEMENT</div><div class="hero-title">Match Tracker</div></div></div><div class="hero-badge"><span class="pulse" aria-hidden="true"></span><span>Jugendfußball</span></div></div></header></div>
@@ -66,7 +66,7 @@
           const team=select.value;
           const roster=players.filter(p=>p.team===team&&String(p.name||"").trim()).sort((a,b)=>groups.findIndex(g=>g.key===posGroup(String(a.position||a.pos||"").toUpperCase()))-groups.findIndex(g=>g.key===posGroup(String(b.position||b.pos||"").toUpperCase()))||String(a.name).localeCompare(String(b.name),"de"));
           const grouped=groups.map(group=>({ ...group,players:roster.filter(p=>posGroup(String(p.position||p.pos||"").toUpperCase())===group.key)})).filter(group=>group.players.length);
-          const rosterHtml=grouped.map(group=>`<section class="position-group"><div class="position-head"><span>${group.label}</span><small>${group.players.length} ${group.players.length===1?"Spieler":"Spieler"}</small></div><div class="players">${group.players.map((player,index)=>{const pos=String(player.position||player.pos||"").toUpperCase();return `<article class="player"><span class="shirt" aria-label="${escape(positionLabel[pos]||pos||"Spieler")}">${escape(pos||"•")}</span><span class="player-name">${escape(player.name)}</span></article>`}).join("")}</div></section>`).join("");
+          const rosterHtml=grouped.map(group=>`<section class="position-group position-group-${group.key.toLowerCase()}"><div class="position-head"><span>${group.label}</span><small>${group.players.length} ${group.players.length===1?"Spieler":"Spieler"}</small></div><div class="players">${group.players.map((player,index)=>{const pos=String(player.position||player.pos||"").toUpperCase();return `<article class="player"><span class="shirt" aria-label="${escape(positionLabel[pos]||pos||"Spieler")}">${escape(pos||"•")}</span><span class="player-name">${escape(player.name)}</span></article>`}).join("")}</div></section>`).join("");
           const distribution=grouped.map(group=>`<div class="summary-item"><span>${group.label}</span><strong>${group.players.length}</strong></div>`).join("");
           root.innerHTML=`<section class="roster-card"><header class="roster-head"><h2>${escape(team)}</h2><span class="count">${roster.length}</span></header>${roster.length?rosterHtml:'<div class="empty">Für diese Mannschaft ist noch kein Kader eingetragen.</div>'}</section><aside class="summary-card"><div class="eyebrow">Kaderübersicht</div><h2>${roster.length} ${roster.length===1?"Spieler":"Spieler"}</h2><p>Aktueller öffentlicher Mannschaftskader.</p><div class="summary-list">${distribution||'<div class="summary-item"><span>Positionsgruppen</span><strong>–</strong></div>'}</div></aside>`;
           history.replaceState(null,"",`?team=${encodeURIComponent(team)}`);

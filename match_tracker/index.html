@@ -7978,6 +7978,7 @@ button[title*="löschen" i]:hover{
   </div>
 </div>
 
+<div class="matchday-meta-panel">
 <div class="topbar">
   <div class="topbar-inner">
     <div class="topbar-left">
@@ -8008,6 +8009,8 @@ button[title*="löschen" i]:hover{
     <div class="weather-place">📍 <strong>Sportplatz</strong> · Zum Hirschdamm 3 · 85716 Unterschleißheim</div>
     <div class="weather-live" id="weatherLive"><span class="weather-error">Wetter wird geladen …</span></div>
   </div>
+</div>
+
 </div>
 
 </div>
@@ -16213,5 +16216,35 @@ async function toggleMatchPushNotifications(){
 }
 document.addEventListener("DOMContentLoaded",initializeMatchPushButton)
 </script>
+<style id="mobile-header-refine">
+@media(max-width:620px){
+  .matchday-header-panel{width:calc(100% - 12px)!important;max-width:none!important;margin:8px auto 12px!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+  .matchday-header-panel::before{display:none!important}
+  .matchday-header-panel .hero-wrap{width:100%!important;max-width:none!important;margin:0 0 8px!important;padding:0!important}
+  .matchday-header-panel .hero-banner-img{height:78px!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:14px!important;box-shadow:0 14px 36px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.025)!important}
+  .matchday-header-panel .hero-banner-img::before{background:linear-gradient(90deg,rgba(4,8,11,.92) 0%,rgba(4,8,11,.76) 48%,rgba(4,8,11,.54) 100%),linear-gradient(180deg,rgba(4,8,11,.22),rgba(4,8,11,.62)),url("./img/matchday-football-bg.png") center/cover no-repeat!important;opacity:.72!important;filter:saturate(.72) brightness(.78)!important}
+  .matchday-header-panel .hero-overlay{padding:0 14px!important}
+  .matchday-header-panel .hero-kicker{font-size:7px!important;margin-bottom:4px!important;letter-spacing:.18em!important}
+  .matchday-header-panel .hero-title{font-size:24px!important;line-height:1.08!important}
+  .matchday-header-panel .hero-badge{padding:6px 9px!important;font-size:8px!important}
+  .matchday-meta-panel{display:block!important;overflow:hidden!important;border:1px solid rgba(180,220,232,.12)!important;border-radius:14px!important;background:linear-gradient(180deg,rgba(13,28,32,.96),rgba(12,21,26,.97))!important;box-shadow:0 10px 24px rgba(0,0,0,.2)!important}
+  .matchday-header-panel .topbar{width:100%!important;min-height:50px!important;margin:0!important;padding:5px 8px!important;border:0!important;border-bottom:1px solid rgba(180,220,232,.09)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+  .matchday-header-panel .topbar-inner{width:100%!important;min-width:0!important;min-height:40px!important;gap:0!important;overflow:hidden!important}
+  .matchday-header-panel .topbar-right{width:100%!important;min-width:0!important;flex:1 1 100%!important;justify-content:flex-start!important;gap:4px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important}
+  .matchday-header-panel .topbar-right::-webkit-scrollbar{display:none!important}
+  .matchday-header-panel .topbar-right #bfvConsoleLink{flex:0 0 auto!important;min-height:31px!important;margin:0 2px 0 0!important;padding:0 8px!important;border:1px solid rgba(185,239,103,.20)!important;border-radius:9px!important;background:rgba(185,239,103,.07)!important;color:#dbe7c9!important;font-size:8px!important;font-weight:800!important}
+  .matchday-header-panel .topbar-right .top-stat{width:31px!important;min-width:31px!important;height:33px!important;padding:3px 2px!important;border:1px solid rgba(180,220,232,.09)!important;border-radius:8px!important;background:rgba(255,255,255,.035)!important;box-shadow:none!important}
+  .matchday-header-panel .topbar-right .top-stat .stat-label{font-size:7px!important;line-height:1!important}
+  .matchday-header-panel .topbar-right .top-stat .stat-value{font-size:10px!important;line-height:1.1!important}
+  .matchday-header-panel .topbar-right .top-form{width:76px!important;min-width:76px!important;height:33px!important;padding:3px 4px!important;border:1px solid rgba(180,220,232,.09)!important;border-radius:8px!important;background:rgba(255,255,255,.035)!important}
+  .matchday-header-panel .top-form-track{gap:2px!important}
+  .matchday-header-panel .top-form-track .form-dot{width:12px!important;height:12px!important;font-size:7px!important}
+  .matchday-header-panel .weather-bar{width:100%!important;margin:0!important;padding:0 10px 6px!important}
+  .matchday-header-panel .weather-strip{min-height:54px!important;align-items:flex-start!important;flex-direction:column!important;gap:4px!important;padding:8px 2px 3px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+  .matchday-header-panel .weather-place{white-space:normal!important;flex-wrap:wrap!important}
+  .matchday-header-panel .weather-live{width:100%!important;justify-content:flex-start!important;flex-wrap:wrap!important;gap:7px!important}
+  .matchday-header-panel .weather-updated{margin-left:auto!important}
+}
+</style>
 </body>
 </html>

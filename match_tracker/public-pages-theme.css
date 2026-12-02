@@ -73,6 +73,14 @@ label{color:#c5d2d7}
   color:#e7f0f3;background:#17232a;border-color:rgba(180,220,232,.11)
 }
 .shirt{background:rgba(88,224,255,.09);color:#70e5ff}
+.position-group-tw .position-head{color:#65ddff}
+.position-group-tw .shirt{background:rgba(88,210,255,.14);color:#70e5ff;border:1px solid rgba(88,210,255,.25)}
+.position-group-def .position-head{color:#8fe0a2}
+.position-group-def .shirt{background:rgba(93,211,129,.14);color:#91e7a5;border:1px solid rgba(93,211,129,.25)}
+.position-group-mid .position-head{color:#ffc873}
+.position-group-mid .shirt{background:rgba(255,185,87,.14);color:#ffd084;border:1px solid rgba(255,185,87,.25)}
+.position-group-fwd .position-head{color:#ff98a7}
+.position-group-fwd .shirt{background:rgba(255,109,137,.14);color:#ffa0ad;border:1px solid rgba(255,109,137,.25)}
 .summary-card p,.meta{color:#a5b4bc}
 .summary-item strong,.result.scheduled{color:#b9ef67}
 .section-title{color:#58e0ff}
