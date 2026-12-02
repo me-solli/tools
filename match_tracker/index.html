@@ -7862,6 +7862,12 @@ button[title*="löschen" i]:hover{
   border-radius:9px !important;
   min-height:36px !important;
 }
+#liveMode .live-admin-panel>summary{list-style:none;cursor:pointer}
+#liveMode .live-admin-panel>summary::-webkit-details-marker{display:none}
+#liveMode .live-admin-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#liveMode .live-admin-title small{color:#8197a0;font-size:9px;font-weight:650;letter-spacing:.03em}
+#liveMode .live-admin-title::after{content:"⌄";color:#8da3ac;font-size:14px;letter-spacing:0;transition:transform .18s ease}
+#liveMode .live-admin-panel[open]>.live-admin-title::after{transform:rotate(180deg)}
 @media(max-width:768px){
   #liveMode .live-status-strip{
     width:calc(100% - 8px) !important;
@@ -7875,6 +7881,11 @@ button[title*="löschen" i]:hover{
   #liveMode .live-admin-panel .live-header-actions{
     justify-content:flex-start !important;
   }
+  #liveMode .live-admin-panel{display:block!important;width:100%!important;margin:24px 0 8px!important;padding:0!important;border:1px solid rgba(180,220,232,.10)!important;border-radius:11px!important;background:rgba(13,21,27,.16)!important;box-shadow:none!important}
+  #liveMode .live-admin-title{min-height:34px;margin:0!important;padding:0 10px!important;color:#91a5ad!important;font-size:8px!important;letter-spacing:.12em!important}
+  #liveMode .live-admin-title small{margin-left:auto;color:#748991!important}
+  #liveMode .live-admin-title::after{margin-left:2px}
+  #liveMode .live-admin-panel[open] .live-header-actions{padding:0 8px 8px}
 }
 </style>
 
@@ -8168,11 +8179,11 @@ button[title*="löschen" i]:hover{
 </div> <!-- app 🔥 DAS HAT GEFEHLT -->
 
 <div id="liveQuickActions" class="live-quick-actions" role="toolbar" aria-label="Live-Aktionen im Schnellzugriff">
-  <button type="button" data-live-quick="goal" onclick="setLiveEvent('goal')" disabled><span>⚽</span><small>Tor</small></button>
-  <button type="button" data-live-quick="against" onclick="setLiveEvent('goalAgainst')" disabled><span>🥅</span><small>Gegner</small></button>
-  <button type="button" data-live-quick="own-goal" onclick="setLiveEvent('ownGoal')" disabled><span>↩</span><small>ET</small></button>
-  <button type="button" data-live-quick="yellow" onclick="setLiveEvent('yellow')" disabled><span>🟨</span><small>Gelb</small></button>
-  <button type="button" data-live-quick="red" onclick="setLiveEvent('red')" disabled><span>🟥</span><small>Rot</small></button>
+  <button type="button" data-live-quick="goal" onclick="setLiveEvent('goal', this)" disabled><span>⚽</span><small>Tor</small></button>
+  <button type="button" data-live-quick="against" onclick="setLiveEvent('goalAgainst', this)" disabled><span>🥅</span><small>Gegner</small></button>
+  <button type="button" data-live-quick="own-goal" onclick="setLiveEvent('ownGoal', this)" disabled><span>↩</span><small>ET</small></button>
+  <button type="button" data-live-quick="yellow" onclick="setLiveEvent('yellow', this)" disabled><span>🟨</span><small>Gelb</small></button>
+  <button type="button" data-live-quick="red" onclick="setLiveEvent('red', this)" disabled><span>🟥</span><small>Rot</small></button>
   <button type="button" data-live-quick="timer" onclick="toggleLiveState()" disabled><span class="live-quick-timer-icon">▶</span><small class="live-quick-timer-label">Start</small></button>
   <button type="button" data-live-quick="quarter" onclick="finishLiveQuarter()" hidden disabled><span>✓</span><small class="live-quick-quarter-label">Viertel</small></button>
 </div>
@@ -9130,20 +9141,29 @@ return p
 : `<div class='pitch-player' style='opacity:.25'>·</div>`
 }
 
-  function showToast(text,type="info"){
-
-let t = document.getElementById("toast")
-
-t.className = "toast " + type
-t.innerText = text
-
-// trigger animation
-setTimeout(()=> t.classList.add("show"),10)
-
-setTimeout(()=>{
-t.classList.remove("show")
-},2000)
-
+function showToast(text,type="info",anchor=null){
+  const t=document.getElementById("toast")
+  if(!t)return
+  t.className="toast "+type
+  t.innerText=text
+  t.style.left="";t.style.top="";t.style.right="";t.style.bottom=""
+  t.style.maxWidth="min(360px, calc(100vw - 24px))";t.style.boxSizing="border-box"
+  if(window.toastTimer)clearTimeout(window.toastTimer)
+  if(anchor instanceof Element){
+    t.classList.add("toast-context")
+    requestAnimationFrame(()=>{
+      const rect=anchor.getBoundingClientRect(),margin=12,gap=8
+      const width=Math.min(t.offsetWidth,window.innerWidth-margin*2),height=t.offsetHeight
+      const left=Math.max(margin,Math.min(window.innerWidth-width-margin,rect.left+(rect.width-width)/2))
+      let top=rect.top-height-gap
+      if(top<margin)top=Math.min(window.innerHeight-height-margin,rect.bottom+gap)
+      t.style.left=left+"px";t.style.top=Math.max(margin,top)+"px";t.style.right="auto"
+      t.classList.add("show")
+    })
+  }else{
+    setTimeout(()=>t.classList.add("show"),10)
+  }
+  window.toastTimer=setTimeout(()=>t.classList.remove("show"),2400)
 }
 
 function showGoalOverlay(text = "⚽ TOR"){
@@ -12987,13 +13007,13 @@ function openLiveMode(matchId){
         <div class="live-section-title"><span>LIVE-AKTIONEN</span><small>Nur Teamzugang</small></div>
         <div class="live-events">
           <div class="live-row">
-            <button class="btn-live goal" ${(!isUnlocked && !isGuestTickerMode) ? "disabled" : ""} ${getTooltipAttrs("Live-Tor")} onclick="setLiveEvent('goal')">⚽ <span>Tor</span></button>
-            <button class="btn-live against" ${(!isUnlocked && !isGuestTickerMode) ? "disabled" : ""} ${getTooltipAttrs("Live-Gegentor")} onclick="setLiveEvent('goalAgainst')">🥅 <span>Gegner</span></button>
-            <button class="btn-live against" ${(!isUnlocked && !isGuestTickerMode) ? "disabled" : ""} ${getTooltipAttrs("Eigentor eintragen")} onclick="setLiveEvent('ownGoal')">↩️ <span>Eigentor</span></button>
+            <button class="btn-live goal" ${(!isUnlocked && !isGuestTickerMode) ? "disabled" : ""} ${getTooltipAttrs("Live-Tor")} onclick="setLiveEvent('goal', this)">⚽ <span>Tor</span></button>
+            <button class="btn-live against" ${(!isUnlocked && !isGuestTickerMode) ? "disabled" : ""} ${getTooltipAttrs("Live-Gegentor")} onclick="setLiveEvent('goalAgainst', this)">🥅 <span>Gegner</span></button>
+            <button class="btn-live against" ${(!isUnlocked && !isGuestTickerMode) ? "disabled" : ""} ${getTooltipAttrs("Eigentor eintragen")} onclick="setLiveEvent('ownGoal', this)">↩️ <span>Eigentor</span></button>
           </div>
           <div class="live-row">
-            <button class="btn-live yellow" ${(!isUnlocked && !isGuestTickerMode) ? "disabled" : ""} ${getTooltipAttrs("Live-Gelb")} onclick="setLiveEvent('yellow')">🟨 <span>Gelb</span></button>
-            <button class="btn-live red" ${(!isUnlocked && !isGuestTickerMode) ? "disabled" : ""} ${getTooltipAttrs("Live-Rot")} onclick="setLiveEvent('red')">🟥 <span>Rot</span></button>
+            <button class="btn-live yellow" ${(!isUnlocked && !isGuestTickerMode) ? "disabled" : ""} ${getTooltipAttrs("Live-Gelb")} onclick="setLiveEvent('yellow', this)">🟨 <span>Gelb</span></button>
+            <button class="btn-live red" ${(!isUnlocked && !isGuestTickerMode) ? "disabled" : ""} ${getTooltipAttrs("Live-Rot")} onclick="setLiveEvent('red', this)">🟥 <span>Rot</span></button>
           </div>
         </div>
         <div class="live-control">
@@ -13015,8 +13035,8 @@ function openLiveMode(matchId){
     </aside>
   </div>
 
-  <div class="live-admin-panel">
-    <div class="live-admin-title">SPIELVERWALTUNG</div>
+  <details class="live-admin-panel" open>
+    <summary class="live-admin-title"><span>SPIELVERWALTUNG</span><small>Optionen</small></summary>
     <div class="live-header-actions">
 
 
@@ -13028,7 +13048,7 @@ function openLiveMode(matchId){
       ` : ""}
       <button class="secondary" aria-label="Live-Link kopieren und teilen" ${getTooltipAttrs("Live-Link kopieren")} onclick="shareLiveMatch()"><span aria-hidden="true">🔗</span><span>Teilen</span></button>
     </div>
-  </div>
+  </details>
 </div>
 
 <input id="livePhotoInput" type="file" accept="image/*" capture="environment" multiple hidden onchange="uploadLivePhotos(this)">
@@ -13039,6 +13059,8 @@ function openLiveMode(matchId){
   window.liveEventType = null
 
   box.classList.remove("hidden")
+  const liveAdminPanel=box.querySelector(".live-admin-panel")
+  if(liveAdminPanel&&window.matchMedia("(max-width: 780px)").matches) liveAdminPanel.open=false
   updateLiveQuickActions()
   
   updateLiveScore() 
@@ -13492,21 +13514,22 @@ async function uploadLivePhotos(input){
 }
 
 function setLiveEvent(type, e){
+  const feedbackTarget=e instanceof Element?e:(e?.currentTarget instanceof Element?e.currentTarget:null)
 
   if(!isUnlocked && !isGuestTickerMode){
-  showToast("👀 Zuschauer-Modus","info")
+  showToast("👀 Zuschauer-Modus","info",feedbackTarget)
   return
 }
 
   // 🔒 Spiel muss laufen
   if(!liveStartTime){
-    showToast("▶ Erst Spiel starten","info")
+    showToast("▶ Erst Spiel starten","info",feedbackTarget)
     return
   }
 
   // ⏸ PAUSE BLOCK
   if(livePausedAt){
-    showToast("⏸ Spiel pausiert","info")
+    showToast("⏸ Spiel pausiert","info",feedbackTarget)
     return
   }
 
@@ -16401,8 +16424,10 @@ document.addEventListener("DOMContentLoaded",initializeMatchPushButton)
   #liveMode .live-feed:before{left:27px}
   #liveMode .live-feed-item{grid-template-columns:38px 24px minmax(0,1fr) 44px!important;gap:5px!important}
   #liveMode .live-photos{margin-bottom:10px}
-  #liveMode .live-admin-panel{width:100%!important;margin:12px 0 16px!important;padding:10px 9px!important}
-  #liveMode .live-admin-title{margin:0 0 8px 2px!important}
+  #liveMode .live-admin-panel{display:block!important;width:100%!important;margin:24px 0 8px!important;padding:0!important;border:1px solid rgba(180,220,232,.10)!important;border-radius:11px!important;background:rgba(13,21,27,.16)!important;box-shadow:none!important}
+  #liveMode .live-admin-title{display:flex!important;align-items:center;min-height:34px;margin:0!important;padding:0 10px!important;color:#91a5ad!important;font-size:8px!important;letter-spacing:.12em!important}
+  #liveMode .live-admin-title small{margin-left:auto;color:#748991!important}
+  #liveMode .live-admin-panel[open] .live-header-actions{padding:0 8px 8px}
   #liveMode .live-admin-panel .live-header-actions{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px!important;width:100%}
   #liveMode .live-admin-panel .live-header-actions button{display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:3px;box-sizing:border-box;width:100%;min-width:0;min-height:42px!important;padding:4px 2px!important;font-size:8px!important;line-height:1.05!important;white-space:normal!important;text-align:center}
   #liveMode .live-admin-panel .live-header-actions button span:first-child{font-size:12px;line-height:1}
