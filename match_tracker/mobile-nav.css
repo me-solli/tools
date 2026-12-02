@@ -44,6 +44,7 @@
   .empty-live-content{margin:clamp(95px,17vh,150px) auto 0}
   .ticker-upcoming{margin-top:30px}
   body.has-bottom-nav{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+  body.has-bottom-nav:not(.mobile-login-open){padding-bottom:calc(138px + env(safe-area-inset-bottom))!important}
   body.has-bottom-nav:not(.mobile-login-open) .app>.sidebar{display:none!important}
   body.has-bottom-nav:not(.mobile-login-open) .app .matches-panel,
   body.has-bottom-nav:not(.mobile-login-open) .app .calendar-panel,
@@ -85,13 +86,14 @@
   body.has-bottom-nav:not(.mobile-login-open) .mobile-start-heading{display:block;margin:0 3px 13px;padding:0 2px;color:#f2f6f7}
   .mobile-start-eyebrow{margin-bottom:3px;color:#58e0ff;font-size:8px;font-weight:800;letter-spacing:.13em}
   .mobile-start-heading h1{margin:0;font-size:22px;font-weight:740;line-height:1.12;letter-spacing:-.025em}
-  body.has-bottom-nav:not(.mobile-login-open) .mobile-team-identity{display:flex;align-items:center;gap:10px;min-width:0;margin:-3px 3px 15px;padding:9px 10px;border-top:1px solid rgba(185,239,103,.22);border-bottom:1px solid rgba(180,220,232,.16);background:rgba(13,21,27,.16)}
-  .mobile-team-crest{display:grid;place-items:center;flex:0 0 34px;width:34px;height:38px}
+  body.has-bottom-nav:not(.mobile-login-open) .mobile-team-identity{position:fixed;z-index:4900;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;box-sizing:border-box;width:min(560px,calc(100% - 24px));min-height:38px;margin:0;padding:4px 10px;border:1px solid rgba(180,220,232,.18);border-radius:12px;background:rgba(24,36,39,.97);box-shadow:0 8px 22px rgba(0,0,0,.25);backdrop-filter:blur(12px)}
+  body:has(#liveMode:not(.hidden)) .mobile-team-identity{display:none!important}
+  .mobile-team-crest{display:grid;place-items:center;flex:0 0 27px;width:27px;height:30px}
   .mobile-team-crest img,.mobile-team-crest svg{display:block;max-width:100%;max-height:100%;object-fit:contain}
-  .mobile-team-crest .match-team-crest,.mobile-team-crest .opponent-crest,.mobile-team-crest .club-crest{display:inline-flex;align-items:center;justify-content:center;width:34px;height:38px;max-width:34px;max-height:38px;overflow:hidden}
-  .mobile-team-picker{display:grid;flex:1;gap:3px;min-width:0}
-  .mobile-team-picker small{color:#92a7af;font-size:7px;font-weight:850;letter-spacing:.13em}
-  .mobile-team-picker select{width:100%;min-width:0;padding:0;border:0;outline:0;background:transparent;color:#f2f6f7;font:800 13px/1.25 Inter,ui-sans-serif,system-ui,sans-serif;text-overflow:ellipsis;appearance:none}
+  .mobile-team-crest .match-team-crest,.mobile-team-crest .opponent-crest,.mobile-team-crest .club-crest{display:inline-flex;align-items:center;justify-content:center;width:27px;height:30px;max-width:27px;max-height:30px;overflow:hidden}
+  .mobile-team-picker{display:grid;flex:1;gap:1px;min-width:0}
+  .mobile-team-picker small{color:#94a99f;font-size:6px;font-weight:850;letter-spacing:.13em}
+  .mobile-team-picker select{width:100%;min-width:0;padding:0;border:0;outline:0;background:transparent;color:#f2f6f7;font:800 11px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;text-overflow:ellipsis;appearance:none}
   .mobile-team-picker option{background:#17232a;color:#f2f6f7}
   .mobile-team-picked{color:#b9ef67;font-size:17px;font-weight:800}
   .mobile-team-identity-empty{color:#aab8bf;font-size:11px}
