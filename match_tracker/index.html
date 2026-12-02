@@ -12840,6 +12840,36 @@ function closeLiveMode(){
   }
 }
 
+function getUpcomingTickerMatches(){
+  const now=new Date()
+  const nextByTeam=new Map()
+  matches.forEach(match=>{
+    if(!match?.team||!match?.date||match.liveState?.startTime||match.liveState?.completed)return
+    const time=String(match.time||"23:59").slice(0,5)
+    const date=new Date(`${match.date}T${time}:00`)
+    if(Number.isNaN(date.getTime())||date<now)return
+    const previous=nextByTeam.get(match.team)
+    if(!previous||date<previous.date)nextByTeam.set(match.team,{team:match.team,match,date})
+  })
+  return [...nextByTeam.values()].sort((a,b)=>a.date-b.date||a.team.localeCompare(b.team,"de"))
+}
+
+function renderUpcomingTickerMatches(){
+  const upcoming=getUpcomingTickerMatches()
+  if(!upcoming.length)return `<section class="ticker-upcoming"><div class="ticker-upcoming-heading"><h2>Nächste Spiele</h2><span>Alle Mannschaften</span></div><p class="ticker-upcoming-empty">Aktuell sind keine weiteren Spiele angesetzt.</p></section>`
+  return `<section class="ticker-upcoming" aria-label="Nächste Spiele aller Mannschaften">
+    <div class="ticker-upcoming-heading"><h2>Nächste Spiele</h2><span>${upcoming.length} ${upcoming.length===1?"Mannschaft":"Mannschaften"}</span></div>
+    ${upcoming.map(({team,match})=>`<article class="ticker-team-group">
+      <div class="ticker-team-heading"><strong>${escapeHtml(team)}</strong><span>Nächstes Spiel</span></div>
+      <div class="ticker-upcoming-card">
+        <div class="ticker-upcoming-teams"><span class="ticker-upcoming-side">${teamCrestMarkup(getMatchSides(match).home)}<span>${escapeHtml(getMatchSides(match).home)}</span></span><b>vs</b><span class="ticker-upcoming-side"><span>${escapeHtml(getMatchSides(match).away)}</span>${teamCrestMarkup(getMatchSides(match).away)}</span></div>
+        <div class="ticker-upcoming-meta"><span>📅 ${escapeHtml(formatDate(match.date))}</span><span>🕒 ${escapeHtml(match.time?String(match.time).slice(0,5):"Uhrzeit offen")}</span><span>${match.homeAway==="away"?"Auswärts":"Heimspiel"}</span></div>
+        <span class="ticker-not-started">Noch nicht gestartet</span>
+      </div>
+    </article>`).join("")}
+  </section>`
+}
+
 function openLiveTickerEmpty(){
   forceHideTooltip()
   if(typeof matchTrackerSetNav==="function")matchTrackerSetNav("ticker")
@@ -12850,6 +12880,7 @@ function openLiveTickerEmpty(){
     <div class="empty-live-kicker"><span></span> MATCH TRACKER · LIVE-TICKER</div>
     <button class="live-close" type="button" aria-label="Live-Ticker schließen" onclick="closeLiveMode()">✕</button>
     <div class="empty-live-content"><div class="empty-live-ball">◉</div><h1>Aktuell läuft kein Spiel</h1><p>Sobald ein Spiel live getickert wird, erscheinen hier Spielstand und Ereignisse.</p><a href="spielplan.html">Zum Spielplan <span aria-hidden="true">↗</span></a></div>
+    ${renderUpcomingTickerMatches()}
   </section>`
   box.classList.remove("hidden")
   box.ontouchstart=null;box.ontouchend=null
