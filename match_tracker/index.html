@@ -8077,7 +8077,6 @@ button[title*="löschen" i]:hover{
     <button id="pushSubscribeButton" class="push-subscribe-button" type="button" onclick="toggleMatchPushNotifications()"><span id="pushSubscribeLabel">Push aktivieren</span></button>
   </section>
   <div class="mobile-start-heading"><div class="mobile-start-eyebrow">DEIN MANNSCHAFTS-DASHBOARD</div><h1>Startseite</h1></div>
-  <div id="mobileTeamIdentity" class="mobile-team-identity" aria-label="Aktive Mannschaft"></div>
   <div id="teamQuickBar" class="matchday-quickbar" aria-label="Trainer-Zentrale Schnellzugriff"></div>
   <div id="nextGameCard"></div>
   <div id="lastMatchdayCard" class="last-matchday-wrap"></div>
@@ -8190,11 +8189,14 @@ button[title*="löschen" i]:hover{
 </div>
 
 <nav class="app-bottom-nav" aria-label="Hauptnavigation">
+  <div id="mobileTeamIdentity" class="mobile-team-identity" aria-label="Aktive Mannschaft"></div>
+  <div class="app-bottom-nav-links">
   <a class="active" data-nav="start" href="index.html" onclick="return matchTrackerNavigate('start')"><span aria-hidden="true">⌂</span><span>Start</span></a>
   <a data-nav="schedule" href="spielplan.html"><span aria-hidden="true">▦</span><span>Spielplan</span></a>
   <a data-nav="team" href="team.html"><span aria-hidden="true">👥</span><span>Team</span></a>
   <a data-nav="ticker" href="index.html#ticker" onclick="return matchTrackerNavigate('ticker')"><span aria-hidden="true">◉</span><span>Live-Ticker</span></a>
   <a data-nav="login" href="index.html#login" onclick="return matchTrackerNavigate('login')"><span aria-hidden="true">↪</span><span>Login</span></a>
+  </div>
 </nav>
 <script>
 function openTickerWithLoadedData(){
