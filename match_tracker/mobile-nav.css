@@ -109,3 +109,11 @@
 }
 
 @media(max-width:380px){.app-bottom-nav-links a{font-size:8px;gap:3px}.app-bottom-nav-links a span:first-child{font-size:14px}}
+
+/* Keep the shared shortcut navigation horizontal on every page, even if page-level link styles are present. */
+@media(max-width:780px){
+  .app-bottom-nav .app-bottom-nav-links{display:flex !important;flex-direction:row !important;align-items:stretch !important;justify-content:space-between !important;gap:2px !important;width:100% !important}
+  .app-bottom-nav .app-bottom-nav-links>a{display:flex !important;flex:1 1 0 !important;flex-direction:column !important;justify-content:center !important;align-items:center !important;min-width:0 !important;min-height:46px !important;padding:3px 1px !important;white-space:nowrap !important;text-align:center !important}
+  .app-bottom-nav .app-bottom-nav-links>a>span{display:block !important}
+  .app-bottom-nav .app-bottom-nav-links>a>span:first-child{font-size:15px !important;line-height:1 !important}
+}
