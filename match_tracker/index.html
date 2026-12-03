@@ -12042,11 +12042,9 @@ function renderLastMatchday(){
           }).join("")
           return `<article class="last-recap-match"><div class="last-recap-main"><div class="last-recap-top">
   <div class="last-recap-opponent">
-    <span class="last-recap-team home"><span>${getMatchSides(match).home}</span></span>
-    <span class="last-recap-team home-crest">${teamCrestMarkup(getMatchSides(match).home)}</span>
+    <span class="last-recap-side home"><span class="last-recap-crest">${teamCrestMarkup(getMatchSides(match).home)}</span><span class="last-recap-name">${getMatchSides(match).home}</span></span>
     <span class="last-recap-vs">vs</span>
-    <span class="last-recap-team away-crest">${teamCrestMarkup(getMatchSides(match).away)}</span>
-    <span class="last-recap-team away"><span>${getMatchSides(match).away}</span></span>
+    <span class="last-recap-side away"><span class="last-recap-crest">${teamCrestMarkup(getMatchSides(match).away)}</span><span class="last-recap-name">${getMatchSides(match).away}</span></span>
   </div>
   <div class="last-recap-scoreline"><div class="last-recap-score">${getMatchScore(match).home} : ${getMatchScore(match).away}</div><div class="last-recap-result ${result.cls}">${result.text}</div></div>
 </div></div><details class="last-recap-details"><summary>Spielinfos, Ereignisse &amp; Bilder</summary><div class="last-recap-detail-content"><div class="last-recap-meta">${match.time?"🕒 "+match.time:""}${location} • ${eventCount} Tracker-Ereignis${eventCount===1?"":"se"}</div><div class="last-recap-events">${eventPills||`<span class="last-event-pill">Keine Events</span>`}</div><div class="match-report-actions">${(match.report?.text||match.report?.attachment?.dataUrl)?`<button type="button" class="secondary match-report-button" onclick="openMatchReport('${match.id}')">📄 Spielbericht ansehen${hasAccess(activeTeam)?" / bearbeiten":""}</button>`:(hasAccess(activeTeam)?`<button type="button" class="secondary match-report-button" onclick="openMatchReport('${match.id}')">＋ Spielbericht hinzufügen</button>`:"")}</div><div class="last-recap-media" id="last-recap-media-${match.id}"><span class="last-recap-no-photo">📷 Bilder werden geladen …</span></div></div></details></article>`
@@ -16496,6 +16494,31 @@ document.addEventListener("visibilitychange",()=>{
 .live-status-pill.live-active::after{content:none!important;display:none!important}
 .live-status-pill.live-paused{color:#b9ef67!important;opacity:.72!important;animation:none!important;box-shadow:none!important;text-shadow:none!important}
 @media(prefers-reduced-motion:reduce){.live-status-pill.live-active{animation:none!important;color:#e7ffc0!important;text-shadow:0 0 10px rgba(185,239,103,.65)!important}}
+</style>
+<style id="mobile-match-pairing-vertical-crests">
+@media(max-width:780px){
+  .next-game-card .next-game-title{grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr)!important;gap:4px!important;align-items:start!important}
+  .next-game-card .next-game-title .team-home,.next-game-card .next-game-title .team-away{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;min-width:0!important;padding:5px 3px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:center!important;font-size:15px!important;line-height:1.2!important}
+  .next-game-card .next-game-title .team-home{flex-direction:column-reverse!important}
+  .next-game-card .next-game-title .pairing-team-name{font-size:15px!important;font-weight:850!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+  .next-game-card .next-game-title .match-team-crest,.next-game-card .next-game-title .opponent-crest,.next-game-card .next-game-title .club-crest{flex:0 0 38px!important;width:38px!important;height:42px!important;max-width:38px!important;max-height:42px!important}
+  .next-game-card .next-game-title .vs-pill{width:40px!important;min-width:40px!important;flex-basis:40px!important;margin:8px auto 0!important}
+  #matches .match-main{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr)!important;align-items:start!important;column-gap:5px!important}
+  #matches .match-main .team-left,#matches .match-main .team-right{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;min-width:0!important;max-width:100%!important;overflow:visible!important;text-align:center!important}
+  #matches .match-main .team-left{flex-direction:column-reverse!important}
+  #matches .match-main .team-left .match-team-crest,#matches .match-main .team-left .opponent-crest,#matches .match-main .team-left .club-crest,#matches .match-main .team-right .match-team-crest,#matches .match-main .team-right .opponent-crest,#matches .match-main .team-right .club-crest{flex:0 0 34px!important;width:34px!important;height:38px!important;max-width:34px!important;max-height:38px!important;margin:0!important}
+  #matches .match-main .team-name{display:block!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important;font-size:14px!important;font-weight:800!important;line-height:1.2!important;text-align:center!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;word-break:normal!important}
+  #matches .match-main .score{align-self:start!important;margin-top:3px!important}
+  .last-recap-opponent{display:grid!important;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr)!important;align-items:start!important;gap:4px!important;width:100%!important}
+  .last-recap-side{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;min-width:0!important;max-width:none!important;text-align:center!important}
+  .last-recap-crest{display:flex!important;align-items:center!important;justify-content:center!important;min-height:36px}
+  .last-recap-crest .match-team-crest,.last-recap-crest .opponent-crest,.last-recap-crest .club-crest{flex:0 0 34px!important;width:34px!important;height:38px!important;max-width:34px!important;max-height:38px!important}
+  .last-recap-name{color:#f3f8fa!important;font-size:14px!important;font-weight:850!important;line-height:1.2!important;overflow-wrap:anywhere!important;text-align:center!important}
+  .last-recap-vs{align-self:center!important;font-size:10px!important}
+}
+@media(max-width:390px){
+  .next-game-card .next-game-title .pairing-team-name,#matches .match-main .team-name,.last-recap-name{font-size:13px!important}
+}
 </style>
 <style id="last-matchday-expandable-details">
 .last-recap-match{display:block !important;padding:12px 16px !important}
