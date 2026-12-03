@@ -96,6 +96,31 @@ label{color:#c5d2d7}
 .match-card.upcoming .datebox{border-color:rgba(184,201,158,.25);background:rgba(184,201,158,.07)}
 .match-card.upcoming .datebox span{color:#dbe7c9}
 .match-card.upcoming .result.scheduled{border-color:rgba(184,201,158,.28);background:rgba(184,201,158,.10);color:#dbe7c9}
+
+/* The schedule uses the same softer translucent surfaces as the live ticker. */
+.plan-page .match-card{background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018)),rgba(24,38,45,.70);border-color:rgba(180,220,232,.16);backdrop-filter:blur(7px);box-shadow:0 10px 28px rgba(0,0,0,.14)}
+.plan-page .match-card.upcoming{background:linear-gradient(115deg,rgba(184,201,158,.055),transparent 46%),linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018)),rgba(24,38,45,.70);border-color:rgba(184,201,158,.24)}
+.plan-page .datebox{background:rgba(255,255,255,.045);border-color:rgba(180,220,232,.15)}
+.plan-page .match-card.upcoming .datebox{background:rgba(184,201,158,.08);border-color:rgba(184,201,158,.24)}
+.plan-page .result{background:rgba(13,21,27,.40);border-color:rgba(180,220,232,.16)}
+.plan-page .match-card.upcoming .result.scheduled{background:rgba(184,201,158,.12);border-color:rgba(184,201,158,.28)}
+.plan-page .venue{background:rgba(88,224,255,.10)}
+
+/* Continue the same translucent card treatment on roster and season pages. */
+body.has-bottom-nav .roster-card,
+body.has-bottom-nav .summary-card,
+body[data-page="season"] .stats-panel{
+  background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018)),rgba(24,38,45,.70);
+  border-color:rgba(180,220,232,.16);backdrop-filter:blur(7px);box-shadow:0 10px 28px rgba(0,0,0,.14)
+}
+body.has-bottom-nav .player,
+body.has-bottom-nav .summary-item,
+body[data-page="season"] .scorer-list li,
+body[data-page="season"] .season-result,
+body[data-page="season"] .metric{
+  background:rgba(24,38,45,.48);border-color:rgba(180,220,232,.14)
+}
+body[data-page="season"] .result-date{background:rgba(255,255,255,.045);border-color:rgba(180,220,232,.14)}
 .footer{border-color:rgba(255,255,255,.1);color:#a6b4bb}
 .footer a,.footer a:visited{color:#a6b4bb;text-decoration:none}
 .footer a:hover{color:#b9ef67;text-decoration:none}
