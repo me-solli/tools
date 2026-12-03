@@ -34,8 +34,8 @@ body.has-bottom-nav{
 }
 .hero-banner-img::before{
   content:"";position:absolute;inset:0;z-index:0;
-  background:linear-gradient(90deg,rgba(4,8,11,.92) 0%,rgba(4,8,11,.76) 48%,rgba(4,8,11,.54) 100%),linear-gradient(180deg,rgba(4,8,11,.22),rgba(4,8,11,.62)),url("./img/matchday-football-bg.png") center/cover no-repeat;
-  opacity:.72;filter:saturate(.72) brightness(.78)
+  background:linear-gradient(90deg,rgba(4,8,11,.86) 0%,rgba(4,8,11,.52) 44%,rgba(4,8,11,.08) 100%),linear-gradient(90deg,transparent 42%,rgba(88,224,255,.10) 100%),linear-gradient(180deg,rgba(4,8,11,.08),rgba(4,8,11,.32)),url("./img/matchday-football-bg.png") center/cover no-repeat;
+  opacity:.96;filter:saturate(.88) brightness(.98)
 }
 .hero-banner-img::after{content:"";position:absolute;z-index:3;inset:0 0 auto;height:2px;pointer-events:none;background:#b8c99e;opacity:.86}
 .hero-overlay{position:relative;z-index:2;height:100%;padding:0 22px;display:flex;align-items:center;justify-content:space-between}
@@ -121,6 +121,7 @@ body[data-page="season"] .metric{
   background:rgba(24,38,45,.48);border-color:rgba(180,220,232,.14)
 }
 body[data-page="season"] .result-date{background:rgba(255,255,255,.045);border-color:rgba(180,220,232,.14)}
+
 .footer{border-color:rgba(255,255,255,.1);color:#a6b4bb}
 .footer a,.footer a:visited{color:#a6b4bb;text-decoration:none}
 .footer a:hover{color:#b9ef67;text-decoration:none}
@@ -142,6 +143,26 @@ body.has-bottom-nav .team-filter select:focus-visible{outline:2px solid rgba(88,
 body.has-bottom-nav .team-picker select option,
 body.has-bottom-nav .filters select option,
 body.has-bottom-nav .team-filter select option{background:#1b2931;color:#eef5f7}
+
+/* On phones, avoid stacking a page-sized plate behind already surfaced rows. */
+@media(max-width:780px){
+  body.has-bottom-nav .roster-card,
+  body.has-bottom-nav .summary-card,
+  body[data-page="season"] .stats-panel{
+    border:0;border-bottom:1px solid rgba(180,220,232,.14);border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none
+  }
+  body.has-bottom-nav .roster-card,
+  body.has-bottom-nav .summary-card,
+  body[data-page="season"] .stats-panel{padding:16px 4px}
+  body.plan-page .plan-filters{margin-bottom:14px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+  body.plan-page .plan-filters .segmented{background:rgba(24,38,45,.34);backdrop-filter:blur(7px)}
+  body.plan-page .match-card,
+  body.plan-page .match-card.upcoming{
+    background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),rgba(24,38,45,.48);
+    border-color:rgba(180,220,232,.17);backdrop-filter:blur(7px);box-shadow:0 8px 20px rgba(0,0,0,.12)
+  }
+  body.plan-page .match-card.upcoming{border-color:rgba(184,201,158,.28)}
+}
 
 @media(max-width:620px){
   .hero-wrap{width:calc(100% - 12px);margin:8px auto 9px}
