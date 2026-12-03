@@ -11123,7 +11123,7 @@ html+=`
 onclick="${hasAccess(activeTeam) ? `toggleMatch(${match.id})` : `togglePublicMatchInfo(${match.id})`}">
 
 ${resultText !== "-" ? `
-<div class="match-result-badge result-badge-${resultText === "Sieg" ? "win" : resultText === "Niederlage" ? "loss" : "draw"}" style="${resultStyle}">${resultText}</div>
+<span class="match-result-label result-label-${resultText === "Sieg" ? "win" : resultText === "Niederlage" ? "loss" : "draw"}">${resultText}</span>
 ` : ""}
 
 <div class="match-main">
@@ -16592,6 +16592,13 @@ document.addEventListener("visibilitychange",()=>{
   .matches-grid .match-meta-info>span{min-height:24px!important;padding:4px 7px!important;font-size:8px!important}
   .matches-grid .map-link{min-height:28px!important;padding:0 9px!important;font-size:8px!important}
 }
+</style>
+<style id="match-result-plain-label">
+.matches-grid .match-result-label{position:absolute!important;left:13px!important;top:12px!important;display:block!important;width:max-content!important;min-width:0!important;height:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0!important;color:#dce7eb!important;font-size:10px!important;font-weight:850!important;line-height:1.2!important;letter-spacing:.04em!important;text-decoration:none!important;text-transform:uppercase!important}
+.matches-grid .match-result-label.result-label-win{color:#bff47a!important}
+.matches-grid .match-result-label.result-label-loss{color:#ff858d!important}
+.matches-grid .match-result-label.result-label-draw{color:#ffd45b!important}
+@media(max-width:620px){.matches-grid .match-result-label{display:none!important}}
 </style>
 </body>
 </html>
