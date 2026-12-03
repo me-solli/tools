@@ -1221,19 +1221,24 @@ app.get("/public/season", (req, res) => {
       if (result === "S") { summary.wins += 1; summary.points += 3 }
       else if (result === "U") { summary.draws += 1; summary.points += 1 }
       else summary.losses += 1
-      summary.matches.push({ date: String(match?.date || ""), time: String(match?.time || ""), result })
+      summary.matches.push({
+        date: String(match?.date || ""), time: String(match?.time || ""), result,
+        opponent: String(match?.opponent || "Gegner offen"),
+        homeAway: match?.homeAway === "away" ? "away" : "home", goalsFor, goalsAgainst
+      })
     }
 
     const rows = [...summaries.values()].map(summary => {
-      summary.matches.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
-      const form = summary.matches.slice(-5).map(match => match.result)
+      const orderedMatches = [...summary.matches].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
+      const form = orderedMatches.slice(-5).map(match => match.result)
       const teamScorers = [...(players.get(summary.team) || new Map())]
         .map(([name, goals]) => ({ name, goals }))
         .sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, "de"))
       return {
         team: summary.team, played: summary.played, wins: summary.wins, draws: summary.draws,
         losses: summary.losses, goalsFor: summary.goalsFor, goalsAgainst: summary.goalsAgainst,
-        goalDiff: summary.goalsFor - summary.goalsAgainst, points: summary.points, form, scorers: teamScorers
+        goalDiff: summary.goalsFor - summary.goalsAgainst, points: summary.points, form, scorers: teamScorers,
+        matches: orderedMatches.reverse()
       }
     })
     res.setHeader("Cache-Control", "no-store")

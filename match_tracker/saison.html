@@ -36,18 +36,20 @@
     .scorer-goals{min-width:31px;padding:4px 7px;border-radius:8px;background:rgba(185,239,103,.10);color:#caff80;font-size:10px;font-weight:900;text-align:center}
     .official-link{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:12px;border:1px solid rgba(88,224,255,.17);border-radius:11px;background:rgba(88,224,255,.045);color:#d8eaf0;font-size:11px;font-weight:750}
     .official-link span{color:#91a5ad;font-size:9px;font-weight:600}
-    .season-table-wrap{overflow-x:auto}
-    .season-table{width:100%;border-collapse:collapse;font-size:10px}
-    .season-table th{padding:8px 6px;border-bottom:1px solid rgba(180,220,232,.14);color:#8297a2;font-size:8px;letter-spacing:.08em;text-align:right;text-transform:uppercase;white-space:nowrap}
-    .season-table td{padding:9px 6px;border-bottom:1px solid rgba(180,220,232,.08);color:#dce7eb;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-    .season-table th:first-child,.season-table td:first-child{text-align:left}
-    .season-table td:first-child{max-width:210px;overflow:hidden;text-overflow:ellipsis;color:#f1f7f9;font-weight:750}
-    .season-table tr.selected td{background:rgba(88,224,255,.045)}
-    .season-table td:last-child{color:#b9ef67;font-weight:900}
-    .table-note{margin:10px 0 0;color:#8da0a8;font-size:9px;line-height:1.45}
+    .season-results{display:grid;gap:7px}
+    .season-result{display:grid;grid-template-columns:52px minmax(0,1fr) 64px;grid-template-rows:auto auto;align-items:center;gap:3px 9px;padding:9px;border:1px solid rgba(180,220,232,.10);border-radius:11px;background:#17232a}
+    .result-date{grid-column:1;grid-row:1/3;display:grid;justify-items:center;gap:2px;padding:5px 2px;border:1px solid rgba(180,220,232,.10);border-radius:9px;background:rgba(255,255,255,.025);color:#eaf1f3;font-size:10px;font-weight:850;font-variant-numeric:tabular-nums}
+    .result-date small{color:#8da0a8;font-size:7px;letter-spacing:.06em;text-transform:uppercase}
+    .result-opponent{grid-column:2;grid-row:1;min-width:0;overflow:hidden;color:#f1f7f9;font-size:10px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+    .result-score{grid-column:3;grid-row:1;color:#f1f7f9;font-size:13px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
+    .result-meta{grid-column:2;grid-row:2;color:#8da0a8;font-size:8px}
+    .result-outcome{grid-column:3;grid-row:2;font-size:8px;font-weight:900;text-align:center;text-transform:uppercase}
+    .result-outcome.win{color:#b9ef67}.result-outcome.draw{color:#ffc873}.result-outcome.loss{color:#ff98a7}
+    .results-empty{padding:16px;border:1px dashed rgba(180,220,232,.15);border-radius:11px;color:#91a5ad;font-size:10px;text-align:center}
+    .results-note{margin:10px 0 0;color:#8297a2;font-size:9px;line-height:1.45}
     .state-message{padding:17px 10px;color:#9eafb6;font-size:11px;text-align:center}
-    @media(max-width:760px){main{width:calc(100% - 20px)}.intro{margin:18px 2px 14px}.stats-layout{grid-template-columns:1fr;gap:10px}.stats-panel{padding:14px;border-radius:15px}.team-filter{width:100%;flex-basis:100%}.season-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.metric{padding:8px 5px}.metric strong{font-size:16px}.section-panel-table{padding:12px 9px}.season-table th,.season-table td{padding:8px 4px}.season-table td:first-child{max-width:120px}.footer{margin-top:20px}}
-    @media(max-width:380px){.season-table{font-size:9px}.season-table th{font-size:7px}.season-table th:nth-child(4),.season-table td:nth-child(4){display:none}}
+    @media(max-width:760px){main{width:calc(100% - 20px)}.intro{margin:18px 2px 14px}.stats-layout{grid-template-columns:1fr;gap:10px}.stats-panel{padding:14px;border-radius:15px}.team-filter{width:100%;flex-basis:100%}.season-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.metric{padding:8px 5px}.metric strong{font-size:16px}.footer{margin-top:20px}}
+    @media(max-width:360px){.season-result{grid-template-columns:44px minmax(0,1fr) 54px;gap:3px 7px;padding:7px}.result-opponent{font-size:9px}.result-score{font-size:12px}}
   </style>
 </head>
 <body class="has-bottom-nav" data-page="season">
@@ -75,7 +77,7 @@
     <div class="stats-layout">
       <section class="stats-panel" aria-labelledby="summaryTitle"><div class="panel-heading"><div><span class="panel-kicker">Ausgewählte Mannschaft</span><h2 id="summaryTitle">Saisonbilanz</h2></div><div class="refresh-wrap"><button class="refresh-button" id="refreshSeason" type="button"><span aria-hidden="true">↻</span> Aktualisieren</button><span class="refresh-time" id="refreshTime" aria-live="polite">Daten werden geladen</span></div></div><div id="metrics" class="season-metrics"><div class="state-message">Daten werden geladen …</div></div></section>
       <section class="stats-panel" aria-labelledby="scorerTitle"><div class="panel-heading"><div><span class="panel-kicker">Tore im Match Tracker</span><h2 id="scorerTitle">Torschützen</h2></div></div><ol id="scorers" class="scorer-list"><li class="state-message">Torschützen werden geladen …</li></ol></section>
-      <section class="stats-panel section-panel-table" style="grid-column:1/-1" aria-labelledby="tableTitle"><div class="panel-heading"><div><span class="panel-kicker">Interne Übersicht</span><h2 id="tableTitle">Vereinsübersicht</h2></div></div><div class="season-table-wrap"><table class="season-table"><thead><tr><th>Mannschaft</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tor diff.</th><th>Pkt</th></tr></thead><tbody id="tableBody"><tr><td colspan="7" class="state-message">Tabelle wird geladen …</td></tr></tbody></table></div><p class="table-note">Berechnet ausschließlich aus abgeschlossenen Spielen, die im Match Tracker erfasst wurden (3 Punkte für Sieg, 1 für Unentschieden). Nicht eingetragene Begegnungen anderer Mannschaften fließen nicht ein.</p></section>
+      <section class="stats-panel" aria-labelledby="resultsTitle"><div class="panel-heading"><div><span class="panel-kicker" id="resultsTeam">Ausgewählte Mannschaft</span><h2 id="resultsTitle">Saisonverlauf</h2></div></div><div id="resultsList" class="season-results"><div class="state-message">Ergebnisse werden geladen …</div></div><p class="results-note">Hier zählen die im Match Tracker gespeicherten Spiele dieser Mannschaft. Eine komplette Staffeltabelle erfordert auch die Ergebnisse der übrigen Teams.</p></section>
     </div>
   </main>
   <footer class="footer"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></footer>
@@ -83,18 +85,19 @@
     (()=>{
       const REMOTE_API="https://rare-kindness-production.up.railway.app";
       const API=location.protocol.startsWith("http")&&!location.hostname.endsWith(".github.io")?location.origin:REMOTE_API;
-      const select=document.getElementById("teamFilter"),metrics=document.getElementById("metrics"),scorers=document.getElementById("scorers"),tableBody=document.getElementById("tableBody"),refreshButton=document.getElementById("refreshSeason"),refreshTime=document.getElementById("refreshTime");
+      const select=document.getElementById("teamFilter"),metrics=document.getElementById("metrics"),scorers=document.getElementById("scorers"),resultsList=document.getElementById("resultsList"),resultsTeam=document.getElementById("resultsTeam"),refreshButton=document.getElementById("refreshSeason"),refreshTime=document.getElementById("refreshTime");
       const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
       let rows=[];
       function selectedRow(){return rows.find(row=>row.team===select.value)||rows[0]}
       function render(){const row=selectedRow();if(!row)return;select.value=row.team;
+        resultsTeam.textContent=row.team;
         metrics.innerHTML=[["Spiele",row.played],["Siege",row.wins],["Remis",row.draws],["Niederlagen",row.losses],["Tore",`${row.goalsFor}:${row.goalsAgainst}`],["Punkte",row.points,"points"]].map(([label,value,extra])=>`<div class="metric ${extra||""}"><span>${label}</span><strong>${esc(value)}</strong></div>`).join("");
         const scorersForTeam=Array.isArray(row.scorers)?row.scorers:[];
         scorers.innerHTML=scorersForTeam.length?scorersForTeam.map((item,index)=>`<li><span class="scorer-rank">${index+1}</span><span class="scorer-name">${esc(item.name)}</span><span class="scorer-goals">${Number(item.goals)||0}</span></li>`).join(""):'<li class="state-message">Für diese Mannschaft sind noch keine Torschützen eingetragen.</li>';
-        const sorted=[...rows].sort((a,b)=>b.points-a.points||b.goalDiff-a.goalDiff||b.goalsFor-a.goalsFor||a.team.localeCompare(b.team,"de"));
-        tableBody.innerHTML=sorted.map((item,index)=>`<tr class="${item.team===row.team?"selected":""}"><td>${index+1}. ${esc(item.team)}</td><td>${item.played}</td><td>${item.wins}</td><td>${item.draws}</td><td>${item.losses}</td><td>${item.goalDiff>0?"+":""}${item.goalDiff}</td><td>${item.points}</td></tr>`).join("");
+        const matches=Array.isArray(row.matches)?row.matches:[];
+        resultsList.innerHTML=matches.length?matches.map(match=>{const outcome=match.result==="S"?"Sieg":match.result==="N"?"Niederlage":"Unentschieden",kind=match.result==="S"?"win":match.result==="N"?"loss":"draw";const rawDate=String(match.date||"");const dateLabel=/^\d{4}-\d{2}-\d{2}$/.test(rawDate)?rawDate.slice(8,10)+"."+rawDate.slice(5,7)+".":esc(rawDate);return `<article class="season-result"><span class="result-date">${dateLabel}<small>${match.homeAway==="away"?"Auswärts":"Heim"}</small></span><strong class="result-opponent">vs ${esc(match.opponent||"Gegner offen")}</strong><span class="result-score">${Number(match.goalsFor)||0} : ${Number(match.goalsAgainst)||0}</span><span class="result-meta">${esc(match.time?String(match.time).slice(0,5):"")}</span><span class="result-outcome ${kind}">${outcome}</span></article>`}).join(""):'<div class="results-empty">Für diese Mannschaft sind noch keine abgeschlossenen Spiele eingetragen.</div>';
       }
-      async function loadSeason(){const label=refreshButton.innerHTML;refreshButton.disabled=true;refreshButton.innerHTML='<span aria-hidden="true">↻</span> Lädt …';try{const response=await fetch(`${API}/public/season?updated=${Date.now()}`,{cache:"no-store"});if(!response.ok)throw new Error();const data=await response.json();rows=Array.isArray(data.rows)?data.rows:[];if(!rows.length)throw new Error();const selected=select.value;select.innerHTML=rows.map(row=>`<option value="${esc(row.team)}">${esc(row.team)}</option>`).join("");select.disabled=false;if(rows.some(row=>row.team===selected))select.value=selected;render();refreshTime.textContent=`Stand · ${new Intl.DateTimeFormat("de-DE",{hour:"2-digit",minute:"2-digit"}).format(new Date())}`}catch{refreshTime.textContent="Aktualisierung fehlgeschlagen";if(!rows.length){metrics.innerHTML='<div class="state-message">Saisonstatistik ist gerade nicht erreichbar.</div>';scorers.innerHTML='<li class="state-message">Bitte später erneut versuchen.</li>';tableBody.innerHTML='<tr><td colspan="7" class="state-message">Keine Daten verfügbar.</td></tr>'}}finally{refreshButton.disabled=false;refreshButton.innerHTML=label}}
+      async function loadSeason(){const label=refreshButton.innerHTML;refreshButton.disabled=true;refreshButton.innerHTML='<span aria-hidden="true">↻</span> Lädt …';try{const response=await fetch(`${API}/public/season?updated=${Date.now()}`,{cache:"no-store"});if(!response.ok)throw new Error();const data=await response.json();rows=Array.isArray(data.rows)?data.rows:[];if(!rows.length)throw new Error();const selected=select.value;select.innerHTML=rows.map(row=>`<option value="${esc(row.team)}">${esc(row.team)}</option>`).join("");select.disabled=false;if(rows.some(row=>row.team===selected))select.value=selected;render();refreshTime.textContent=`Stand · ${new Intl.DateTimeFormat("de-DE",{hour:"2-digit",minute:"2-digit"}).format(new Date())}`}catch{refreshTime.textContent="Aktualisierung fehlgeschlagen";if(!rows.length){metrics.innerHTML='<div class="state-message">Saisonstatistik ist gerade nicht erreichbar.</div>';scorers.innerHTML='<li class="state-message">Bitte später erneut versuchen.</li>';resultsList.innerHTML='<div class="results-empty">Keine Daten verfügbar.</div>'}}finally{refreshButton.disabled=false;refreshButton.innerHTML=label}}
       select.addEventListener("change",render);refreshButton.addEventListener("click",loadSeason);loadSeason();
       if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
     })();
