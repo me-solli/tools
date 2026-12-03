@@ -1,4 +1,4 @@
-const CACHE_VERSION = "mt-cache-v93"
+const CACHE_VERSION = "mt-cache-v94"
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,7 +8,7 @@ const APP_SHELL = [
   "./impressum.html",
   "./datenschutz.html",
   "./mobile-nav.css",
-  "./public-pages-theme.css?v=27",
+  "./public-pages-theme.css?v=28",
   "./img/bg_pitch_bw.png",
   "./manifest.json"
 ]

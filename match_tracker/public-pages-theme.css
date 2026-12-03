@@ -128,8 +128,8 @@ body[data-page="season"] .season-result{
   border-color:rgba(180,220,232,.17);box-shadow:0 6px 16px rgba(0,0,0,.12)
 }
 
-.footer{border-color:rgba(255,255,255,.1);color:#a6b4bb}
-.footer a,.footer a:visited{color:#a6b4bb;text-decoration:none}
+.footer{width:calc(100% - 44px);max-width:1496px;margin:28px auto 0;padding:16px 22px 24px;border-top:1px solid rgba(255,255,255,.1);background:transparent;color:#a6b4bb;text-align:center;font-size:11px}
+.footer a,.footer a:visited{display:inline-block;margin:0 7px;color:#a6b4bb;text-decoration:none}
 .footer a:hover{color:#b9ef67;text-decoration:none}
 
 /* Team filters share one filled, clearly selected control across public pages. */
