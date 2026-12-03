@@ -97,7 +97,8 @@ label{color:#c5d2d7}
 .match-card.upcoming .datebox span{color:#dbe7c9}
 .match-card.upcoming .result.scheduled{border-color:rgba(184,201,158,.28);background:rgba(184,201,158,.10);color:#dbe7c9}
 .footer{border-color:rgba(255,255,255,.1);color:#a6b4bb}
-.footer a:hover{color:#b9ef67}
+.footer a,.footer a:visited{color:#a6b4bb;text-decoration:none}
+.footer a:hover{color:#b9ef67;text-decoration:none}
 
 @media(max-width:620px){
   .hero-wrap{width:calc(100% - 12px);margin:8px auto 9px}

@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Datenschutz – Match Tracker</title>
+<link rel="stylesheet" href="./mobile-nav.css">
+<link rel="stylesheet" href="./public-pages-theme.css?v=20">
 
 <style>
 
@@ -131,22 +133,30 @@ a:hover{ text-decoration:underline; }
 .footer a:hover{ color:#fff; }
 
 </style>
+<style>
+body.has-bottom-nav{padding:0 0 94px;background-color:#30414b}
+.topbar{display:none}.hero-wrap{width:calc(100% - 24px);max-width:1540px;margin:0 auto 12px;padding:0}
+.hero-banner{position:relative;height:76px;box-sizing:border-box;overflow:hidden;border:0;border-radius:18px;background:#070b0f;filter:none;opacity:1;box-shadow:0 14px 36px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.025);padding:0;display:block}
+.hero-banner::before{content:"";position:absolute;inset:0;border-radius:18px;background:linear-gradient(90deg,rgba(4,8,11,.92),rgba(4,8,11,.54)),url("./img/matchday-football-bg.png") center/cover no-repeat}
+.hero-banner::after{content:"";position:absolute;z-index:2;inset:0 0 auto;height:2px;background:#b8c99e}
+.hero-banner .hero-title{position:absolute;z-index:3;left:22px;top:50%;transform:translateY(-50%);font-size:29px;font-weight:720;color:#d9d2e8;line-height:1.08}
+.hero-banner .hero-title::before{content:"MATCHDAY · TEAM MANAGEMENT";display:block;margin-bottom:5px;color:#d9d2e8;font-size:8px;font-weight:700;letter-spacing:.18em}
+.nav{max-width:1496px;margin:0 auto 18px;padding:0 22px;display:flex;align-items:center;gap:8px}.nav a{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid rgba(180,220,232,.12);border-radius:12px;background:rgba(13,21,27,.88);color:#dbe7eb;font-size:12px;font-weight:750;text-decoration:none}.nav a:hover,.nav a[aria-current=page]{background:rgba(184,201,158,.13);border-color:rgba(184,201,158,.42);color:#dbe7c9}.nav .spacer{flex:1}.nav .brandmark{width:35px;height:35px;object-fit:contain;margin-right:4px}
+.wrapper{max-width:1120px;margin:0 auto;padding:10px 22px 0}.box{background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),rgba(13,21,27,.96);border:1px solid rgba(180,220,232,.12);border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.28);color:#eef5f7}
+.box strong{color:#f4f8fa}.footer{margin:18px 0 0;padding:16px 10px;background:transparent;backdrop-filter:none;border-top:1px solid rgba(255,255,255,.1);color:#a6b4bb}.footer a,.footer a:visited{color:#a6b4bb;text-decoration:none}.footer a:hover{color:#b9ef67;text-decoration:none}
+@media(max-width:700px){body.has-bottom-nav{padding-bottom:calc(88px + env(safe-area-inset-bottom))}.hero-wrap{width:calc(100% - 20px);margin:8px auto 12px}.hero-banner{height:78px;border-radius:14px}.hero-banner::before{border-radius:14px}.hero-banner .hero-title{left:14px;font-size:24px}.wrapper{padding:6px 12px 0}.box{padding:18px;border-radius:15px;font-size:14px}.footer{margin-top:16px;padding-bottom:20px}}
+</style>
 </head>
 
-<body>
-
-<div class="topbar">
-  <div class="topbar-inner">
-    <div class="logo">MT</div>
-    <a href="index.html">← Zurück</a>
-  </div>
-</div>
+<body class="has-bottom-nav">
 
 <div class="hero-wrap">
   <div class="hero-banner">
     <div class="hero-title">Datenschutzerklärung</div>
   </div>
 </div>
+
+<nav class="nav" aria-label="Hauptnavigation"><img class="brandmark" src="img/icon.png" alt=""><a href="index.html"><span aria-hidden="true">⌂</span> Start</a><a href="spielplan.html"><span aria-hidden="true">▦</span> Spielplan</a><a href="team.html"><span aria-hidden="true">👥</span> Team</a><a href="saison.html"><span aria-hidden="true">▤</span> Saison</a><a href="index.html#ticker"><span aria-hidden="true">◉</span> Live-Ticker</a><a href="index.html#login"><span aria-hidden="true">↪</span> Login</a><span class="spacer"></span></nav>
 
 <div class="wrapper">
 <div class="box">
@@ -240,6 +250,10 @@ Diese Datenschutzerklärung wird bei Änderungen der Website oder rechtlichen Vo
   <a href="impressum.html">Impressum</a> · 
   <a href="datenschutz.html">Datenschutz</a>
 </footer>
+
+<nav class="app-bottom-nav" aria-label="Schnellnavigation"><div class="app-bottom-nav-links">
+  <a href="index.html"><span aria-hidden="true">⌂</span><span>Start</span></a><a href="spielplan.html"><span aria-hidden="true">▦</span><span>Spielplan</span></a><a href="team.html"><span aria-hidden="true">👥</span><span>Team</span></a><a href="saison.html"><span aria-hidden="true">▤</span><span>Saison</span></a><a href="index.html#ticker"><span aria-hidden="true">◉</span><span>Live-Ticker</span></a><a href="index.html#login"><span aria-hidden="true">↪</span><span>Login</span></a>
+</div></nav>
 
 </body>
 </html>
