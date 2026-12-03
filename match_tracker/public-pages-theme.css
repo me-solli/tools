@@ -120,7 +120,13 @@ body[data-page="season"] .season-result,
 body[data-page="season"] .metric{
   background:rgba(24,38,45,.48);border-color:rgba(180,220,232,.14)
 }
-body[data-page="season"] .result-date{background:rgba(255,255,255,.045);border-color:rgba(180,220,232,.14)}
+body[data-page="season"] .result-date{background:rgba(20,33,40,.82);border-color:rgba(180,220,232,.18)}
+body[data-page="season"] .metric,
+body[data-page="season"] .scorer-list li,
+body[data-page="season"] .season-result{
+  background:linear-gradient(145deg,rgba(255,255,255,.025),rgba(255,255,255,.008)),rgba(20,33,40,.82);
+  border-color:rgba(180,220,232,.17);box-shadow:0 6px 16px rgba(0,0,0,.12)
+}
 
 .footer{border-color:rgba(255,255,255,.1);color:#a6b4bb}
 .footer a,.footer a:visited{color:#a6b4bb;text-decoration:none}

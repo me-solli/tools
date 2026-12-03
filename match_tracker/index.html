@@ -16718,5 +16718,20 @@ document.addEventListener("visibilitychange",()=>{
   .matchday-header-panel .weather-extra .weather-detail{font-size:8.5px!important}
 }
 </style>
+<style id="shared-banner-brightness">
+.matchday-header-panel .hero-banner-img::before,
+#liveMode .hero-banner-img::before{
+  background:linear-gradient(90deg,rgba(4,8,11,.86) 0%,rgba(4,8,11,.52) 44%,rgba(4,8,11,.08) 100%),linear-gradient(90deg,transparent 42%,rgba(88,224,255,.10) 100%),linear-gradient(180deg,rgba(4,8,11,.08),rgba(4,8,11,.32)),url("./img/matchday-football-bg.png") center/cover no-repeat!important;
+  opacity:.96!important;filter:saturate(.88) brightness(.98)!important
+}
+@media(max-width:780px){
+  .matchday-header-panel .hero-banner-img::before,
+  #liveMode .hero-banner-img::before,
+  .empty-live-ticker .hero-banner-img::before{
+    background:linear-gradient(90deg,rgba(4,8,11,.86) 0%,rgba(4,8,11,.52) 44%,rgba(4,8,11,.08) 100%),linear-gradient(90deg,transparent 42%,rgba(88,224,255,.10) 100%),linear-gradient(180deg,rgba(4,8,11,.08),rgba(4,8,11,.32)),url("./img/matchday-football-bg.png") center/cover no-repeat!important;
+    opacity:.96!important;filter:saturate(.88) brightness(.98)!important
+  }
+}
+</style>
 </body>
 </html>
