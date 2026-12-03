@@ -1169,11 +1169,12 @@ app.get("/public/schedule", (req, res) => {
       const goalsFor = events.filter(event => event?.type === "goal" || (event?.type === "ownGoal" && event?.ownGoalResult === "forUs")).length
       const goalsAgainst = events.filter(event => event?.type === "goalAgainst" || (event?.type === "ownGoal" && event?.ownGoalResult === "againstUs")).length
       const isAway = match?.homeAway === "away"
+      const isCompleted = !!match?.liveState?.completed || (!match?.liveState?.startTime && events.length > 0)
       return {
         id: String(match?.id ?? ""), team: String(match?.team || ""), opponent: String(match?.opponent || ""),
         date: String(match?.date || ""), time: String(match?.time || ""), location: String(match?.location || ""),
         homeAway: isAway ? "away" : "home", mode: String(match?.mode || ""),
-        score: events.length ? { home: isAway ? goalsAgainst : goalsFor, away: isAway ? goalsFor : goalsAgainst } : null
+        score: isCompleted ? { home: isAway ? goalsAgainst : goalsFor, away: isAway ? goalsFor : goalsAgainst } : null
       }
     }).filter(match => match.id && match.team && match.date)
     res.setHeader("Cache-Control", "no-store")
@@ -1181,6 +1182,65 @@ app.get("/public/schedule", (req, res) => {
   } catch (error) {
     console.error("PUBLIC SCHEDULE ERROR:", error)
     res.status(500).json({ error: "Spielplan konnte nicht geladen werden" })
+  }
+})
+
+app.get("/public/season", (req, res) => {
+  try {
+    const data = readData()
+    const teams = (Array.isArray(data.teams) ? data.teams : [])
+      .map(team => typeof team === "string" ? team : team?.name)
+      .filter(name => typeof name === "string" && name.trim())
+    const allMatches = Array.isArray(data.matches) ? data.matches : []
+    const players = new Map(teams.map(team => [team, new Map()]))
+    const summaries = new Map(teams.map(team => [team, {
+      team, played: 0, wins: 0, draws: 0, losses: 0,
+      goalsFor: 0, goalsAgainst: 0, points: 0, form: [], matches: []
+    }]))
+
+    for (const match of allMatches) {
+      const team = String(match?.team || "")
+      if (!summaries.has(team)) continue
+      const events = Array.isArray(match?.events) ? match.events : []
+      // Do not count an in-progress match as a completed season result.
+      const isCompleted = !!match?.liveState?.completed || (!match?.liveState?.startTime && events.length > 0)
+      if (!isCompleted) continue
+      const teamScorers = players.get(team)
+      for (const event of events) {
+        if (event?.type !== "goal") continue
+        const name = String(event.player || "").trim()
+        if (name) teamScorers.set(name, (teamScorers.get(name) || 0) + 1)
+      }
+      const goalsFor = events.filter(event => event?.type === "goal" || (event?.type === "ownGoal" && event.ownGoalResult === "forUs")).length
+      const goalsAgainst = events.filter(event => event?.type === "goalAgainst" || (event?.type === "ownGoal" && event.ownGoalResult === "againstUs")).length
+      const result = goalsFor > goalsAgainst ? "S" : goalsFor < goalsAgainst ? "N" : "U"
+      const summary = summaries.get(team)
+      summary.played += 1
+      summary.goalsFor += goalsFor
+      summary.goalsAgainst += goalsAgainst
+      if (result === "S") { summary.wins += 1; summary.points += 3 }
+      else if (result === "U") { summary.draws += 1; summary.points += 1 }
+      else summary.losses += 1
+      summary.matches.push({ date: String(match?.date || ""), time: String(match?.time || ""), result })
+    }
+
+    const rows = [...summaries.values()].map(summary => {
+      summary.matches.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
+      const form = summary.matches.slice(-5).map(match => match.result)
+      const teamScorers = [...(players.get(summary.team) || new Map())]
+        .map(([name, goals]) => ({ name, goals }))
+        .sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, "de"))
+      return {
+        team: summary.team, played: summary.played, wins: summary.wins, draws: summary.draws,
+        losses: summary.losses, goalsFor: summary.goalsFor, goalsAgainst: summary.goalsAgainst,
+        goalDiff: summary.goalsFor - summary.goalsAgainst, points: summary.points, form, scorers: teamScorers
+      }
+    })
+    res.setHeader("Cache-Control", "no-store")
+    res.json({ teams, rows })
+  } catch (error) {
+    console.error("PUBLIC SEASON ERROR:", error)
+    res.status(500).json({ error: "Saisonstatistik konnte nicht geladen werden" })
   }
 })
 

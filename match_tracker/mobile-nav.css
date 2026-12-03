@@ -117,3 +117,9 @@
   .app-bottom-nav .app-bottom-nav-links>a>span{display:block !important}
   .app-bottom-nav .app-bottom-nav-links>a>span:first-child{font-size:15px !important;line-height:1 !important}
 }
+
+/* Six destinations share the same quick bar on all public pages. */
+@media(max-width:780px){
+  .app-bottom-nav .app-bottom-nav-links:has(>a:nth-child(6))>a{gap:3px!important;font-size:8px!important}
+  .app-bottom-nav .app-bottom-nav-links:has(>a:nth-child(6))>a>span:first-child{font-size:14px!important}
+}

@@ -8017,7 +8017,7 @@ button[title*="löschen" i]:hover{
 
 <div class="weather-bar">
   <div class="weather-strip" id="weatherStrip">
-    <div class="weather-place">📍 <strong>Sportplatz</strong> · Zum Hirschdamm 3 · 85716 Unterschleißheim</div>
+    <div class="weather-place"><span class="weather-place-pin">📍</span><strong>Sportplatz</strong><span class="weather-place-address"> · Zum Hirschdamm 3 · 85716 Unterschleißheim</span></div>
     <div class="weather-live" id="weatherLive"><span class="weather-error">Wetter wird geladen …</span></div>
   </div>
 </div>
@@ -8194,6 +8194,7 @@ button[title*="löschen" i]:hover{
   <a class="active" data-nav="start" href="index.html" onclick="return matchTrackerNavigate('start')"><span aria-hidden="true">⌂</span><span>Start</span></a>
   <a data-nav="schedule" href="spielplan.html"><span aria-hidden="true">▦</span><span>Spielplan</span></a>
   <a data-nav="team" href="team.html"><span aria-hidden="true">👥</span><span>Team</span></a>
+  <a data-nav="season" href="saison.html"><span aria-hidden="true">▤</span><span>Saison</span></a>
   <a data-nav="ticker" href="index.html#ticker" onclick="return matchTrackerNavigate('ticker')"><span aria-hidden="true">◉</span><span>Live-Ticker</span></a>
   <a data-nav="login" href="index.html#login" onclick="return matchTrackerNavigate('login')"><span aria-hidden="true">↪</span><span>Login</span></a>
   </div>
@@ -8209,7 +8210,7 @@ function showTickerLoading(){
   if(typeof matchTrackerSetNav==="function")matchTrackerSetNav("ticker")
   const box=document.getElementById("liveMode");if(!box)return
   document.body.style.overflow="hidden"
-  box.innerHTML='<section class="empty-live-ticker" role="status"><div class="empty-live-kicker"><span></span> MATCH TRACKER · LIVE-TICKER</div><button class="live-close" type="button" aria-label="Live-Ticker schließen" onclick="matchTrackerNavigate(\'start\')">✕</button><div class="empty-live-content"><div class="empty-live-ball">◉</div><h1>Live-Spiel wird gesucht</h1><p>Die aktuellen Spieldaten werden geladen.</p></div></section>'
+  box.innerHTML='<section class="empty-live-ticker" role="status"><div class="hero-wrap"><div class="hero-banner-img"><div class="hero-overlay"><div class="hero-brand"><div><div class="hero-kicker">MATCHDAY · TEAM MANAGEMENT</div><div class="hero-title">Match Tracker</div></div></div><button class="live-close" type="button" aria-label="Live-Ticker schließen" onclick="matchTrackerNavigate(\'start\')">✕</button></div></div></div><div class="empty-live-page-heading"><div class="empty-live-page-eyebrow">ÖFFENTLICHER BEREICH</div><h1>Live-Ticker</h1></div><div class="empty-live-status-card"><div class="empty-live-ball">◉</div><div class="empty-live-status-copy"><h2>Live-Spiel wird gesucht</h2><p>Die aktuellen Spieldaten werden geladen.</p></div></div></section>'
   box.classList.remove("hidden")
 }
 function matchTrackerSetNav(section){
@@ -11157,22 +11158,22 @@ ${match.location ? `<a href="https://www.google.com/maps/dir/?api=1&destination=
 <div class="match-actions-right">
 
 ${hasAccess(activeTeam) ? `
-<button class="secondary"
+<button class="secondary match-open-ticker-action"
 ${getTooltipAttrs(isPastMatch(match) ? "Vergangenes Spiel öffnen, um Tore und Karten nachträglich einzutragen" : "Dieses Spiel im Live-Modus öffnen und Ereignisse während des Spiels erfassen")}
 onclick="event.stopPropagation();handleLiveClick(${match.id})">
-${isPastMatch(match) ? "🕘" : "▶"}
+<span aria-hidden="true">${isPastMatch(match) ? "🕘" : "▶"}</span><span class="match-action-label">${isPastMatch(match) ? "Nachtragen" : "Ticker starten"}</span>
 </button>
 
 <button class="secondary"
 ${getTooltipAttrs("Spiel bearbeiten")}
 onclick="event.stopPropagation();handleEditMatch(${match.id})">
-✏️
+<span aria-hidden="true">✏️</span><span class="match-action-label">Bearbeiten</span>
 </button>
 
 <button class="danger"
 ${getTooltipAttrs("Spiel löschen")}
 onclick="event.stopPropagation();deleteMatch(${JSON.stringify(match.id)})">
-🗑
+<span aria-hidden="true">🗑</span><span class="match-action-label">Löschen</span>
 </button>
 ` : `
 <button class="public-info-button ${match.open ? "is-open" : ""}"
@@ -12885,9 +12886,9 @@ function openLiveTickerEmpty(){
   if(!box)return
   document.body.style.overflow="hidden"
   box.innerHTML=`<section class="empty-live-ticker" role="status">
-    <div class="empty-live-kicker"><span></span> MATCH TRACKER · LIVE-TICKER</div>
-    <button class="live-close" type="button" aria-label="Live-Ticker schließen" onclick="closeLiveMode()">✕</button>
-    <div class="empty-live-content"><div class="empty-live-ball">◉</div><h1>Aktuell läuft kein Spiel</h1><p>Sobald ein Spiel live getickert wird, erscheinen hier Spielstand und Ereignisse.</p><a href="spielplan.html">Zum Spielplan <span aria-hidden="true">↗</span></a></div>
+    <div class="hero-wrap"><div class="hero-banner-img"><div class="hero-overlay"><div class="hero-brand"><div><div class="hero-kicker">MATCHDAY · TEAM MANAGEMENT</div><div class="hero-title">Match Tracker</div></div></div><button class="live-close" type="button" aria-label="Live-Ticker schließen" onclick="closeLiveMode()">✕</button></div></div></div>
+    <div class="empty-live-page-heading"><div class="empty-live-page-eyebrow">ÖFFENTLICHER BEREICH</div><h1>Live-Ticker</h1></div>
+    <div class="empty-live-status-card"><div class="empty-live-ball">◉</div><div class="empty-live-status-copy"><h2>Aktuell läuft kein Spiel</h2><p>Sobald ein Spiel live getickert wird, erscheinen hier Spielstand und Ereignisse.</p><a href="spielplan.html">Zum Spielplan <span aria-hidden="true">↗</span></a></div></div>
     ${renderUpcomingTickerMatches()}
   </section>`
   box.classList.remove("hidden")
@@ -15992,6 +15993,19 @@ body::after{
 .live-event-copy .live-event-crest + span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .live-event-copy .live-event-delete{flex:0 0 auto}
 @media(max-width:620px){
+  .matchday-header-panel .topbar{display:none!important}
+  .matchday-header-panel .weather-bar{width:100%!important;margin:0!important;padding:0 10px 7px!important}
+  .matchday-header-panel .weather-strip{display:flex!important;min-height:42px!important;align-items:center!important;justify-content:space-between!important;flex-direction:row!important;gap:8px!important;padding:6px 2px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+  .matchday-header-panel .weather-place{display:flex!important;align-items:center!important;flex:0 1 auto!important;gap:3px!important;min-width:0!important;white-space:nowrap!important;color:#c5d2d7!important;font-size:9px!important}
+  .matchday-header-panel .weather-place-address{display:none!important}
+  .matchday-header-panel .weather-live{display:flex!important;align-items:center!important;justify-content:flex-end!important;flex:1 0 auto!important;width:auto!important;gap:6px!important;flex-wrap:nowrap!important;white-space:nowrap!important}
+  .matchday-header-panel .weather-live>.weather-detail,.matchday-header-panel .weather-live>.weather-updated{display:none!important}
+  .matchday-header-panel .weather-current{display:inline-flex!important;align-items:center!important;gap:4px!important}
+  .matchday-header-panel .weather-current .weather-icon{font-size:14px!important}
+  .matchday-header-panel .weather-current .weather-temp{font-size:12px!important;font-weight:850!important;color:#f2f6f7!important}
+  .matchday-header-panel .weather-current .weather-detail{max-width:100px!important;overflow:hidden!important;text-overflow:ellipsis!important;color:#aab9c0!important;font-size:9px!important}
+}
+@media(max-width:380px){.matchday-header-panel .weather-place{font-size:8px!important}.matchday-header-panel .weather-current .weather-detail{max-width:74px!important}}
  .next-game-card .next-game-title{grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr)!important;gap:5px!important}
  .next-game-card .next-game-title .team-home,.next-game-card .next-game-title .team-away{gap:5px;font-size:clamp(13px,3.2vw,16px)!important}
  .next-game-card .next-game-title .match-team-crest,.next-game-card .next-game-title .opponent-crest{width:29px!important;height:32px!important;max-width:29px!important;max-height:32px!important;flex-basis:29px!important}
@@ -16604,6 +16618,67 @@ document.addEventListener("visibilitychange",()=>{
 @media(min-width:781px){.matches-grid .match-main{grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr)!important}}
 @media(max-width:780px){#matches .match-main{grid-template-columns:minmax(0,1fr) 82px minmax(0,1fr)!important}.matches-grid .match-result-label{font-size:8px!important}}
 @media(max-width:380px){#matches .match-main{grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr)!important}.matches-grid .match-result-label{font-size:7px!important}}
+</style>
+<style id="mobile-match-actions-labeled">
+.matches-grid .match-action-label{display:none}
+@media(max-width:780px){
+  .matches-grid .match-header{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;row-gap:7px!important}
+  .matches-grid .match-main,.matches-grid .match-sub,.matches-grid .match-actions-right{grid-column:1!important;grid-row:auto!important}
+  .matches-grid .match-actions-right{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;width:100%!important;margin-top:1px!important;padding-top:6px!important;border-top:1px solid rgba(145,176,188,.12)!important}
+  .matches-grid .match-actions-right button{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:auto!important;min-width:0!important;height:33px!important;min-height:33px!important;padding:0 10px!important;border-radius:8px!important;font-size:9px!important;font-weight:800!important;white-space:nowrap!important}
+  .matches-grid .match-actions-right .match-action-label{display:inline!important}
+  .matches-grid .match-actions-right .match-open-ticker-action{border-color:rgba(185,239,103,.42)!important;background:rgba(185,239,103,.11)!important;color:#d9f3ad!important}
+  .matches-grid .match-actions-right button.danger{border-color:rgba(255,102,123,.32)!important;background:rgba(255,102,123,.07)!important;color:#ff9da8!important}
+}
+@media(max-width:380px){
+  .matches-grid .match-actions-right{justify-content:space-between!important;gap:4px!important}
+  .matches-grid .match-actions-right button{gap:4px!important;padding:0 7px!important;font-size:8px!important}
+}
+</style>
+<style id="live-ticker-empty-page-match-style">
+@media(max-width:780px){
+  #liveMode:not(.hidden):has(.empty-live-ticker){background:transparent!important}
+  #liveMode:not(.hidden):has(.empty-live-ticker)::before{display:none!important}
+  .empty-live-ticker{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box!important;width:100%!important;min-height:100vh!important;min-height:100dvh!important;padding:8px 14px calc(118px + env(safe-area-inset-bottom))!important;color:#eef5f7!important;background:transparent!important}
+  .empty-live-ticker::before{display:none!important}
+  .empty-live-ticker .hero-wrap{position:relative!important;width:100%!important;max-width:none!important;margin:0 0 12px!important;padding:0!important}
+  .empty-live-ticker .hero-banner-img{position:relative!important;height:78px!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:14px!important;overflow:hidden!important;background:#070b0f!important;box-shadow:0 12px 28px rgba(0,0,0,.24)!important}
+  .empty-live-ticker .hero-banner-img::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,8,11,.92),rgba(4,8,11,.62)),url("./img/matchday-football-bg.png") center/cover no-repeat!important;opacity:.82!important;filter:saturate(.7) brightness(.82)!important}
+  .empty-live-ticker .hero-overlay{position:relative!important;z-index:2!important;height:100%!important;padding:0 58px 0 14px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important}
+  .empty-live-ticker .hero-brand{padding:0!important;background:transparent!important}
+  .empty-live-ticker .hero-kicker{margin:0 0 4px!important;color:#d9d2e8!important;font-size:7px!important;font-weight:700!important;letter-spacing:.18em!important;line-height:1!important}
+  .empty-live-ticker .hero-title{color:#d9d2e8!important;font-size:24px!important;font-weight:720!important;letter-spacing:-.012em!important;line-height:1.08!important;text-shadow:none!important}
+  .empty-live-ticker .live-close{position:absolute!important;z-index:4!important;top:50%!important;right:9px!important;left:auto!important;transform:translateY(-50%)!important;width:36px!important;height:36px!important;margin:0!important}
+  .empty-live-page-heading{position:relative!important;z-index:1!important;margin:2px 2px 12px!important;padding:0 2px!important;color:#f2f6f7!important}
+  .empty-live-page-eyebrow{margin-bottom:3px!important;color:#58e0ff!important;font-size:9px!important;font-weight:800!important;letter-spacing:.13em!important}
+  .empty-live-page-heading h1{margin:0!important;color:#f4f8fa!important;font-size:29px!important;font-weight:780!important;line-height:1.08!important;letter-spacing:-.03em!important}
+  .empty-live-content{align-self:stretch!important;max-width:none!important;margin:0 0 14px!important;text-align:left!important}
+  .empty-live-status-card{position:relative!important;z-index:1!important;display:flex!important;align-items:center!important;gap:12px!important;margin:0 0 17px!important;padding:12px!important;border:1px solid rgba(180,220,232,.12)!important;border-left:3px solid rgba(88,224,255,.65)!important;border-radius:14px!important;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.008)),rgba(20,33,40,.76)!important;box-shadow:0 8px 20px rgba(0,0,0,.14)!important}
+  .empty-live-ball{flex:0 0 40px!important;width:40px!important;height:40px!important;margin:0!important;border-color:rgba(88,224,255,.23)!important;background:rgba(88,224,255,.08)!important;font-size:20px!important}
+  .empty-live-status-copy{min-width:0!important;flex:1 1 auto!important}
+  .empty-live-status-copy h2{margin:0 0 3px!important;color:#f0f5f7!important;font-size:14px!important;font-weight:800!important;line-height:1.2!important}
+  .empty-live-status-copy p{margin:0!important;color:#aab9c0!important;font-size:10px!important;line-height:1.4!important}
+  .empty-live-status-copy a{display:inline-flex!important;align-items:center!important;gap:6px!important;margin-top:8px!important;padding:5px 8px!important;border:1px solid rgba(185,239,103,.25)!important;border-radius:8px!important;background:rgba(185,239,103,.08)!important;color:#d8e9be!important;font-size:9px!important;font-weight:800!important}
+  .ticker-upcoming{position:relative!important;z-index:1!important;width:100%!important;max-width:none!important;margin:0!important}
+  .ticker-upcoming-heading{margin:0 2px 9px!important;padding:0 0 8px!important;border-bottom:1px solid rgba(180,220,232,.14)!important}
+  .ticker-upcoming-card{border:1px solid rgba(180,220,232,.12)!important;border-left:3px solid rgba(185,239,103,.65)!important;border-radius:14px!important;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.008)),rgba(19,33,40,.84)!important;box-shadow:0 8px 20px rgba(0,0,0,.16)!important}
+}
+</style>
+<style id="mobile-header-simplified-final">
+@media(max-width:620px){
+  .matchday-header-panel .topbar{display:none!important}
+  .matchday-header-panel .weather-bar{width:100%!important;margin:0!important;padding:0 10px 7px!important}
+  .matchday-header-panel .weather-strip{display:flex!important;min-height:42px!important;align-items:center!important;justify-content:space-between!important;flex-direction:row!important;gap:8px!important;padding:6px 2px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+  .matchday-header-panel .weather-place{display:flex!important;align-items:center!important;flex:0 1 auto!important;gap:3px!important;min-width:0!important;white-space:nowrap!important;color:#c5d2d7!important;font-size:9px!important}
+  .matchday-header-panel .weather-place-address{display:none!important}
+  .matchday-header-panel .weather-live{display:flex!important;align-items:center!important;justify-content:flex-end!important;flex:1 0 auto!important;width:auto!important;gap:6px!important;flex-wrap:nowrap!important;white-space:nowrap!important}
+  .matchday-header-panel .weather-live>.weather-detail,.matchday-header-panel .weather-live>.weather-updated{display:none!important}
+  .matchday-header-panel .weather-current{display:inline-flex!important;align-items:center!important;gap:4px!important}
+  .matchday-header-panel .weather-current .weather-icon{font-size:14px!important}
+  .matchday-header-panel .weather-current .weather-temp{font-size:12px!important;font-weight:850!important;color:#f2f6f7!important}
+  .matchday-header-panel .weather-current .weather-detail{max-width:100px!important;overflow:hidden!important;text-overflow:ellipsis!important;color:#aab9c0!important;font-size:9px!important}
+}
+@media(max-width:380px){.matchday-header-panel .weather-place{font-size:8px!important}.matchday-header-panel .weather-current .weather-detail{max-width:74px!important}}
 </style>
 </body>
 </html>
