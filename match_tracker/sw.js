@@ -1,4 +1,4 @@
-const CACHE_VERSION = "mt-cache-v111"
+const CACHE_VERSION = "mt-cache-v112"
 const APP_SHELL = [
   "./",
   "./index.html",

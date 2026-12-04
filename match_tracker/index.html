@@ -16981,6 +16981,19 @@ document.addEventListener("visibilitychange",()=>{
   }
 }
 </style>
+<style id="mobile-start-weather-surface-match">
+@media(max-width:620px){
+  .matchday-meta-panel{
+    border:1px solid rgba(180,220,232,.15)!important;border-radius:14px!important;
+    background:linear-gradient(145deg,rgba(230,241,245,.045),rgba(211,229,235,.018)),rgba(14,26,32,.82)!important;
+    box-shadow:0 8px 20px rgba(0,0,0,.13)!important;-webkit-backdrop-filter:blur(7px)!important;backdrop-filter:blur(7px)!important
+  }
+  .matchday-header-panel .weather-bar{padding:0!important}
+  .matchday-header-panel .weather-strip{box-sizing:border-box;min-height:0!important;padding:7px 10px 8px!important}
+  .matchday-header-panel .weather-place,.matchday-header-panel .weather-place strong{font-size:10px!important}
+  .matchday-header-panel .weather-current .weather-detail,.matchday-header-panel .weather-extra .weather-detail{font-size:9px!important}
+}
+</style>
 <script src="./public-page-ui.js" defer></script>
 </body>
 </html>
