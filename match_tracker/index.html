@@ -8072,6 +8072,7 @@ button[title*="löschen" i]:hover{
   <section class="mobile-push-strip" aria-label="Push-Nachrichten">
     <div class="mobile-push-copy"><span class="mobile-push-icon" aria-hidden="true">🔔</span><div><strong>Spielbenachrichtigungen</strong><small id="pushNotificationStatus" class="push-notification-status" aria-live="polite">Spielbeginn · Tore · Endstand</small></div></div>
     <button id="pushSubscribeButton" class="push-subscribe-button" type="button" onclick="toggleMatchPushNotifications()"><span id="pushSubscribeLabel">Push aktivieren</span></button>
+    <button class="guest-admin-push-button" type="button" onclick="openGuestAdminPushPairing()">Anfragen-Push nur für mich einrichten</button>
   </section>
   <div class="mobile-start-heading"><div class="mobile-start-eyebrow">DEIN MANNSCHAFTS-DASHBOARD</div><h1>Startseite</h1></div>
   <div id="teamQuickBar" class="matchday-quickbar" aria-label="Trainer-Zentrale Schnellzugriff"></div>
@@ -8202,6 +8203,7 @@ function openTickerWithLoadedData(){
   const liveMatch=typeof findActiveLiveMatch==="function"?findActiveLiveMatch():null
   if(liveMatch&&typeof openLiveMode==="function")openLiveMode(liveMatch.id)
   else if(typeof openLiveTickerEmpty==="function")openLiveTickerEmpty()
+  maybeOpenGuestApprovalFromURL()
 }
 function showTickerLoading(){
   if(typeof matchTrackerSetNav==="function")matchTrackerSetNav("ticker")
@@ -8537,6 +8539,7 @@ let liveMatchId = null
   let isViewerMode = false
 let isGuestTickerMode = false
 let guestTickerToken = null
+let guestTickerName = ""
   let liveTimerInterval = null
 let nextGameInterval = null
 let livePhotos = []
@@ -8633,6 +8636,8 @@ function applyLoadedData(sourceData){
   if(pendingTickerNavigation && location.hash==="#ticker") openTickerWithLoadedData()
   maybeOpenPendingLiveMatch()
   restoreSavedTeamSession()
+  maybeOpenGuestApprovalFromURL()
+  resumeGuestTickerRequest()
 }
 
 function buildPlayerSelectionModal(title, entries, onSelect){
@@ -12872,7 +12877,7 @@ function renderUpcomingTickerMatches(){
       <div class="ticker-upcoming-card">
         <div class="ticker-upcoming-teams"><span class="ticker-upcoming-side">${teamCrestMarkup(getMatchSides(match).home)}<span>${escapeHtml(getMatchSides(match).home)}</span></span><b>vs</b><span class="ticker-upcoming-side"><span>${escapeHtml(getMatchSides(match).away)}</span>${teamCrestMarkup(getMatchSides(match).away)}</span></div>
         <div class="ticker-upcoming-meta"><span>📅 ${escapeHtml(formatDate(match.date))}</span><span>🕒 ${escapeHtml(match.time?String(match.time).slice(0,5):"Uhrzeit offen")}</span><span>${match.homeAway==="away"?"Auswärts":"Heimspiel"}</span></div>
-        <span class="ticker-not-started">Noch nicht gestartet</span>
+        <div class="ticker-upcoming-actions"><span class="ticker-not-started">Noch nicht gestartet</span><button type="button" class="guest-ticker-request-btn" data-match-id="${escapeHtml(String(match.id))}" onclick="requestGuestTicker(this.dataset.matchId)">Gastticker beantragen</button></div>
       </div>
     </article>`).join("")}
   </section>`
@@ -12944,6 +12949,7 @@ function openLiveMode(matchId){
     <div class="live-ticker-brand-left">
       <span class="live-brand-dot"></span>
       <span>MATCH TRACKER</span>
+      ${isGuestTickerMode && guestTickerName ? `<small class="guest-ticker-byline">LIVETICKER/IN ${escapeHtml(guestTickerName)}</small>` : ""}
     </div>
     <button class="live-close" ${getTooltipAttrs("Live-Modus schließen")} onclick="closeLiveMode()">✕</button>
   </div>
@@ -12965,6 +12971,8 @@ function openLiveMode(matchId){
       <small>GAST</small>
     </div>
   </div>
+
+  ${(!isUnlocked && !isGuestTickerMode) ? `<div class="live-guest-request"><button type="button" class="guest-ticker-request-btn" data-match-id="${escapeHtml(String(match.id))}" onclick="requestGuestTicker(this.dataset.matchId)">Gastticker beantragen</button></div>` : ""}
 
 
 
@@ -14499,6 +14507,68 @@ function shareLiveMatch(){
   }
 }
 
+function requestGuestTicker(matchId){
+  const match=matches.find(item=>String(item.id)===String(matchId));
+  if(!match){showToast("Spiel nicht gefunden","red");return;}
+  openModal("Gastticker beantragen","Dein Name",guestName=>{
+    const name=String(guestName||"").trim().replace(/\s+/g," ");
+    if(!name||name.length>40){showToast("Bitte deinen Namen eingeben (max. 40 Zeichen)","red");return;}
+    fetch(API+"/guest-ticker/request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({matchId:match.id,guestName:name})})
+      .then(async response=>({response,data:await response.json()})).then(({response,data})=>{
+        if(!response.ok)throw new Error(data.error||"Anfrage konnte nicht gesendet werden");
+        sessionStorage.setItem("matchTrackerGuestRequest",JSON.stringify({requestId:data.requestId,requestKey:data.requestKey,guestName:name,matchId:match.id}));
+        showToast(data.pushSent?"Anfrage gesendet · warte auf Freigabe":"Anfrage gespeichert · Admin-Push ist nicht aktiv","info");pollGuestTickerRequest();
+      }).catch(error=>showToast(error.message||"Anfrage konnte nicht gesendet werden","red"));
+  });
+}
+
+function resumeGuestTickerRequest(){
+  if(window.guestTickerPollTimer)return;
+  try{if(sessionStorage.getItem("matchTrackerGuestRequest"))pollGuestTickerRequest()}catch{}
+}
+
+function pollGuestTickerRequest(){
+  if(window.guestTickerPollTimer)return;
+  const check=()=>{
+    let saved;try{saved=JSON.parse(sessionStorage.getItem("matchTrackerGuestRequest")||"null")}catch{}
+    if(!saved?.requestId||!saved?.requestKey){clearInterval(window.guestTickerPollTimer);window.guestTickerPollTimer=null;return}
+    fetch(API+"/guest-ticker/request/"+encodeURIComponent(saved.requestId)+"/status?key="+encodeURIComponent(saved.requestKey),{cache:"no-store"})
+      .then(r=>r.json()).then(result=>{
+        if(result.status==="approved"&&result.token){clearInterval(window.guestTickerPollTimer);window.guestTickerPollTimer=null;sessionStorage.removeItem("matchTrackerGuestRequest");showToast("Freigegeben · Live-Ticker wird geöffnet","success");location.href=location.pathname+"?guestTicker="+encodeURIComponent(result.token)+"#ticker"}
+        else if(result.status==="rejected"||result.status==="expired"){clearInterval(window.guestTickerPollTimer);window.guestTickerPollTimer=null;sessionStorage.removeItem("matchTrackerGuestRequest");showToast(result.status==="rejected"?"Die Gastticker-Anfrage wurde abgelehnt":"Die Anfrage ist abgelaufen","red")}
+      }).catch(()=>{});
+  };
+  check();window.guestTickerPollTimer=setInterval(check,5000);
+}
+
+function maybeOpenGuestApprovalFromURL(){
+  const id=new URLSearchParams(location.search).get("guestApproval");
+  if(!id||!matchDataLoaded||window.guestApprovalOpened===id)return;
+  window.guestApprovalOpened=id;
+  fetch(API+"/guest-ticker/request/"+encodeURIComponent(id),{cache:"no-store"}).then(async response=>({response,data:await response.json()})).then(({response,data})=>{
+    if(!response.ok)throw new Error(data.error||"Anfrage nicht verfügbar");
+    const modal=document.getElementById("modal"),box=modal?.querySelector(".modal-box, .todo-modal");if(!box)throw new Error("Freigabe konnte nicht geöffnet werden");
+    box.className="modal-box guest-approval-modal";
+    box.innerHTML=`<div class="modal-header"><div class="modal-title">Gastticker freigeben</div></div>
+      <div class="guest-approval-details"><strong>${escapeHtml(data.guestName)}</strong> möchte den Live-Ticker für <strong>${escapeHtml(data.team)}</strong> übernehmen.<br><span>${escapeHtml(data.home)} – ${escapeHtml(data.away)}${data.date?` · ${escapeHtml(formatDate(data.date))}`:""}${data.time?` · ${escapeHtml(String(data.time).slice(0,5))}`:""}</span></div>
+      <label class="guest-approval-password-label" for="guestApprovalPassword">Team-Passwort</label><input id="guestApprovalPassword" type="password" autocomplete="current-password" placeholder="Team-Passwort">
+      <div class="modal-actions"><button id="guestApprovalApprove" class="primary" type="button">Freigeben</button><button id="guestApprovalReject" class="danger-outline" type="button">Ablehnen</button><button class="secondary" type="button" onclick="closeModal()">Später</button></div>`;
+    modal.classList.remove("hidden");modal.style.display="flex";
+    const submit=async action=>{
+      const password=box.querySelector("#guestApprovalPassword").value;
+      if(!password){showToast("Bitte das Team-Passwort eingeben","red");return}
+      const button=box.querySelector(action==="approve"?"#guestApprovalApprove":"#guestApprovalReject");button.disabled=true;
+      try{
+        const response=await fetch(API+"/guest-ticker/request/"+encodeURIComponent(id)+"/"+action,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password})});
+        const result=await response.json();if(!response.ok)throw new Error(result.error||"Freigabe fehlgeschlagen");
+        closeModal();showToast(action==="approve"?`Gastticker für ${data.guestName} freigegeben`:`Anfrage von ${data.guestName} abgelehnt`,action==="approve"?"success":"info");
+      }catch(error){showToast(error.message||"Freigabe fehlgeschlagen","red");button.disabled=false}
+    };
+    box.querySelector("#guestApprovalApprove").onclick=()=>submit("approve");box.querySelector("#guestApprovalReject").onclick=()=>submit("reject");
+    box.querySelector("#guestApprovalPassword").focus();
+  }).catch(error=>showToast(error.message||"Gastticker-Anfrage nicht verfügbar","red"));
+}
+
 function createGuestTickerLink(){
   const match=matches.find(m=>String(m.id)===String(liveMatchId)); if(!match) return;
   const password=prompt("Team-Passwort zur Freigabe des Gasttickers:"); if(password===null) return;
@@ -14535,6 +14605,7 @@ function loadGuestTicker(token){
   guestTickerToken=token; isGuestTickerMode=true; isViewerMode=false; isUnlocked=false;
   fetch(API+"/guest-ticker/"+encodeURIComponent(token)).then(r=>r.json()).then(d=>{
     if(d.error) throw new Error(d.error);
+    guestTickerName=String(d.guestName||"").trim();
     data={teams:d.teams||[],players:d.players||[],matches:d.matches||[],activeTeam:d.activeTeam,teamPasswords:{}};
     applyLoadedData(data); isGuestTickerMode=true; isUnlocked=false;
     const m=(d.matches||[])[0]; if(!m) throw new Error("Spiel nicht gefunden");
@@ -16266,9 +16337,44 @@ async function savePushSubscription(subscription){
   const result=await response.json()
   if(!response.ok||!result.ok)throw new Error(result.error||"Anmeldung konnte nicht gespeichert werden.")
 }
+function openGuestAdminPushPairing(){
+  if(!window.isSecureContext||!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){showToast("Dieser Browser unterstützt keine Push-Anfragen","red");return}
+  const appleMobile=/iPhone|iPad|iPod/i.test(navigator.userAgent),installed=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true
+  if(appleMobile&&!installed){showToast("Auf dem iPhone Match Tracker zuerst zum Home-Bildschirm hinzufügen","info");return}
+  const teamNames=(teams||[]).map(team=>typeof team==="string"?team:team?.name).filter(Boolean)
+  const modal=document.getElementById("modal"),box=modal?.querySelector(".modal-box, .todo-modal");if(!box)return
+  box.className="modal-box guest-approval-modal"
+  box.innerHTML=`<div class="modal-header"><div class="modal-title">Anfragen-Push koppeln</div></div><p class="guest-admin-push-explainer">Nur dieses Gerät erhält künftig Gastticker-Anfragen für das gewählte Team. Die normalen Spielmeldungen bleiben davon getrennt.</p><label class="guest-approval-password-label" for="guestAdminPushTeam">Mannschaft</label><select id="guestAdminPushTeam">${teamNames.map(team=>`<option value="${escapeHtml(team)}" ${team===activeTeam?"selected":""}>${escapeHtml(team)}</option>`).join("")}</select><label class="guest-approval-password-label" for="guestAdminPushPassword">Team-Passwort</label><input id="guestAdminPushPassword" type="password" autocomplete="current-password" placeholder="Team-Passwort"><div id="guestAdminPushError" class="guest-admin-push-error" aria-live="polite"></div><div class="modal-actions"><button id="guestAdminPushConfirm" class="primary" type="button">Push für dieses Gerät aktivieren</button><button class="secondary" type="button" onclick="closeModal()">Abbrechen</button></div>`
+  modal.classList.remove("hidden");modal.style.display="flex"
+  const submit=async()=>{
+    const team=box.querySelector("#guestAdminPushTeam").value,password=box.querySelector("#guestAdminPushPassword").value,errorBox=box.querySelector("#guestAdminPushError"),button=box.querySelector("#guestAdminPushConfirm")
+    if(!team||!password){errorBox.textContent="Mannschaft und Team-Passwort eingeben.";return}
+    button.disabled=true;errorBox.textContent=""
+    try{
+      const permissionRequest=Notification.permission==="granted"?Promise.resolve("granted"):Notification.requestPermission()
+      const permission=await permissionRequest;if(permission!=="granted")throw new Error("Push-Mitteilungen wurden im Browser nicht freigegeben.")
+      const registration=await matchPushRegistration(),publicKey=await getMatchPushConfig()
+      let subscription=await registration.pushManager.getSubscription()
+      if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodePushKey(publicKey)})
+      const response=await fetch(API+"/push/guest-admin/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subscription:subscription.toJSON(),team,password})})
+      const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"Dieses Gerät konnte nicht gekoppelt werden.")
+      const generalPushActive=document.getElementById("pushSubscribeLabel")?.textContent==="Push deaktivieren"
+      let linkedTeams=[];try{linkedTeams=JSON.parse(localStorage.getItem("matchTrackerGuestAdminTeams")||"[]")}catch{}
+      if(!linkedTeams.includes(team))linkedTeams.push(team)
+      localStorage.setItem("matchTrackerGuestAdminTeams",JSON.stringify(linkedTeams))
+      localStorage.setItem("matchTrackerGeneralPush",generalPushActive?"on":"off")
+      if(!generalPushActive)await fetch(API+"/push/subscribe",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:subscription.endpoint})})
+      const pairingButton=document.querySelector(".guest-admin-push-button");if(pairingButton)pairingButton.textContent="Anfragen-Push aktiv · weiteres Team koppeln"
+      closeModal();showToast(`Anfragen-Push ist für ${team} auf diesem Gerät aktiv`,"success")
+    }catch(error){errorBox.textContent=error.message||"Koppeln fehlgeschlagen.";button.disabled=false}
+  }
+  box.querySelector("#guestAdminPushConfirm").onclick=submit;box.querySelector("#guestAdminPushPassword").focus()
+}
 async function initializeMatchPushButton(){
   const button=document.getElementById("pushSubscribeButton")
   if(!button)return
+  const pairingButton=document.querySelector(".guest-admin-push-button")
+  try{const pairedTeams=JSON.parse(localStorage.getItem("matchTrackerGuestAdminTeams")||"[]");if(pairingButton&&pairedTeams.length)pairingButton.textContent="Anfragen-Push aktiv · weiteres Team koppeln"}catch{}
   const appleMobile=/iPhone|iPad|iPod/i.test(navigator.userAgent)
   const installed=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true
   if(appleMobile&&!installed){setPushButton("Zum Home-Bildschirm",true);setPushMessage("Auf dem iPhone muss Match Tracker zuerst zum Home-Bildschirm hinzugefügt und von dort geöffnet werden.");return}
@@ -16282,9 +16388,12 @@ async function initializeMatchPushButton(){
       pushPermissionGuideVisible=false
       setPushButton("Anleitung");setPushMessage("Mitteilungen sind gesperrt. Tippe auf „Anleitung“ für die passenden Schritte.",true)
     }else if(subscription){
-      await getMatchPushConfig();await savePushSubscription(subscription)
+      let adminTeams=[];try{adminTeams=JSON.parse(localStorage.getItem("matchTrackerGuestAdminTeams")||"[]")}catch{}
+      const savedGeneralState=localStorage.getItem("matchTrackerGeneralPush")
+      const generalActive=savedGeneralState==="on"||(savedGeneralState===null&&!adminTeams.length)
       pushPermissionGuideVisible=false
-      setPushButton("Push deaktivieren");setPushMessage("Aktiv: Spielbeginn, Tore und Endstand.")
+      if(generalActive){await getMatchPushConfig();await savePushSubscription(subscription);localStorage.setItem("matchTrackerGeneralPush","on");setPushButton("Push deaktivieren");setPushMessage("Aktiv: Spielbeginn, Tore und Endstand.")}
+      else{setPushButton("Push aktivieren");setPushMessage("Nur Gastticker-Anfragen sind auf diesem Gerät aktiv.")}
     }else{
       pushPermissionGuideVisible=false
       await getMatchPushConfig();setPushButton("Push aktivieren");setPushMessage("Spielbeginn · Tore · Endstand")
@@ -16302,20 +16411,28 @@ async function toggleMatchPushNotifications(){
   }
   button.disabled=true
   try{
-    // Permission must be requested during the original tap, before any async wait.
-    const permissionRequest=!isDisabling&&Notification.permission!=="granted"?Notification.requestPermission():null
-    const registration=await matchPushRegistration()
-    const existing=await registration.pushManager.getSubscription()
-    if(existing){
-      const response=await fetch(API+"/push/subscribe",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:existing.endpoint})})
-      const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"Deaktivieren fehlgeschlagen.")
-      await existing.unsubscribe();setPushButton("Push aktivieren");setPushMessage("Benachrichtigungen sind ausgeschaltet.");return
+    if(isDisabling){
+      const registration=await matchPushRegistration(),existing=await registration.pushManager.getSubscription()
+      if(existing){
+        const response=await fetch(API+"/push/subscribe",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:existing.endpoint})})
+        const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"Deaktivieren fehlgeschlagen.")
+        let adminTeams=[];try{adminTeams=JSON.parse(localStorage.getItem("matchTrackerGuestAdminTeams")||"[]")}catch{}
+        if(!adminTeams.length)await existing.unsubscribe()
+      }
+      localStorage.setItem("matchTrackerGeneralPush","off");setPushButton("Push aktivieren");
+      let adminTeams=[];try{adminTeams=JSON.parse(localStorage.getItem("matchTrackerGuestAdminTeams")||"[]")}catch{}
+      setPushMessage(adminTeams.length?"Spielmeldungen aus · Gastticker-Anfragen bleiben aktiv.":"Benachrichtigungen sind ausgeschaltet.");return
     }
-    const permission=Notification.permission==="granted"?"granted":await permissionRequest
+    // Permission must be requested during the original tap, before any async wait.
+    const permissionRequest=Notification.permission!=="granted"?Notification.requestPermission():Promise.resolve("granted")
+    const registration=await matchPushRegistration()
+    const permission=await permissionRequest
     if(permission!=="granted"){setPushButton("Push aktivieren");setPushMessage("Ohne deine Freigabe können keine Mitteilungen gesendet werden.",true);return}
     const publicKey=await getMatchPushConfig()
-    const subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodePushKey(publicKey)})
+    let subscription=await registration.pushManager.getSubscription()
+    if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodePushKey(publicKey)})
     await savePushSubscription(subscription)
+    localStorage.setItem("matchTrackerGeneralPush","on")
     pushPermissionGuideVisible=false
     setPushButton("Push deaktivieren");setPushMessage("Aktiv: Spielbeginn, Tore und Endstand.")
   }catch(error){setPushButton("Push aktivieren");setPushMessage(error.message||"Aktivieren fehlgeschlagen.",true)}
@@ -16328,7 +16445,7 @@ document.addEventListener("visibilitychange",()=>{
 </script>
 <style id="mobile-header-refine">
 @media(max-width:620px){
-  .matchday-header-panel{width:calc(100% - 12px)!important;max-width:none!important;margin:8px auto 12px!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+  .matchday-header-panel{width:calc(100% - 20px)!important;max-width:none!important;margin:8px auto 12px!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
   .matchday-header-panel::before{display:none!important}
   .matchday-header-panel .hero-wrap{width:100%!important;max-width:none!important;margin:0 0 8px!important;padding:0!important}
   .matchday-header-panel .hero-banner-img{height:78px!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:14px!important;box-shadow:0 14px 36px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.025)!important}
@@ -16640,7 +16757,7 @@ document.addEventListener("visibilitychange",()=>{
 @media(max-width:780px){
   #liveMode:not(.hidden):has(.empty-live-ticker){background:transparent!important}
   #liveMode:not(.hidden):has(.empty-live-ticker)::before{display:none!important}
-  .empty-live-ticker{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box!important;width:100%!important;min-height:100vh!important;min-height:100dvh!important;padding:8px 14px calc(118px + env(safe-area-inset-bottom))!important;color:#eef5f7!important;background:transparent!important}
+  .empty-live-ticker{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box!important;width:100%!important;min-height:100vh!important;min-height:100dvh!important;padding:8px 10px calc(118px + env(safe-area-inset-bottom))!important;color:#eef5f7!important;background:transparent!important}
   .empty-live-ticker::before{display:none!important}
   .empty-live-ticker .hero-wrap{position:relative!important;width:100%!important;max-width:none!important;margin:0 0 12px!important;padding:0!important}
   .empty-live-ticker .hero-banner-img{position:relative!important;height:78px!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:14px!important;overflow:hidden!important;background:#070b0f!important;box-shadow:0 12px 28px rgba(0,0,0,.24)!important}
@@ -16732,6 +16849,25 @@ document.addEventListener("visibilitychange",()=>{
     opacity:.96!important;filter:saturate(.88) brightness(.98)!important
   }
 }
+</style>
+<style id="guest-ticker-request-flow">
+.live-guest-request{display:flex;justify-content:center;padding:10px 12px 14px}
+.guest-ticker-request-btn{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 13px;border:1px solid rgba(185,239,103,.42);border-radius:10px;background:rgba(185,239,103,.09);color:#e2f2c8;font:inherit;font-size:11px;font-weight:700;line-height:1.2;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.guest-ticker-request-btn:hover{background:rgba(185,239,103,.16);border-color:rgba(185,239,103,.7);transform:translateY(-1px)}
+.ticker-upcoming-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.ticker-upcoming-actions .ticker-not-started{margin:0}
+.ticker-upcoming-actions .guest-ticker-request-btn{min-height:28px;padding:5px 9px;font-size:9px}
+.live-brand-left .guest-ticker-byline,.live-ticker-brand-left .guest-ticker-byline{border:0!important;padding:0!important;color:#b9ef67!important;font-size:9px!important;letter-spacing:.08em!important;white-space:nowrap}
+.guest-approval-modal .guest-approval-details{margin:3px 0 16px;padding:13px;border:1px solid rgba(160,198,211,.16);border-radius:12px;background:rgba(18,34,41,.65);color:#dce7eb;font-size:13px;line-height:1.55}
+.guest-approval-details span{color:#9eafb7;font-size:11px}
+.guest-approval-password-label{display:block;margin:0 0 6px;color:#aab9c0;font-size:11px;font-weight:700}
+.guest-approval-modal #guestApprovalPassword{box-sizing:border-box;width:100%;margin-bottom:14px;padding:12px;border:1px solid rgba(160,198,211,.25);border-radius:10px;background:#17262d;color:#eef5f7;font:inherit}
+.guest-approval-modal #guestAdminPushTeam,.guest-approval-modal #guestAdminPushPassword{box-sizing:border-box;width:100%;margin:0 0 12px;padding:12px;border:1px solid rgba(160,198,211,.25);border-radius:10px;background:#17262d;color:#eef5f7;font:inherit}
+.guest-admin-push-explainer{color:#aab9c0;font-size:12px;line-height:1.5}
+.guest-admin-push-error{min-height:16px;margin:0 0 8px;color:#ffb6bd;font-size:11px}
+.guest-approval-modal .modal-actions{display:flex;flex-wrap:wrap;gap:8px}
+.guest-approval-modal .modal-actions button{flex:1 1 30%;min-height:40px}
+@media(max-width:780px){.live-guest-request{padding:7px 10px 12px}.guest-ticker-request-btn{min-height:36px;font-size:10px}.ticker-upcoming-actions .guest-ticker-request-btn{font-size:9px}.guest-approval-modal .modal-actions button{flex-basis:100%}}
 </style>
 </body>
 </html>

@@ -18,8 +18,10 @@ const FILE = path.join(DATA_DIR, "data.json")
 const LIVE_PHOTO_FILE = path.join(DATA_DIR, "live_photos.json")
 const REACTIONS_FILE = path.join(DATA_DIR, "reactions.json")
 const GUEST_TOKENS_FILE = path.join(DATA_DIR, "guest_ticker_tokens.json")
+const GUEST_REQUESTS_FILE = path.join(DATA_DIR, "guest_ticker_requests.json")
 const TEAM_SESSIONS_FILE = path.join(DATA_DIR, "team_sessions.json")
 const PUSH_SUBSCRIPTIONS_FILE = path.join(DATA_DIR, ".push-subscriptions.json")
+const GUEST_ADMIN_PUSH_FILE = path.join(DATA_DIR, ".guest-admin-push.json")
 const PUSH_VAPID_FILE = path.join(DATA_DIR, ".push-vapid.json")
 const LIVE_PHOTO_DIR = path.join(DATA_DIR, "live_photos")
 const STATIC_DIR = __dirname
@@ -76,6 +78,17 @@ function writePushSubscriptions(subscriptions){
   fs.renameSync(temp,PUSH_SUBSCRIPTIONS_FILE)
 }
 
+function readGuestAdminPushSubscriptions(){
+  ensureStorage()
+  try{const value=JSON.parse(fs.readFileSync(GUEST_ADMIN_PUSH_FILE,"utf8"));return Array.isArray(value)?value:[]}catch{return []}
+}
+function writeGuestAdminPushSubscriptions(subscriptions){
+  ensureStorage()
+  const temp=GUEST_ADMIN_PUSH_FILE+".tmp"
+  fs.writeFileSync(temp,JSON.stringify(subscriptions,null,2),{mode:0o600})
+  fs.renameSync(temp,GUEST_ADMIN_PUSH_FILE)
+}
+
 function validPushEndpoint(value){
   try{
     const url=new URL(value)
@@ -97,20 +110,22 @@ function eventSignature(event){
   return String(event?.id || [event?.type,event?.time,event?.minute,event?.player,event?.opponentNumber,event?.ownGoalResult].join("|"))
 }
 
-async function sendPush(payload){
-  const subscriptions=readPushSubscriptions()
-  if(!subscriptions.length)return
+async function sendPush(payload,subscriptions=readPushSubscriptions(),persistSubscriptions=writePushSubscriptions){
+  if(!subscriptions.length)return 0
   configurePush()
   const expired=new Set()
+  let sent=0
   await Promise.allSettled(subscriptions.map(async entry=>{
     try{
       await webPush.sendNotification(entry.subscription,JSON.stringify(payload),{TTL:300})
+      sent++
     }catch(error){
       if(error.statusCode===404 || error.statusCode===410)expired.add(entry.subscription.endpoint)
       else console.warn("PUSH SEND FAILED:",error.statusCode||error.message)
     }
   }))
-  if(expired.size)writePushSubscriptions(subscriptions.filter(entry=>!expired.has(entry.subscription.endpoint)))
+  if(expired.size)persistSubscriptions(subscriptions.filter(entry=>!expired.has(entry.subscription.endpoint)))
+  return sent
 }
 
 function matchSides(match){
@@ -204,8 +219,10 @@ function ensureStorage() {
     fs.writeFileSync(REACTIONS_FILE, JSON.stringify({ visitors: {}, matches: {} }, null, 2))
   }
   if (!fs.existsSync(GUEST_TOKENS_FILE)) fs.writeFileSync(GUEST_TOKENS_FILE, JSON.stringify({}, null, 2))
+  if (!fs.existsSync(GUEST_REQUESTS_FILE)) fs.writeFileSync(GUEST_REQUESTS_FILE, JSON.stringify({}, null, 2), { mode: 0o600 })
   if (!fs.existsSync(TEAM_SESSIONS_FILE)) fs.writeFileSync(TEAM_SESSIONS_FILE, JSON.stringify({}, null, 2))
   if (!fs.existsSync(PUSH_SUBSCRIPTIONS_FILE)) fs.writeFileSync(PUSH_SUBSCRIPTIONS_FILE, JSON.stringify([]), { mode: 0o600 })
+  if (!fs.existsSync(GUEST_ADMIN_PUSH_FILE)) fs.writeFileSync(GUEST_ADMIN_PUSH_FILE, JSON.stringify([]), { mode: 0o600 })
 }
 
 
@@ -1006,9 +1023,83 @@ app.post("/reactions/:matchId", async (req, res) => {
 // ============================================================
 function readGuestTokens(){ try { return JSON.parse(fs.readFileSync(GUEST_TOKENS_FILE,"utf8")) || {} } catch { return {} } }
 function writeGuestTokens(obj){ const tmp=GUEST_TOKENS_FILE+".tmp"; fs.writeFileSync(tmp,JSON.stringify(obj,null,2)); fs.renameSync(tmp,GUEST_TOKENS_FILE) }
+function readGuestRequests(){ try { return JSON.parse(fs.readFileSync(GUEST_REQUESTS_FILE,"utf8")) || {} } catch { return {} } }
+function writeGuestRequests(obj){ const tmp=GUEST_REQUESTS_FILE+".tmp"; fs.writeFileSync(tmp,JSON.stringify(obj,null,2),{mode:0o600}); fs.renameSync(tmp,GUEST_REQUESTS_FILE) }
 function tokenHash(token){ return crypto.createHash("sha256").update(String(token)).digest("hex") }
+function safeHashEqual(a,b){ const left=Buffer.from(String(a||"")); const right=Buffer.from(String(b||"")); return left.length===right.length && crypto.timingSafeEqual(left,right) }
 function getGuestRecord(token){ if(!token || !/^[A-Za-z0-9_-]{40,80}$/.test(token)) return null; const all=readGuestTokens(); const rec=all[tokenHash(token)]; if(!rec || rec.revoked || Date.now() >= rec.expiresAt) return null; return rec }
-function guestMatchData(rec){ const data=readData(); const match=data.matches.find(m=>String(m.id)===String(rec.matchId) && m.team===rec.team); if(!match) return null; return { teams:(data.teams||[]).filter(t=>t.name===rec.team || t===rec.team), players:(data.players||[]).filter(p=>p.team===rec.team), matches:[match], activeTeam:rec.team, teamPasswords:{} } }
+function guestMatchData(rec){ const data=readData(); const match=data.matches.find(m=>String(m.id)===String(rec.matchId) && m.team===rec.team); if(!match) return null; return { teams:(data.teams||[]).filter(t=>t.name===rec.team || t===rec.team), players:(data.players||[]).filter(p=>p.team===rec.team), matches:[match], activeTeam:rec.team, teamPasswords:{}, guestName:rec.guestName||"" } }
+function guestRequestView(rec){
+  const data=readData(), match=data.matches.find(m=>String(m.id)===String(rec.matchId)&&m.team===rec.team)
+  if(!match)return null
+  const sides=matchSides(match)
+  return {id:rec.id,guestName:rec.guestName,team:rec.team,matchId:rec.matchId,home:sides.home,away:sides.away,date:match.date||"",time:match.time||"",status:rec.status,createdAt:rec.createdAt,expiresAt:rec.expiresAt}
+}
+app.post("/guest-ticker/request",async (req,res)=>{
+  try{
+    const guestName=String(req.body?.guestName||"").trim().replace(/\s+/g," ")
+    const matchId=String(req.body?.matchId||"").trim()
+    if(!guestName||guestName.length>40)return res.status(400).json({error:"Bitte einen Namen mit höchstens 40 Zeichen eingeben"})
+    if(!matchId)return res.status(400).json({error:"Spiel fehlt"})
+    const data=readData(),match=data.matches.find(m=>String(m.id)===matchId)
+    if(!match)return res.status(404).json({error:"Spiel nicht gefunden"})
+    const now=Date.now(),all=readGuestRequests()
+    for(const [key,r] of Object.entries(all))if(r.status==="pending"&&r.expiresAt<=now)delete all[key]
+    const pending=Object.values(all).find(r=>r.status==="pending"&&String(r.matchId)===matchId&&r.team===match.team)
+    if(pending)return res.status(409).json({error:`Für dieses Spiel liegt bereits eine Anfrage von ${pending.guestName} vor`})
+    const activeGuest=Object.values(readGuestTokens()).find(r=>String(r.matchId)===matchId&&r.team===match.team&&!r.revoked&&Number(r.expiresAt)>now)
+    if(activeGuest)return res.status(409).json({error:activeGuest.guestName?`Dieses Spiel wird bereits von ${activeGuest.guestName} getickert`:`Für dieses Spiel ist bereits ein Gastticker freigegeben`})
+    if(Object.values(all).filter(r=>r.status==="pending").length>=100)return res.status(429).json({error:"Im Moment sind zu viele offene Anfragen vorhanden"})
+    const id=crypto.randomBytes(32).toString("base64url"),requestKey=crypto.randomBytes(32).toString("base64url")
+    const sides=matchSides(match)
+    all[tokenHash(id)]={id,requesterHash:tokenHash(requestKey),guestName,team:match.team,matchId:match.id,status:"pending",createdAt:now,expiresAt:now+24*60*60*1000}
+    writeGuestRequests(all)
+    let pushSent=0
+    try{
+      const adminTargets=readGuestAdminPushSubscriptions().filter(entry=>(entry.teams||[]).includes(match.team))
+      pushSent=await sendPush({title:"Gastticker-Anfrage",body:`${guestName} möchte ${match.team} tickern · ${sides.home} – ${sides.away}`,url:`./index.html?guestApproval=${encodeURIComponent(id)}#ticker`,tag:`guest-approval-${id}`},adminTargets,writeGuestAdminPushSubscriptions)
+    }catch(error){console.warn("GUEST REQUEST PUSH ERROR:",error.message)}
+    res.json({ok:true,requestId:id,requestKey,pushSent:pushSent>0})
+  }catch(e){console.error("GUEST TICKER REQUEST",e);res.status(500).json({error:"Anfrage konnte nicht gesendet werden"})}
+})
+app.get("/guest-ticker/request/:id/status",(req,res)=>{
+  const all=readGuestRequests(),rec=all[tokenHash(req.params.id)]
+  if(!rec||!safeHashEqual(rec.requesterHash,tokenHash(req.query.key||"")))return res.status(404).json({error:"Anfrage nicht gefunden"})
+  if(rec.status==="pending"&&rec.expiresAt<=Date.now()){rec.status="expired";writeGuestRequests(all)}
+  res.setHeader("Cache-Control","no-store")
+  res.json({status:rec.status,...(rec.status==="approved"?{token:rec.guestToken}:{})})
+})
+app.get("/guest-ticker/request/:id",(req,res)=>{
+  const rec=readGuestRequests()[tokenHash(req.params.id)]
+  if(!rec||rec.status!=="pending"||rec.expiresAt<=Date.now())return res.status(404).json({error:"Diese Anfrage ist nicht mehr offen"})
+  const view=guestRequestView(rec);if(!view)return res.status(404).json({error:"Spiel nicht gefunden"})
+  res.setHeader("Cache-Control","no-store");res.json(view)
+})
+app.post("/guest-ticker/request/:id/approve",(req,res)=>{
+  try{
+    const all=readGuestRequests(),key=tokenHash(req.params.id),rec=all[key]
+    if(!rec||rec.status!=="pending"||rec.expiresAt<=Date.now())return res.status(404).json({error:"Diese Anfrage ist nicht mehr offen"})
+    const data=readData(),saved=TEAM_PASSWORDS[rec.team]??data.teamPasswords?.[rec.team]
+    if(saved===undefined||req.body?.password!==saved)return res.status(403).json({error:"Team-Passwort stimmt nicht"})
+    const match=data.matches.find(m=>String(m.id)===String(rec.matchId)&&m.team===rec.team)
+    if(!match)return res.status(404).json({error:"Spiel nicht gefunden"})
+    const tokens=readGuestTokens(),now=Date.now()
+    if(Object.values(tokens).some(r=>String(r.matchId)===String(rec.matchId)&&r.team===rec.team&&!r.revoked&&Number(r.expiresAt)>now))return res.status(409).json({error:"Für dieses Spiel ist bereits ein Gastticker aktiv"})
+    const token=crypto.randomBytes(32).toString("base64url"),expiresAt=now+7*24*60*60*1000
+    tokens[tokenHash(token)]={matchId:match.id,team:rec.team,guestName:rec.guestName,expiresAt,createdAt:Date.now(),revoked:false}
+    writeGuestTokens(tokens);rec.status="approved";rec.guestToken=token;rec.approvedAt=Date.now();rec.expiresAt=expiresAt;writeGuestRequests(all)
+    res.json({ok:true})
+  }catch(e){console.error("GUEST TICKER APPROVE",e);res.status(500).json({error:"Anfrage konnte nicht freigegeben werden"})}
+})
+app.post("/guest-ticker/request/:id/reject",(req,res)=>{
+  try{
+    const all=readGuestRequests(),key=tokenHash(req.params.id),rec=all[key]
+    if(!rec||rec.status!=="pending"||rec.expiresAt<=Date.now())return res.status(404).json({error:"Diese Anfrage ist nicht mehr offen"})
+    const data=readData(),saved=TEAM_PASSWORDS[rec.team]??data.teamPasswords?.[rec.team]
+    if(saved===undefined||req.body?.password!==saved)return res.status(403).json({error:"Team-Passwort stimmt nicht"})
+    rec.status="rejected";rec.rejectedAt=Date.now();writeGuestRequests(all);res.json({ok:true})
+  }catch(e){console.error("GUEST TICKER REJECT",e);res.status(500).json({error:"Anfrage konnte nicht abgelehnt werden"})}
+})
 app.post("/guest-ticker/create", (req,res)=>{
   try {
     const {team,password,matchId,expiresAt}=req.body||{}; const data=readData();
@@ -1016,6 +1107,8 @@ app.post("/guest-ticker/create", (req,res)=>{
     if(!team || saved===undefined || password!==saved) return res.status(403).json({error:"Team-Passwort stimmt nicht"});
     const match=data.matches.find(m=>String(m.id)===String(matchId) && m.team===team);
     if(!match) return res.status(404).json({error:"Spiel nicht gefunden"});
+    const pendingRequest=Object.values(readGuestRequests()).find(r=>r.status==="pending"&&String(r.matchId)===String(matchId)&&r.team===team)
+    if(pendingRequest)return res.status(409).json({error:`Für dieses Spiel wartet bereits die Anfrage von ${pendingRequest.guestName}`})
     const expiry=Number(expiresAt); if(!Number.isFinite(expiry) || expiry<=Date.now() || expiry>Date.now()+8*24*60*60*1000) return res.status(400).json({error:"Ablauf muss innerhalb der nächsten 7 Tage liegen"});
     const token=crypto.randomBytes(32).toString("base64url"); const all=readGuestTokens();
     // Ein aktiver Gastlink pro Spiel; neu erstellen ersetzt den vorherigen.
@@ -1141,6 +1234,36 @@ app.delete("/push/subscribe",(req,res)=>{
   }
 })
 
+app.post("/push/guest-admin/subscribe",(req,res)=>{
+  try{
+    const subscription=req.body?.subscription,team=String(req.body?.team||""),password=req.body?.password
+    if(!subscription||!validPushEndpoint(subscription.endpoint)||typeof subscription.keys?.p256dh!=="string"||typeof subscription.keys?.auth!=="string")return res.status(400).json({ok:false,error:"Ungültige Geräte-Anmeldung"})
+    const data=readData(),saved=TEAM_PASSWORDS[team]??data.teamPasswords?.[team]
+    if(!team||saved===undefined||password!==saved)return res.status(403).json({ok:false,error:"Team-Passwort stimmt nicht"})
+    configurePush()
+    const entries=readGuestAdminPushSubscriptions(),existing=entries.find(entry=>entry.subscription?.endpoint===subscription.endpoint)
+    if(existing){existing.subscription=subscription;existing.teams=[...new Set([...(existing.teams||[]),team])];existing.updatedAt=Date.now()}
+    else entries.push({subscription,teams:[team],createdAt:Date.now()})
+    writeGuestAdminPushSubscriptions(entries)
+    res.json({ok:true,teams:existing?.teams||[team]})
+  }catch(error){console.error("GUEST ADMIN PUSH SUBSCRIBE ERROR:",error.message);res.status(500).json({ok:false,error:"Anfragen-Push konnte nicht gekoppelt werden"})}
+})
+
+app.delete("/push/guest-admin/subscribe",(req,res)=>{
+  try{
+    const endpoint=String(req.body?.endpoint||""),team=String(req.body?.team||""),password=req.body?.password
+    if(!validPushEndpoint(endpoint))return res.status(400).json({ok:false,error:"Ungültige Geräte-Anmeldung"})
+    const data=readData(),saved=TEAM_PASSWORDS[team]??data.teamPasswords?.[team]
+    if(!team||saved===undefined||password!==saved)return res.status(403).json({ok:false,error:"Team-Passwort stimmt nicht"})
+    const entries=readGuestAdminPushSubscriptions().flatMap(entry=>{
+      if(entry.subscription?.endpoint!==endpoint)return [entry]
+      const teams=(entry.teams||[]).filter(value=>value!==team)
+      return teams.length?[{...entry,teams}]:[]
+    })
+    writeGuestAdminPushSubscriptions(entries);res.json({ok:true})
+  }catch(error){console.error("GUEST ADMIN PUSH UNSUBSCRIBE ERROR:",error.message);res.status(500).json({ok:false,error:"Anfragen-Push konnte nicht getrennt werden"})}
+})
+
 // Small, read-only public views keep credentials and internal team data out of
 // the standalone roster and fixture pages.
 app.get("/public/teams", (req, res) => {
@@ -1173,10 +1296,10 @@ app.get("/public/schedule", (req, res) => {
       return {
         id: String(match?.id ?? ""), team: String(match?.team || ""), opponent: String(match?.opponent || ""),
         date: String(match?.date || ""), time: String(match?.time || ""), location: String(match?.location || ""),
-        homeAway: isAway ? "away" : "home", mode: String(match?.mode || ""),
+        homeAway: isAway ? "away" : "home", mode: String(match?.mode || ""), completed: isCompleted,
         score: isCompleted ? { home: isAway ? goalsAgainst : goalsFor, away: isAway ? goalsFor : goalsAgainst } : null
       }
-    }).filter(match => match.id && match.team && match.date)
+    }).filter(match => match.team && match.date)
     res.setHeader("Cache-Control", "no-store")
     res.json({ matches })
   } catch (error) {
@@ -1188,10 +1311,14 @@ app.get("/public/schedule", (req, res) => {
 app.get("/public/season", (req, res) => {
   try {
     const data = readData()
-    const teams = (Array.isArray(data.teams) ? data.teams : [])
+    const registeredTeams = (Array.isArray(data.teams) ? data.teams : [])
       .map(team => typeof team === "string" ? team : team?.name)
       .filter(name => typeof name === "string" && name.trim())
     const allMatches = Array.isArray(data.matches) ? data.matches : []
+    const teams = [...new Set([
+      ...registeredTeams,
+      ...allMatches.map(match => String(match?.team || "").trim()).filter(Boolean)
+    ])]
     const players = new Map(teams.map(team => [team, new Map()]))
     const summaries = new Map(teams.map(team => [team, {
       team, played: 0, wins: 0, draws: 0, losses: 0,
@@ -1204,33 +1331,37 @@ app.get("/public/season", (req, res) => {
       const events = Array.isArray(match?.events) ? match.events : []
       // Do not count an in-progress match as a completed season result.
       const isCompleted = !!match?.liveState?.completed || (!match?.liveState?.startTime && events.length > 0)
-      if (!isCompleted) continue
       const teamScorers = players.get(team)
+      const summary = summaries.get(team)
+      const goalsFor = events.filter(event => event?.type === "goal" || (event?.type === "ownGoal" && event.ownGoalResult === "forUs")).length
+      const goalsAgainst = events.filter(event => event?.type === "goalAgainst" || (event?.type === "ownGoal" && event.ownGoalResult === "againstUs")).length
+      const matchEntry = {
+        id: String(match?.id ?? ""), date: String(match?.date || ""), time: String(match?.time || ""),
+        result: null, scheduled: !isCompleted, opponent: String(match?.opponent || "Gegner offen"),
+        homeAway: match?.homeAway === "away" ? "away" : "home",
+        goalsFor: isCompleted ? goalsFor : null, goalsAgainst: isCompleted ? goalsAgainst : null
+      }
+      summary.matches.push(matchEntry)
+      if (!isCompleted) continue
       for (const event of events) {
         if (event?.type !== "goal") continue
         const name = String(event.player || "").trim()
         if (name) teamScorers.set(name, (teamScorers.get(name) || 0) + 1)
       }
-      const goalsFor = events.filter(event => event?.type === "goal" || (event?.type === "ownGoal" && event.ownGoalResult === "forUs")).length
-      const goalsAgainst = events.filter(event => event?.type === "goalAgainst" || (event?.type === "ownGoal" && event.ownGoalResult === "againstUs")).length
       const result = goalsFor > goalsAgainst ? "S" : goalsFor < goalsAgainst ? "N" : "U"
-      const summary = summaries.get(team)
+      matchEntry.result = result
+      matchEntry.scheduled = false
       summary.played += 1
       summary.goalsFor += goalsFor
       summary.goalsAgainst += goalsAgainst
       if (result === "S") { summary.wins += 1; summary.points += 3 }
       else if (result === "U") { summary.draws += 1; summary.points += 1 }
       else summary.losses += 1
-      summary.matches.push({
-        date: String(match?.date || ""), time: String(match?.time || ""), result,
-        opponent: String(match?.opponent || "Gegner offen"),
-        homeAway: match?.homeAway === "away" ? "away" : "home", goalsFor, goalsAgainst
-      })
     }
 
     const rows = [...summaries.values()].map(summary => {
       const orderedMatches = [...summary.matches].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
-      const form = orderedMatches.slice(-5).map(match => match.result)
+      const form = orderedMatches.filter(match => match.result).slice(-5).map(match => match.result)
       const teamScorers = [...(players.get(summary.team) || new Map())]
         .map(([name, goals]) => ({ name, goals }))
         .sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, "de"))
