@@ -58,8 +58,9 @@ body.has-bottom-nav .hero-wrap{width:calc(100% - 24px);max-width:1540px;margin:0
 .nav a[aria-current=page]{border-color:rgba(184,201,158,.42);background:rgba(184,201,158,.13);color:#dbe7c9}
 main{margin-top:0}
 .intro h1{color:#f4f8fa}
+.intro h1{margin:5px 0 0;font-size:clamp(28px,4vw,42px);font-weight:750;line-height:1.04;letter-spacing:-.045em}
 .intro p{color:#b4c3ca}
-.eyebrow{color:#58e0ff}
+.eyebrow{color:#58e0ff;font-size:10px;font-weight:850;letter-spacing:.15em;text-transform:uppercase}
 label{color:#c5d2d7}
 .has-bottom-nav select{color-scheme:dark}
 .has-bottom-nav select,.filters select{background:#1b2931;color:#eef7fa;border-color:rgba(180,220,232,.16)}
