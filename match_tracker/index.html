@@ -8019,6 +8019,16 @@ button[title*="löschen" i]:hover{
   </div>
 </div>
 
+<nav class="desktop-start-nav" aria-label="Hauptnavigation">
+  <a class="desktop-start-nav-brand" href="index.html" aria-label="Match Tracker Startseite"><img src="img/icon.png" alt=""></a>
+  <a class="active" data-nav="start" href="index.html" aria-current="page" onclick="return matchTrackerNavigate('start')"><span aria-hidden="true">⌂</span>Start</a>
+  <a data-nav="schedule" href="spielplan.html"><span aria-hidden="true">▦</span>Spielplan</a>
+  <a data-nav="team" href="team.html"><span aria-hidden="true">👥</span>Team</a>
+  <a data-nav="season" href="saison.html"><span aria-hidden="true">▤</span>Saison</a>
+  <a data-nav="ticker" href="index.html#ticker" onclick="return matchTrackerNavigate('ticker')"><span aria-hidden="true">◉</span>Live-Ticker</a>
+  <a data-nav="login" href="index.html#login" onclick="return matchTrackerNavigate('login')"><span aria-hidden="true">↪</span>Login</a>
+</nav>
+
 </div>
 
 </div>
@@ -8213,7 +8223,7 @@ function showTickerLoading(){
   box.classList.remove("hidden")
 }
 function matchTrackerSetNav(section){
-  document.querySelectorAll(".app-bottom-nav a").forEach(link=>{
+  document.querySelectorAll(".app-bottom-nav a[data-nav], .desktop-start-nav a[data-nav]").forEach(link=>{
     const active=link.dataset.nav===section
     link.classList.toggle("active",active)
     if(active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current")
@@ -16877,6 +16887,25 @@ document.addEventListener("visibilitychange",()=>{
 .guest-approval-modal .modal-actions{display:flex;flex-wrap:wrap;gap:8px}
 .guest-approval-modal .modal-actions button{flex:1 1 30%;min-height:40px}
 @media(max-width:780px){.live-guest-request{padding:7px 10px 12px}.guest-ticker-request-btn{min-height:36px;font-size:10px}.ticker-upcoming-actions .guest-ticker-request-btn{font-size:9px}.guest-approval-modal .modal-actions button{flex-basis:100%}}
+</style>
+<style id="desktop-start-navigation">
+.desktop-start-nav{display:none}
+@media(min-width:781px){
+  .matchday-header-panel{background:linear-gradient(180deg,rgba(24,42,49,.98) 0%,rgba(18,37,36,.98) 58%,rgba(27,44,51,.98) 100%)!important;border-color:rgba(129,180,194,.24)!important}
+  .matchday-header-panel .hero-banner-img::before{
+    background:linear-gradient(90deg,rgba(5,10,14,.80) 0%,rgba(8,17,21,.58) 43%,rgba(28,48,57,.16) 76%,rgba(148,179,187,.23) 100%),linear-gradient(180deg,rgba(9,17,20,.02),rgba(12,24,29,.28)),url("./img/matchday-football-bg.png") center/cover no-repeat!important;
+    filter:saturate(.88) brightness(1.08)!important;opacity:1!important
+  }
+  .desktop-start-nav{display:flex;align-items:center;gap:8px;min-height:54px;padding:8px 20px 10px;border-top:1px solid rgba(188,216,224,.13);background:linear-gradient(90deg,rgba(68,96,108,.42),rgba(48,72,82,.54) 55%,rgba(36,58,66,.66));}
+  .desktop-start-nav>a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 16px;border:1px solid rgba(176,207,216,.16);border-radius:12px;background:rgba(13,25,31,.70);color:#e2ebee;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+  .desktop-start-nav>a:hover{background:rgba(71,101,113,.74);border-color:rgba(177,216,224,.32);transform:translateY(-1px)}
+  .desktop-start-nav>a.active{background:rgba(184,201,158,.17);border-color:rgba(184,201,158,.48);color:#e0e9d1}
+  .desktop-start-nav>a>span:first-child{font-size:14px;line-height:1}
+  .desktop-start-nav>.desktop-start-nav-brand{flex:0 0 38px;width:38px;padding:0;border-color:rgba(184,201,158,.24);background:rgba(9,17,22,.80)}
+  .desktop-start-nav-brand img{display:block;width:26px;height:26px;object-fit:contain}
+  .desktop-start-nav a:focus-visible{outline:2px solid #b8c99e;outline-offset:2px}
+}
+@media(max-width:780px){.desktop-start-nav{display:none!important}}
 </style>
 <style id="mobile-login-surfaces-balance">
 @media(max-width:780px){
