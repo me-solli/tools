@@ -9,7 +9,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="img/icon.png">
   <link rel="stylesheet" href="./mobile-nav.css">
-  <link rel="stylesheet" href="./public-pages-theme.css?v=36">
+  <link rel="stylesheet" href="./public-pages-theme.css?v=37">
   <style>
     main{width:calc(100% - 44px);max-width:1120px;margin:0 auto}
     .stats-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:14px;align-items:start}
@@ -64,6 +64,7 @@
 </head>
 <body class="has-bottom-nav" data-page="season">
   <div class="hero-wrap"><header class="hero-banner-img"><div class="hero-overlay"><div class="hero-brand"><div><div class="hero-kicker">MATCHDAY • TEAM MANAGEMENT</div><div class="hero-title">Match Tracker</div></div></div></div></header></div>
+  <div class="public-weather-summary" data-public-weather aria-label="Wetter am Sportplatz Riedmoos"><div class="public-weather-top"><strong class="public-weather-place">📍 Sportplatz Riedmoos</strong><span class="public-weather-current" data-weather-current>Wetter wird geladen …</span></div><div class="public-weather-details" data-weather-details>Zum Hirschdamm 3 · 85716 Unterschleißheim</div></div>
   <nav class="nav" aria-label="Hauptnavigation">
     <img class="brandmark" src="img/icon.png" alt="">
     <a href="index.html"><span aria-hidden="true">⌂</span> Start</a>
@@ -123,5 +124,6 @@
       if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
     })();
   </script>
+<script src="./public-page-ui.js" defer></script>
 </body>
 </html>
