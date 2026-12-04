@@ -106,6 +106,19 @@ function scoreForMatch(match){
   return away?{home:againstUs,away:forUs}:{home:forUs,away:againstUs}
 }
 
+function isMatchCompleted(match, now=Date.now()){
+  const state=match?.liveState||{},events=Array.isArray(match?.events)?match.events:[]
+  if(state.completed||state.phase==="ended")return true
+  if(!state.startTime&&events.length>0)return true
+  if(!events.length)return false
+  const date=String(match?.date||""),time=String(match?.time||"23:59").slice(0,5)
+  const scheduledAt=new Date(`${date}T${time}:00`).getTime()
+  // Older saved matches may retain their timer start time without the completed
+  // flag. Once the scheduled kickoff is well in the past, saved events are the
+  // reliable result record. A six-hour margin avoids classifying delayed live games.
+  return Number.isFinite(scheduledAt)&&scheduledAt+6*60*60*1000<now
+}
+
 function eventSignature(event){
   return String(event?.id || [event?.type,event?.time,event?.minute,event?.player,event?.opponentNumber,event?.ownGoalResult].join("|"))
 }
@@ -1236,10 +1249,11 @@ app.delete("/push/subscribe",(req,res)=>{
 
 app.post("/push/guest-admin/subscribe",(req,res)=>{
   try{
-    const subscription=req.body?.subscription,team=String(req.body?.team||""),password=req.body?.password
+    const subscription=req.body?.subscription,team=String(req.body?.team||""),sessionToken=String(req.body?.sessionToken||"")
     if(!subscription||!validPushEndpoint(subscription.endpoint)||typeof subscription.keys?.p256dh!=="string"||typeof subscription.keys?.auth!=="string")return res.status(400).json({ok:false,error:"Ungültige Geräte-Anmeldung"})
-    const data=readData(),saved=TEAM_PASSWORDS[team]??data.teamPasswords?.[team]
-    if(!team||saved===undefined||password!==saved)return res.status(403).json({ok:false,error:"Team-Passwort stimmt nicht"})
+    const sessions=cleanExpiredTeamSessions(readTeamSessions()),session=sessions[hashTeamSession(sessionToken)]
+    writeTeamSessions(sessions)
+    if(!team||!session||session.team!==team||session.expiresAt<=Date.now())return res.status(403).json({ok:false,error:"Bitte zuerst als Team anmelden"})
     configurePush()
     const entries=readGuestAdminPushSubscriptions(),existing=entries.find(entry=>entry.subscription?.endpoint===subscription.endpoint)
     if(existing){existing.subscription=subscription;existing.teams=[...new Set([...(existing.teams||[]),team])];existing.updatedAt=Date.now()}
@@ -1292,7 +1306,7 @@ app.get("/public/schedule", (req, res) => {
       const goalsFor = events.filter(event => event?.type === "goal" || (event?.type === "ownGoal" && event?.ownGoalResult === "forUs")).length
       const goalsAgainst = events.filter(event => event?.type === "goalAgainst" || (event?.type === "ownGoal" && event?.ownGoalResult === "againstUs")).length
       const isAway = match?.homeAway === "away"
-      const isCompleted = !!match?.liveState?.completed || (!match?.liveState?.startTime && events.length > 0)
+      const isCompleted = isMatchCompleted(match)
       return {
         id: String(match?.id ?? ""), team: String(match?.team || ""), opponent: String(match?.opponent || ""),
         date: String(match?.date || ""), time: String(match?.time || ""), location: String(match?.location || ""),
@@ -1330,7 +1344,7 @@ app.get("/public/season", (req, res) => {
       if (!summaries.has(team)) continue
       const events = Array.isArray(match?.events) ? match.events : []
       // Do not count an in-progress match as a completed season result.
-      const isCompleted = !!match?.liveState?.completed || (!match?.liveState?.startTime && events.length > 0)
+      const isCompleted = isMatchCompleted(match)
       const teamScorers = players.get(team)
       const summary = summaries.get(team)
       const goalsFor = events.filter(event => event?.type === "goal" || (event?.type === "ownGoal" && event.ownGoalResult === "forUs")).length

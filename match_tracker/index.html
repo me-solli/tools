@@ -8072,7 +8072,7 @@ button[title*="löschen" i]:hover{
   <section class="mobile-push-strip" aria-label="Push-Nachrichten">
     <div class="mobile-push-copy"><span class="mobile-push-icon" aria-hidden="true">🔔</span><div><strong>Spielbenachrichtigungen</strong><small id="pushNotificationStatus" class="push-notification-status" aria-live="polite">Spielbeginn · Tore · Endstand</small></div></div>
     <button id="pushSubscribeButton" class="push-subscribe-button" type="button" onclick="toggleMatchPushNotifications()"><span id="pushSubscribeLabel">Push aktivieren</span></button>
-    <button class="guest-admin-push-button" type="button" onclick="openGuestAdminPushPairing()">Anfragen-Push nur für mich einrichten</button>
+    <button class="guest-admin-push-button" type="button" hidden onclick="openGuestAdminPushPairing()">Anfragen-Push nur für mich einrichten</button>
   </section>
   <div class="mobile-start-heading"><div class="mobile-start-eyebrow">DEIN MANNSCHAFTS-DASHBOARD</div><h1>Startseite</h1></div>
   <div id="teamQuickBar" class="matchday-quickbar" aria-label="Trainer-Zentrale Schnellzugriff"></div>
@@ -12703,6 +12703,7 @@ function deleteTeamTodo(id){
 
 function renderAll(){
 
+  updateGuestAdminPushVisibility()
   renderMobileTeamIdentity()
   renderTeamQuickBar()
   renderNextGameCard()
@@ -12757,6 +12758,13 @@ header.innerHTML = `
 
 
 }
+}
+
+function updateGuestAdminPushVisibility(){
+  const button=document.querySelector(".guest-admin-push-button")
+  if(!button)return
+  const canPair=!!activeTeam&&isUnlocked&&hasAccess(activeTeam)&&!isGuestTickerMode&&!isViewerMode
+  button.hidden=!canPair
 }
 
 function renderMobileTeamIdentity(){
@@ -16338,17 +16346,18 @@ async function savePushSubscription(subscription){
   if(!response.ok||!result.ok)throw new Error(result.error||"Anmeldung konnte nicht gespeichert werden.")
 }
 function openGuestAdminPushPairing(){
+  if(!activeTeam||!isUnlocked||!hasAccess(activeTeam)||isGuestTickerMode||isViewerMode){showToast("Bitte zuerst im Team anmelden","info");return}
   if(!window.isSecureContext||!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){showToast("Dieser Browser unterstützt keine Push-Anfragen","red");return}
   const appleMobile=/iPhone|iPad|iPod/i.test(navigator.userAgent),installed=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true
   if(appleMobile&&!installed){showToast("Auf dem iPhone Match Tracker zuerst zum Home-Bildschirm hinzufügen","info");return}
-  const teamNames=(teams||[]).map(team=>typeof team==="string"?team:team?.name).filter(Boolean)
+  const team=activeTeam
   const modal=document.getElementById("modal"),box=modal?.querySelector(".modal-box, .todo-modal");if(!box)return
   box.className="modal-box guest-approval-modal"
-  box.innerHTML=`<div class="modal-header"><div class="modal-title">Anfragen-Push koppeln</div></div><p class="guest-admin-push-explainer">Nur dieses Gerät erhält künftig Gastticker-Anfragen für das gewählte Team. Die normalen Spielmeldungen bleiben davon getrennt.</p><label class="guest-approval-password-label" for="guestAdminPushTeam">Mannschaft</label><select id="guestAdminPushTeam">${teamNames.map(team=>`<option value="${escapeHtml(team)}" ${team===activeTeam?"selected":""}>${escapeHtml(team)}</option>`).join("")}</select><label class="guest-approval-password-label" for="guestAdminPushPassword">Team-Passwort</label><input id="guestAdminPushPassword" type="password" autocomplete="current-password" placeholder="Team-Passwort"><div id="guestAdminPushError" class="guest-admin-push-error" aria-live="polite"></div><div class="modal-actions"><button id="guestAdminPushConfirm" class="primary" type="button">Push für dieses Gerät aktivieren</button><button class="secondary" type="button" onclick="closeModal()">Abbrechen</button></div>`
+  box.innerHTML=`<div class="modal-header"><div class="modal-title">Anfragen-Push koppeln</div></div><p class="guest-admin-push-explainer">Nur dieses Gerät erhält künftig Gastticker-Anfragen für <strong>${escapeHtml(team)}</strong>. Die normalen Spielmeldungen bleiben davon getrennt.</p><div id="guestAdminPushError" class="guest-admin-push-error" aria-live="polite"></div><div class="modal-actions"><button id="guestAdminPushConfirm" class="primary" type="button">Dieses Gerät koppeln</button><button class="secondary" type="button" onclick="closeModal()">Abbrechen</button></div>`
   modal.classList.remove("hidden");modal.style.display="flex"
   const submit=async()=>{
-    const team=box.querySelector("#guestAdminPushTeam").value,password=box.querySelector("#guestAdminPushPassword").value,errorBox=box.querySelector("#guestAdminPushError"),button=box.querySelector("#guestAdminPushConfirm")
-    if(!team||!password){errorBox.textContent="Mannschaft und Team-Passwort eingeben.";return}
+    const errorBox=box.querySelector("#guestAdminPushError"),button=box.querySelector("#guestAdminPushConfirm"),session=getTeamSession(team)
+    if(!session?.token||session.expiresAt<=Date.now()){errorBox.textContent="Deine Team-Anmeldung ist abgelaufen. Bitte melde dich erneut an.";return}
     button.disabled=true;errorBox.textContent=""
     try{
       const permissionRequest=Notification.permission==="granted"?Promise.resolve("granted"):Notification.requestPermission()
@@ -16356,7 +16365,7 @@ function openGuestAdminPushPairing(){
       const registration=await matchPushRegistration(),publicKey=await getMatchPushConfig()
       let subscription=await registration.pushManager.getSubscription()
       if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodePushKey(publicKey)})
-      const response=await fetch(API+"/push/guest-admin/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subscription:subscription.toJSON(),team,password})})
+      const response=await fetch(API+"/push/guest-admin/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subscription:subscription.toJSON(),team,sessionToken:session.token})})
       const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"Dieses Gerät konnte nicht gekoppelt werden.")
       const generalPushActive=document.getElementById("pushSubscribeLabel")?.textContent==="Push deaktivieren"
       let linkedTeams=[];try{linkedTeams=JSON.parse(localStorage.getItem("matchTrackerGuestAdminTeams")||"[]")}catch{}
@@ -16368,7 +16377,7 @@ function openGuestAdminPushPairing(){
       closeModal();showToast(`Anfragen-Push ist für ${team} auf diesem Gerät aktiv`,"success")
     }catch(error){errorBox.textContent=error.message||"Koppeln fehlgeschlagen.";button.disabled=false}
   }
-  box.querySelector("#guestAdminPushConfirm").onclick=submit;box.querySelector("#guestAdminPushPassword").focus()
+  box.querySelector("#guestAdminPushConfirm").onclick=submit
 }
 async function initializeMatchPushButton(){
   const button=document.getElementById("pushSubscribeButton")
