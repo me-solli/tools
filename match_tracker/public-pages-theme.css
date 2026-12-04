@@ -29,6 +29,8 @@ body.has-bottom-nav{
 
 /* Same compact Match Tracker header as the home page. */
 .hero-wrap{width:calc(100% - 24px);max-width:1540px;margin:0 auto 12px;padding:0}
+@media(min-width:781px){body.has-bottom-nav .hero-wrap{margin-top:14px}}
+@media(max-width:780px){body.has-bottom-nav .hero-wrap{margin-top:8px}}
 .hero-banner-img{
   position:relative;height:76px;border:1px solid rgba(255,255,255,.065);border-radius:18px;overflow:hidden;
   background:#070b0f;box-shadow:0 14px 36px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.025)

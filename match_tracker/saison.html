@@ -9,10 +9,12 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="img/icon.png">
   <link rel="stylesheet" href="./mobile-nav.css">
-  <link rel="stylesheet" href="./public-pages-theme.css?v=30">
+  <link rel="stylesheet" href="./public-pages-theme.css?v=31">
   <style>
     main{width:calc(100% - 44px);max-width:1120px;margin:0 auto}
     .stats-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:14px;align-items:start}
+    .stats-main-column{display:grid;align-content:start;gap:14px;min-width:0}
+    .stats-side-column{min-width:0}
     .stats-panel{min-width:0;padding:18px;border:1px solid rgba(180,220,232,.12);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),rgba(13,21,27,.94);box-shadow:0 18px 48px rgba(0,0,0,.24)}
     .stats-panel h2{margin:0;color:#f4f8fa;font-size:17px;letter-spacing:-.02em}
     .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
@@ -28,7 +30,18 @@
     .metric strong{color:#f1f7f9;font-size:17px;font-variant-numeric:tabular-nums}
     .metric.points strong{color:#b9ef67}
     .scorer-list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
-    .scorer-list li{display:grid;grid-template-columns:27px minmax(0,1fr) auto;align-items:center;gap:9px;min-height:39px;padding:5px 9px;border:1px solid rgba(180,220,232,.10);border-radius:10px;background:#17232a}
+    body[data-page="season"] .scorer-list li{display:block;min-width:0;min-height:0;padding:0;border:1px solid rgba(180,220,232,.10);border-radius:10px;background:#17232a;overflow:hidden}
+    .scorer-entry>summary{display:grid;grid-template-columns:27px minmax(0,1fr) 24px auto;align-items:center;gap:9px;min-height:39px;padding:5px 9px;list-style:none;cursor:pointer}
+    .scorer-entry>summary:hover{background:rgba(207,227,233,.045)}
+    .scorer-entry>summary::-webkit-details-marker{display:none}
+    .scorer-entry>summary:focus-visible{outline:2px solid rgba(88,224,255,.72);outline-offset:-2px;border-radius:9px}
+    .scorer-info{display:grid;place-items:center;width:18px;height:18px;border:1px solid rgba(88,224,255,.28);border-radius:50%;color:#83e5f7;font-size:11px;font-weight:850;font-style:italic;line-height:1}
+    .scorer-match-list{display:grid;gap:5px;padding:0 8px 8px}
+    .scorer-match-detail{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 9px;border:1px solid rgba(180,220,232,.10);border-radius:8px;background:rgba(9,20,26,.36)}
+    .scorer-match-fixture{min-width:0;color:#e5eef1;font-size:10px;font-weight:750;overflow-wrap:anywhere}
+    .scorer-match-meta{margin-top:3px;color:#99acb4;font-size:8px}
+    .scorer-match-minute{color:#caff80;font-size:10px;font-weight:850;white-space:nowrap}
+    .scorer-match-score{padding:4px 6px;border-radius:7px;background:rgba(180,216,224,.09);color:#e2ecef;font-size:9px;font-weight:850;white-space:nowrap}
     .scorer-rank{color:#8297a2;font-size:10px;font-weight:850;text-align:center}
     .scorer-name{overflow:hidden;color:#eaf1f3;font-size:11px;font-weight:750;text-overflow:ellipsis;white-space:nowrap}
     .scorer-goals{min-width:31px;padding:4px 7px;border-radius:8px;background:rgba(185,239,103,.10);color:#caff80;font-size:10px;font-weight:900;text-align:center}
@@ -45,7 +58,7 @@
     .result-outcome.win{color:#b9ef67}.result-outcome.draw{color:#ffc873}.result-outcome.loss{color:#ff98a7}.result-outcome.pending{color:#9eafb6}
     .results-empty{padding:16px;border:1px dashed rgba(180,220,232,.15);border-radius:11px;color:#91a5ad;font-size:10px;text-align:center}
     .state-message{padding:17px 10px;color:#9eafb6;font-size:11px;text-align:center}
-    @media(max-width:760px){main{width:calc(100% - 20px)}.intro{margin:18px 2px 14px}.stats-layout{grid-template-columns:1fr;gap:10px}.stats-panel{padding:14px;border-radius:15px}.team-filter{width:100%;flex-basis:100%}.season-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.metric{padding:8px 5px}.metric strong{font-size:16px}.footer{margin-top:20px}}
+    @media(max-width:760px){main{width:calc(100% - 20px)}.intro{margin:18px 2px 14px}.stats-layout{grid-template-columns:1fr;grid-template-areas:"summary" "scorers" "results";gap:10px}.stats-main-column,.stats-side-column{display:contents}.stats-main-column>section[aria-labelledby="summaryTitle"]{grid-area:summary}.stats-side-column>section[aria-labelledby="scorerTitle"]{grid-area:scorers}.stats-main-column>section[aria-labelledby="resultsTitle"]{grid-area:results}.stats-panel{padding:14px;border-radius:15px}.team-filter{width:100%;flex-basis:100%}.season-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.metric{padding:8px 5px}.metric strong{font-size:16px}.footer{margin-top:20px}}
     @media(max-width:360px){.season-result{grid-template-columns:44px minmax(0,1fr) 54px;gap:3px 7px;padding:7px}.result-opponent{font-size:9px}.result-score{font-size:12px}}
   </style>
 </head>
@@ -72,9 +85,13 @@
   <main>
     <section class="intro"><div><div class="eyebrow">Saisonübersicht · öffentlich</div><h1>Saison & Statistik</h1><p>Torschützen und Ergebnisse unserer Mannschaften im Überblick.</p></div><div class="team-filter"><label for="teamFilter">Mannschaft</label><select id="teamFilter" aria-label="Mannschaft auswählen" disabled><option>Statistik wird geladen …</option></select></div></section>
     <div class="stats-layout">
-      <section class="stats-panel" aria-labelledby="summaryTitle"><div class="panel-heading"><div><span class="panel-kicker">Ausgewählte Mannschaft</span><h2 id="summaryTitle">Saisonbilanz</h2></div><a class="panel-action" id="bfvSeasonLink" href="#" target="_blank" rel="noopener noreferrer" hidden>🏆 BFV Tabelle ↗</a></div><div id="metrics" class="season-metrics"><div class="state-message">Daten werden geladen …</div></div></section>
-      <section class="stats-panel" aria-labelledby="scorerTitle"><div class="panel-heading"><div><span class="panel-kicker">Tore im Match Tracker</span><h2 id="scorerTitle">Torschützen</h2></div></div><ol id="scorers" class="scorer-list"><li class="state-message">Torschützen werden geladen …</li></ol></section>
-      <section class="stats-panel" aria-labelledby="resultsTitle"><div class="panel-heading"><div><span class="panel-kicker" id="resultsTeam">Ausgewählte Mannschaft</span><h2 id="resultsTitle">Saisonverlauf</h2></div></div><div id="resultsList" class="season-results"><div class="state-message">Ergebnisse werden geladen …</div></div></section>
+      <div class="stats-main-column">
+        <section class="stats-panel" aria-labelledby="summaryTitle"><div class="panel-heading"><div><span class="panel-kicker">Ausgewählte Mannschaft</span><h2 id="summaryTitle">Saisonbilanz</h2></div><a class="panel-action" id="bfvSeasonLink" href="#" target="_blank" rel="noopener noreferrer" hidden>🏆 BFV Tabelle ↗</a></div><div id="metrics" class="season-metrics"><div class="state-message">Daten werden geladen …</div></div></section>
+        <section class="stats-panel" aria-labelledby="resultsTitle"><div class="panel-heading"><div><span class="panel-kicker" id="resultsTeam">Ausgewählte Mannschaft</span><h2 id="resultsTitle">Saisonverlauf</h2></div></div><div id="resultsList" class="season-results"><div class="state-message">Ergebnisse werden geladen …</div></div></section>
+      </div>
+      <div class="stats-side-column">
+        <section class="stats-panel" aria-labelledby="scorerTitle"><div class="panel-heading"><div><span class="panel-kicker">Tore im Match Tracker</span><h2 id="scorerTitle">Torschützen</h2></div></div><ol id="scorers" class="scorer-list"><li class="state-message">Torschützen werden geladen …</li></ol></section>
+      </div>
     </div>
   </main>
   <footer class="footer"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></footer>
@@ -91,7 +108,13 @@
         resultsTeam.textContent=row.team;const tableUrl=bfvTables[row.team];bfvLink.hidden=!tableUrl;if(tableUrl)bfvLink.href=tableUrl;
         metrics.innerHTML=[["Spiele",row.played],["Siege",row.wins],["Remis",row.draws],["Niederlagen",row.losses],["Tore",`${row.goalsFor}:${row.goalsAgainst}`],["Punkte",row.points,"points"]].map(([label,value,extra])=>`<div class="metric ${extra||""}"><span>${label}</span><strong>${esc(value)}</strong></div>`).join("");
         const scorersForTeam=Array.isArray(row.scorers)?row.scorers:[];
-        scorers.innerHTML=scorersForTeam.length?scorersForTeam.map((item,index)=>`<li><span class="scorer-rank">${index+1}</span><span class="scorer-name">${esc(item.name)}</span><span class="scorer-goals">${Number(item.goals)||0}</span></li>`).join(""):'<li class="state-message">Für diese Mannschaft sind noch keine Torschützen eingetragen.</li>';
+        scorers.innerHTML=scorersForTeam.length?scorersForTeam.map((item,index)=>{
+          const matchesById=new Map();
+          (Array.isArray(item.matches)?item.matches:[]).forEach(goal=>{const key=String(goal.matchId||`${goal.date||""}-${goal.opponent||""}`);if(!matchesById.has(key))matchesById.set(key,{...goal,minutes:[]});const minute=goal.minute!=null&&goal.minute!==""?`${esc(goal.minute)}′`:goal.clockSeconds!=null?`${Math.floor((Number(goal.clockSeconds)||0)/60)}′`:"Minute n. erfasst";const period=Number(goal.period);matchesById.get(key).minutes.push(`${minute}${period>0?` · ${period}. Viertel`:""}`)});
+          const goalMatches=[...matchesById.values()].sort((a,b)=>`${b.date||""} ${b.time||""}`.localeCompare(`${a.date||""} ${a.time||""}`));
+          const detailHtml=goalMatches.length?goalMatches.map(goal=>{const rawDate=String(goal.date||"");const dateLabel=/^\d{4}-\d{2}-\d{2}$/.test(rawDate)?`${rawDate.slice(8,10)}.${rawDate.slice(5,7)}.${rawDate.slice(0,4)}`:esc(rawDate||"Datum offen");const opponent=esc(goal.opponent||"Gegner offen");const fixture=goal.homeAway==="away"?`${opponent} vs ${esc(row.team)}`:`${esc(row.team)} vs ${opponent}`;const score=goal.score&&Number.isFinite(Number(goal.score.home))&&Number.isFinite(Number(goal.score.away))?`<span class="scorer-match-score">${goal.homeAway==="away"?Number(goal.score.away):Number(goal.score.home)} : ${goal.homeAway==="away"?Number(goal.score.home):Number(goal.score.away)}</span>`:"";return `<div class="scorer-match-detail"><div><div class="scorer-match-fixture">${fixture}</div><div class="scorer-match-meta">${dateLabel}${goal.time?` · ${esc(String(goal.time).slice(0,5))}`:""} · ${goal.homeAway==="away"?"Auswärts":"Heimspiel"}</div></div><span class="scorer-match-minute">⚽ ${goal.minutes.join(", ")}</span>${score}</div>`}).join(""):'<div class="state-message">Für diesen Spieler liegen noch keine einzelnen Tordetails vor.</div>';
+          return `<li><details class="scorer-entry"><summary><span class="scorer-rank">${index+1}</span><span class="scorer-name">${esc(item.name)}</span><span class="scorer-info" aria-label="Details anzeigen">i</span><span class="scorer-goals">${Number(item.goals)||0}</span></summary><div class="scorer-match-list">${detailHtml}</div></details></li>`
+        }).join(""):'<li class="state-message">Für diese Mannschaft sind noch keine Torschützen eingetragen.</li>';
         const matches=Array.isArray(row.matches)?row.matches:[];
         resultsList.innerHTML=matches.length?matches.map(match=>{const pending=match.scheduled||!match.result;const outcome=pending?"Noch offen":match.result==="S"?"Sieg":match.result==="N"?"Niederlage":"Unentschieden",kind=pending?"pending":match.result==="S"?"win":match.result==="N"?"loss":"draw";const rawDate=String(match.date||"");const dateLabel=/^\d{4}-\d{2}-\d{2}$/.test(rawDate)?rawDate.slice(8,10)+"."+rawDate.slice(5,7)+".":esc(rawDate);return `<article class="season-result ${pending?"is-pending":"is-completed"}"><span class="result-date">${dateLabel}<small>${match.homeAway==="away"?"Auswärts":"Heim"}</small></span><strong class="result-opponent">vs ${esc(match.opponent||"Gegner offen")}</strong><span class="result-score">${pending?"–":`${Number(match.goalsFor)||0} : ${Number(match.goalsAgainst)||0}`}</span><span class="result-meta">${esc(match.time?String(match.time).slice(0,5):"")}</span><span class="result-outcome ${kind}">${outcome}</span></article>`}).join(""):'<div class="results-empty">Für diese Mannschaft sind noch keine Spiele eingetragen.</div>';
       }

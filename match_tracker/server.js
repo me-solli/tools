@@ -1360,7 +1360,16 @@ app.get("/public/season", (req, res) => {
       for (const event of events) {
         if (event?.type !== "goal") continue
         const name = String(event.player || "").trim()
-        if (name) teamScorers.set(name, (teamScorers.get(name) || 0) + 1)
+        if (!name) continue
+        const scorer = teamScorers.get(name) || { goals: 0, matches: [] }
+        scorer.goals += 1
+        scorer.matches.push({
+          matchId: String(match?.id ?? ""), date: String(match?.date || ""), time: String(match?.time || ""),
+          opponent: String(match?.opponent || "Gegner offen"), homeAway: match?.homeAway === "away" ? "away" : "home",
+          minute: event.minute ?? null, clockSeconds: event.clockSeconds ?? null, period: event.period ?? null,
+          score: isCompleted ? { home: match?.homeAway === "away" ? goalsAgainst : goalsFor, away: match?.homeAway === "away" ? goalsFor : goalsAgainst } : null
+        })
+        teamScorers.set(name, scorer)
       }
       const result = goalsFor > goalsAgainst ? "S" : goalsFor < goalsAgainst ? "N" : "U"
       matchEntry.result = result
@@ -1377,7 +1386,7 @@ app.get("/public/season", (req, res) => {
       const orderedMatches = [...summary.matches].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
       const form = orderedMatches.filter(match => match.result).slice(-5).map(match => match.result)
       const teamScorers = [...(players.get(summary.team) || new Map())]
-        .map(([name, goals]) => ({ name, goals }))
+        .map(([name, scorer]) => ({ name, goals: scorer.goals, matches: scorer.matches }))
         .sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, "de"))
       return {
         team: summary.team, played: summary.played, wins: summary.wins, draws: summary.draws,
