@@ -45,7 +45,10 @@ body.has-bottom-nav{
 .hero-badge{display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid rgba(88,224,255,.14);border-radius:999px;background:rgba(9,18,24,.76);color:#eaf3f6;font-size:9px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
 .hero-badge .pulse{width:8px;height:8px;border-radius:50%;background:#b9ef67;box-shadow:0 0 12px rgba(185,239,103,.56)}
 
-.nav a{border-color:rgba(180,220,232,.12);background:rgba(13,21,27,.88);color:#dbe7eb;box-shadow:0 3px 12px rgba(0,0,0,.14)}
+.nav{box-sizing:border-box;width:calc(100% - 24px);max-width:1496px;min-height:48px;margin:0 auto 18px;padding:4px 12px;display:flex;align-items:center;gap:8px}
+.nav .brandmark{display:block;flex:0 0 38px;width:38px;height:38px;max-width:38px;object-fit:contain;margin:0 4px 0 0}
+.nav a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 15px;border:1px solid rgba(180,220,232,.12);border-radius:12px;background:rgba(13,21,27,.78);color:#dbe7eb;box-shadow:0 3px 12px rgba(0,0,0,.14);font-size:12px;font-weight:750;text-decoration:none;white-space:nowrap}
+.nav .spacer{flex:1}
 .nav a:hover{border-color:rgba(88,224,255,.30);background:rgba(88,224,255,.08);color:#8ceaff}
 .nav a[aria-current=page]{border-color:rgba(184,201,158,.42);background:rgba(184,201,158,.13);color:#dbe7c9}
 main{margin-top:0}
@@ -152,6 +155,7 @@ body.has-bottom-nav .team-filter select option{background:#1b2931;color:#eef5f7}
 
 /* On phones, avoid stacking a page-sized plate behind already surfaced rows. */
 @media(max-width:780px){
+  .nav{display:none!important}
   body.has-bottom-nav .roster-card,
   body.has-bottom-nav .summary-card,
   body[data-page="season"] .stats-panel{
