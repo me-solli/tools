@@ -16878,5 +16878,37 @@ document.addEventListener("visibilitychange",()=>{
 .guest-approval-modal .modal-actions button{flex:1 1 30%;min-height:40px}
 @media(max-width:780px){.live-guest-request{padding:7px 10px 12px}.guest-ticker-request-btn{min-height:36px;font-size:10px}.ticker-upcoming-actions .guest-ticker-request-btn{font-size:9px}.guest-approval-modal .modal-actions button{flex-basis:100%}}
 </style>
+<style id="mobile-login-surfaces-balance">
+@media(max-width:780px){
+  body.has-bottom-nav .sidebar-section.team-hub,
+  body.has-bottom-nav .sidebar-section.squad-hub{
+    background:linear-gradient(145deg,rgba(222,235,240,.10),rgba(207,225,233,.035)),rgba(39,57,67,.82)!important;
+    border:1px solid rgba(194,218,227,.20)!important;
+    box-shadow:0 12px 28px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.045)!important;
+    -webkit-backdrop-filter:blur(9px)!important;backdrop-filter:blur(9px)!important
+  }
+  body.has-bottom-nav .team-chip-full{
+    background:linear-gradient(145deg,rgba(219,232,237,.075),rgba(206,221,228,.025)),rgba(43,61,71,.80)!important;
+    border:1px solid rgba(194,218,227,.19)!important;
+    box-shadow:0 7px 17px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.035)!important
+  }
+  body.has-bottom-nav .team-chip-full.active{
+    background:linear-gradient(105deg,rgba(88,224,255,.13),rgba(216,232,238,.055)),rgba(43,61,71,.84)!important;
+    border-color:rgba(88,224,255,.42)!important;
+    box-shadow:inset 3px 0 0 #58e0ff,0 7px 17px rgba(0,0,0,.12)!important
+  }
+  body.has-bottom-nav .sidebar-section.team-hub h2,
+  body.has-bottom-nav .sidebar-section.squad-hub h2,
+  body.has-bottom-nav .team-chip-full .team-name{color:#f2f7f8!important}
+  body.has-bottom-nav .sidebar-section.team-hub .hub-copy,
+  body.has-bottom-nav .sidebar-section.squad-hub .hub-copy,
+  body.has-bottom-nav .sidebar-section.team-hub .hub-subtitle{color:#bdcbd1!important}
+  body.has-bottom-nav .app-bottom-nav{
+    background:rgba(19,26,22,.97)!important;
+    border-color:rgba(184,201,158,.38)!important;
+    box-shadow:0 12px 30px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.04)!important
+  }
+}
+</style>
 </body>
 </html>
