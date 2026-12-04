@@ -59,7 +59,7 @@ body.has-bottom-nav .hero-wrap{width:calc(100% - 24px);max-width:1540px;margin:0
 main{margin-top:0}
 .intro h1{color:#f4f8fa}
 .intro h1{margin:5px 0 0;font-size:clamp(28px,4vw,42px);font-weight:750;line-height:1.04;letter-spacing:-.045em}
-.intro p{color:#b4c3ca}
+.intro p{margin:8px 0 0;color:#b4c3ca;font-size:14px}
 .eyebrow{color:#58e0ff;font-size:10px;font-weight:850;letter-spacing:.15em;text-transform:uppercase}
 label{color:#c5d2d7}
 .has-bottom-nav select{color-scheme:dark}
@@ -194,6 +194,7 @@ body.has-bottom-nav .team-filter select option{background:#1b2931;color:#eef5f7}
   .hero-banner-img{border-radius:14px}
   .intro{margin:18px 2px 14px;gap:14px}
   .intro h1{font-size:30px}
+  .intro p{font-size:12px}
   .team-picker{width:100%;flex-basis:auto}
   .team-picker select,.plan-filters select{height:42px;border-radius:10px;background:#1b2931;border-color:rgba(180,220,232,.14)}
   .plan-filters{display:grid;grid-template-columns:1fr;gap:7px;margin:0 0 14px;padding:9px;border:1px solid rgba(180,220,232,.11);border-radius:14px;background:rgba(13,21,27,.72);box-shadow:0 8px 20px rgba(0,0,0,.12)}
