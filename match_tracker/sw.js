@@ -1,4 +1,4 @@
-const CACHE_VERSION = "mt-cache-v105"
+const CACHE_VERSION = "mt-cache-v106"
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,7 +8,7 @@ const APP_SHELL = [
   "./impressum.html",
   "./datenschutz.html",
   "./mobile-nav.css",
-  "./public-pages-theme.css?v=32",
+  "./public-pages-theme.css?v=33",
   "./img/bg_pitch_bw.png",
   "./manifest.json"
 ]
@@ -37,12 +37,16 @@ self.addEventListener("push", event => {
   let message = {}
   try { message = event.data ? event.data.json() : {} } catch {}
   const url = message.url || "./index.html#ticker"
-  event.waitUntil(self.registration.showNotification(message.title || "Match Tracker", {
-    body: message.body || "Es gibt Neuigkeiten zu einem Spiel.",
-    icon: "./img/icon.png",
-    badge: "./img/icon.png",
-    tag: message.tag || "match-tracker-update",
-    data: { url }
+  event.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(windows => {
+    const appIsActive = windows.some(client => client.url.startsWith(self.registration.scope) && client.visibilityState === "visible")
+    if(appIsActive)return
+    return self.registration.showNotification(message.title || "Match Tracker", {
+      body: message.body || "Es gibt Neuigkeiten zu einem Spiel.",
+      icon: "./img/icon.png",
+      badge: "./img/icon.png",
+      tag: message.tag || "match-tracker-update",
+      data: { url }
+    })
   }))
 })
 
