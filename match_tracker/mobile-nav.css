@@ -122,6 +122,10 @@
 
 /* Six destinations share the same quick bar on all public pages. */
 @media(max-width:780px){
-  .app-bottom-nav .app-bottom-nav-links:has(>a:nth-child(6))>a{gap:3px!important;font-size:8px!important}
-  .app-bottom-nav .app-bottom-nav-links:has(>a:nth-child(6))>a>span:first-child{font-size:14px!important}
+  .app-bottom-nav .app-bottom-nav-links:has(>a:nth-child(6))>a{gap:4px!important;min-height:50px!important;font-size:10px!important}
+  .app-bottom-nav .app-bottom-nav-links:has(>a:nth-child(6))>a>span:first-child{font-size:16px!important}
+}
+@media(max-width:380px){
+  .app-bottom-nav .app-bottom-nav-links:has(>a:nth-child(6))>a{font-size:9px!important}
+  .app-bottom-nav .app-bottom-nav-links:has(>a:nth-child(6))>a>span:first-child{font-size:15px!important}
 }
