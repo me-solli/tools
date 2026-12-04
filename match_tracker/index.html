@@ -12901,6 +12901,18 @@ function renderUpcomingTickerMatches(){
   </section>`
 }
 
+function renderTickerDesktopNav(){
+  return `<nav class="desktop-start-nav" aria-label="Hauptnavigation">
+    <a class="desktop-start-nav-brand" href="index.html" aria-label="Match Tracker Startseite"><img src="img/icon.png" alt=""></a>
+    <a data-nav="start" href="index.html" onclick="return matchTrackerNavigate('start')"><span aria-hidden="true">⌂</span>Start</a>
+    <a data-nav="schedule" href="spielplan.html"><span aria-hidden="true">▦</span>Spielplan</a>
+    <a data-nav="team" href="team.html"><span aria-hidden="true">👥</span>Team</a>
+    <a data-nav="season" href="saison.html"><span aria-hidden="true">▤</span>Saison</a>
+    <a class="active" data-nav="ticker" href="index.html#ticker" aria-current="page" onclick="return matchTrackerNavigate('ticker')"><span aria-hidden="true">◉</span>Live-Ticker</a>
+    <a data-nav="login" href="index.html#login" onclick="return matchTrackerNavigate('login')"><span aria-hidden="true">↪</span>Login</a>
+  </nav>`
+}
+
 function openLiveTickerEmpty(){
   forceHideTooltip()
   if(typeof matchTrackerSetNav==="function")matchTrackerSetNav("ticker")
@@ -12909,6 +12921,7 @@ function openLiveTickerEmpty(){
   document.body.style.overflow="hidden"
   box.innerHTML=`<section class="empty-live-ticker" role="status">
     <div class="hero-wrap"><div class="hero-banner-img"><div class="hero-overlay"><div class="hero-brand"><div><div class="hero-kicker">MATCHDAY · TEAM MANAGEMENT</div><div class="hero-title">Match Tracker</div></div></div><button class="live-close" type="button" aria-label="Live-Ticker schließen" onclick="closeLiveMode()">✕</button></div></div></div>
+    ${renderTickerDesktopNav()}
     <div class="empty-live-page-heading"><div class="empty-live-page-eyebrow">ÖFFENTLICHER BEREICH</div><h1>Live-Ticker</h1></div>
     <div class="empty-live-status-card"><div class="empty-live-ball">◉</div><div class="empty-live-status-copy"><h2>Aktuell läuft kein Spiel</h2><p>Sobald ein Spiel live getickert wird, erscheinen hier Spielstand und Ereignisse.</p><a href="spielplan.html">Zum Spielplan <span aria-hidden="true">↗</span></a></div></div>
     ${renderUpcomingTickerMatches()}
@@ -12971,6 +12984,7 @@ function openLiveMode(matchId){
     </div>
     <button class="live-close" ${getTooltipAttrs("Live-Modus schließen")} onclick="closeLiveMode()">✕</button>
   </div>
+  ${renderTickerDesktopNav()}
 
   <div class="live-score-big" id="liveScoreBig">
     <div class="live-team-block home">
@@ -16906,6 +16920,33 @@ document.addEventListener("visibilitychange",()=>{
   .desktop-start-nav a:focus-visible{outline:2px solid #b8c99e;outline-offset:2px}
 }
 @media(max-width:780px){.desktop-start-nav{display:none!important}}
+</style>
+<style id="desktop-live-ticker-finish">
+@media(min-width:781px){
+  #liveMode:not(.hidden){background:#344a54!important;color:#eef5f7!important}
+  #liveMode:not(.hidden)::before{background:linear-gradient(rgba(55,77,87,.66),rgba(40,58,67,.78)),url("./img/bg_pitch_bw.png") center top/cover fixed!important;opacity:1!important}
+  #liveMode .live-ticker-shell{position:relative!important;z-index:1!important;width:min(1496px,100%)!important;max-width:1496px!important;margin:0 auto!important;padding:12px 22px 24px!important}
+  #liveMode .live-ticker-brand{border-bottom-color:rgba(193,219,225,.22)!important}
+  #liveMode:has(.empty-live-ticker)::before{display:none!important}
+  #liveMode:has(.empty-live-ticker){background:linear-gradient(180deg,#344a54,#2c414b)!important}
+  .empty-live-ticker{position:relative!important;z-index:1!important;box-sizing:border-box!important;width:100%!important;min-height:100vh!important;padding:12px 24px 34px!important;color:#eef5f7!important;background:transparent!important}
+  .empty-live-ticker::before{display:none!important}
+  .empty-live-ticker>.hero-wrap{width:min(1496px,100%)!important;max-width:1496px!important;margin:0 auto 8px!important}
+  .empty-live-page-heading{width:min(1200px,100%)!important;margin:12px auto 13px!important;color:#eef5f7!important}
+  .empty-live-page-eyebrow{margin-bottom:4px;color:#75e3f5;font-size:10px;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
+  .empty-live-page-heading h1{margin:0;color:#f5f8fa;font-size:32px;font-weight:780;line-height:1.1;letter-spacing:-.03em}
+  .empty-live-status-card{display:flex;align-items:center;gap:15px;box-sizing:border-box;width:min(1200px,100%);margin:0 auto;padding:16px 18px;border:1px solid rgba(188,216,224,.18);border-left:3px solid rgba(88,208,225,.78);border-radius:15px;background:linear-gradient(145deg,rgba(232,243,246,.09),rgba(212,230,235,.035)),rgba(35,55,64,.78);box-shadow:0 10px 24px rgba(13,27,34,.16);color:#eef5f7}
+  .empty-live-ball{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;margin:0;border:1px solid rgba(88,224,255,.30);border-radius:50%;background:rgba(88,224,255,.11);color:#72e8ff;font-size:23px}
+  .empty-live-status-copy{min-width:0}
+  .empty-live-status-copy h2{margin:0 0 4px;color:#f3f7f8;font-size:17px;font-weight:800;line-height:1.2}
+  .empty-live-status-copy p{margin:0;color:#c0d0d5;font-size:12px;line-height:1.5}
+  .empty-live-status-copy a{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:7px 10px;border:1px solid rgba(185,239,103,.30);border-radius:9px;background:rgba(185,239,103,.10);color:#e0edcb;font-size:10px;font-weight:800;text-decoration:none}
+  .ticker-upcoming{width:min(1200px,100%)!important;max-width:1200px!important;margin:18px auto 0!important}
+  .ticker-upcoming-heading{border-bottom-color:rgba(202,224,230,.24)!important}
+  .ticker-upcoming-heading h2{color:#f0f6f7!important}
+  .ticker-team-heading{color:#e0eaed!important}
+  .ticker-upcoming-card{border-color:rgba(192,219,226,.20)!important;border-left-color:#a8cf72!important;background:linear-gradient(145deg,rgba(226,239,243,.07),rgba(216,233,238,.025)),rgba(31,51,60,.82)!important;box-shadow:0 8px 20px rgba(13,27,34,.13)!important}
+}
 </style>
 <style id="mobile-login-surfaces-balance">
 @media(max-width:780px){
