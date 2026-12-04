@@ -31,7 +31,7 @@ body.has-bottom-nav{
 body.has-bottom-nav::before{display:none}
 body.has-bottom-nav::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at center,transparent 48%,rgba(0,0,0,.14) 100%)}
 
-.public-weather-summary{box-sizing:border-box;width:calc(100% - 24px);max-width:1496px;margin:-5px auto 9px;padding:0 12px;color:#dce7ea}
+.public-weather-summary{box-sizing:border-box;width:calc(100% - 24px);max-width:1496px;margin:-5px auto 9px;padding:7px 12px 8px;border:1px solid rgba(180,220,232,.15);border-radius:14px;background:linear-gradient(145deg,rgba(230,241,245,.045),rgba(211,229,235,.018)),rgba(14,26,32,.82);box-shadow:0 8px 20px rgba(0,0,0,.13);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);color:#dce7ea}
 .public-weather-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
 .public-weather-place{min-width:0;overflow:hidden;color:#e4edf0;font-size:11px;font-weight:750;text-overflow:ellipsis;white-space:nowrap}
 .public-weather-current{flex:0 0 auto;color:#eef5f7;font-size:11px;font-weight:750;white-space:nowrap}
@@ -197,7 +197,7 @@ body.has-bottom-nav .team-filter select option{background:#1b2931;color:#eef5f7}
 }
 @media(max-width:700px){
   body.has-bottom-nav .hero-wrap{width:calc(100% - 20px);margin:0 auto 12px}
-  .public-weather-summary{width:calc(100% - 20px);margin:-5px auto 8px;padding:0 4px}
+  .public-weather-summary{width:calc(100% - 20px);margin:-5px auto 8px;padding:7px 10px 8px}
   .public-weather-place,.public-weather-current{font-size:10px}
   .public-weather-details{font-size:9px;line-height:1.35}
   .hero-banner-img{border-radius:14px}
