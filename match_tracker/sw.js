@@ -1,4 +1,4 @@
-const CACHE_VERSION = "mt-cache-v126"
+const CACHE_VERSION = "mt-cache-v127"
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -85,17 +85,15 @@ self.addEventListener("fetch", event => {
   if (request.mode === "navigate") {
     const cacheKey = new URL(url.pathname, self.location.origin).href
     event.respondWith((async () => {
-      const cached = await caches.match(cacheKey)
-      if (cached) return cached
       try {
-        const response = await fetch(request)
+        const response = await fetch(request, { cache: "no-cache" })
         if (response && response.status === 200 && response.type === "basic") {
           const cache = await caches.open(CACHE_VERSION)
           await cache.put(cacheKey, response.clone())
         }
         return response
       } catch {
-        return await caches.match("./index.html")
+        return await caches.match(cacheKey) || await caches.match("./index.html")
       }
     })())
     return

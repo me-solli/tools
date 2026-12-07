@@ -93,7 +93,7 @@
         if(hasSavedData){setSyncState(navigator.onLine?"Server nicht erreichbar · gespeicherter Kader":"Offline · gespeicherter Kader");return}
         root.innerHTML='<div class="error">Der öffentliche Kader ist gerade nicht erreichbar. Bitte später erneut versuchen.</div>';select.disabled=true;
       });
-      if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+      if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});
     })();
   </script>
 <script src="./public-page-ui.js" defer></script>

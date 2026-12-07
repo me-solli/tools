@@ -74,7 +74,7 @@
       try{const snapshot=JSON.parse(localStorage.getItem(snapshotKey)||"null");if(snapshot&&Array.isArray(snapshot.matches)){showMatches(snapshot);hasSavedData=true;setSyncState("Gespeicherter Spielplan · wird aktualisiert …")}}catch{}
       if(!hasSavedData){try{const local=JSON.parse(localStorage.getItem("matchTrackerData")||"null");if(local&&Array.isArray(local.matches)){showMatches(local);hasSavedData=true;setSyncState("Gespeicherter Spielplan · wird aktualisiert …")}}catch{}}
       fetch(`${API}/public/schedule`,{cache:"no-store"}).then(response=>{if(!response.ok)throw new Error("Spielplan nicht verfügbar");return response.json()}).then(data=>{showMatches(data);try{localStorage.setItem(snapshotKey,JSON.stringify(data))}catch{};setSyncState("")}).catch(()=>{if(hasSavedData){setSyncState(navigator.onLine?"Server nicht erreichbar · gespeicherter Spielplan":"Offline · gespeicherter Spielplan");return}root.innerHTML='<div class="error">Der Spielplan ist gerade nicht erreichbar. Bitte später erneut versuchen.</div>'});
-      if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+      if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});
     })();
   </script>
 <script src="./public-page-ui.js" defer></script>

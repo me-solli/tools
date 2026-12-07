@@ -128,7 +128,7 @@
       try{const snapshot=JSON.parse(localStorage.getItem(snapshotKey)||"null");if(applySeasonData(snapshot)){hasSavedData=true;setSyncState("Gespeicherte Saisonbilanz · wird aktualisiert …")}}catch{}
       async function loadSeason(){try{const response=await fetch(`${API}/public/season?updated=${Date.now()}`,{cache:"no-store"});if(!response.ok)throw new Error();const data=await response.json();if(!applySeasonData(data))throw new Error();try{localStorage.setItem(snapshotKey,JSON.stringify(data))}catch{};setSyncState("")}catch{if(hasSavedData){setSyncState(navigator.onLine?"Server nicht erreichbar · gespeicherte Saisonbilanz":"Offline · gespeicherte Saisonbilanz");return}if(!rows.length){metrics.innerHTML='<div class="state-message">Saisonstatistik ist gerade nicht erreichbar.</div>';scorers.innerHTML='<li class="state-message">Bitte später erneut versuchen.</li>';resultsList.innerHTML='<div class="results-empty">Keine Daten verfügbar.</div>'}}}
       select.addEventListener("change",()=>{try{localStorage.setItem("activeTeam",select.value)}catch{};render()});loadSeason();
-      if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+      if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});
     })();
   </script>
 <script src="./public-page-ui.js" defer></script>

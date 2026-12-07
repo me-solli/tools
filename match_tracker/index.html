@@ -14761,7 +14761,7 @@ document.addEventListener("visibilitychange", () => {
 
 // 🔥 SERVICE WORKER
 if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
-  navigator.serviceWorker.register("./sw.js")
+  navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"})
     .then(() => console.log("✅ Service Worker registriert"))
     .catch(err => console.log("❌ SW Fehler:", err))
 }
@@ -16378,7 +16378,7 @@ async function getMatchPushConfig(){
   return matchPushKey
 }
 async function matchPushRegistration(){
-  await navigator.serviceWorker.register("./sw.js")
+  await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"})
   return navigator.serviceWorker.ready
 }
 async function savePushSubscription(subscription){
