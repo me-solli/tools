@@ -8100,7 +8100,7 @@ button[title*="löschen" i]:hover{
     <button id="pushSubscribeButton" class="push-subscribe-button" type="button" onclick="toggleMatchPushNotifications()"><span id="pushSubscribeLabel">Push aktivieren</span></button>
     <button class="guest-admin-push-button" type="button" hidden onclick="openGuestAdminPushPairing()">Anfragen-Push nur für mich einrichten</button>
   </section>
-  <div class="mobile-start-heading"><div class="mobile-start-eyebrow">DEIN MANNSCHAFTS-DASHBOARD</div><h1>Startseite</h1><div id="mobileStartTeam" class="mobile-start-team" aria-live="polite"></div></div>
+  <div class="mobile-start-heading"><div class="mobile-start-eyebrow">DEIN MANNSCHAFTS-DASHBOARD</div><h1>Startseite</h1><p class="mobile-start-description">Nächstes Spiel und letzte Ergebnisse deiner Mannschaft.</p><div id="mobileStartTeam" class="mobile-start-team" aria-live="polite"></div></div>
   <div id="teamQuickBar" class="matchday-quickbar" aria-label="Trainer-Zentrale Schnellzugriff"></div>
   <div id="nextGameCard"></div>
   <div id="lastMatchdayCard" class="last-matchday-wrap"></div>
@@ -17009,6 +17009,22 @@ document.addEventListener("visibilitychange",()=>{
   .matchday-header-panel .weather-strip{box-sizing:border-box;min-height:0!important;padding:7px 10px 8px!important}
   .matchday-header-panel .weather-place,.matchday-header-panel .weather-place strong{font-size:10px!important}
   .matchday-header-panel .weather-current .weather-detail,.matchday-header-panel .weather-extra .weather-detail{font-size:9px!important}
+}
+</style>
+<style id="mobile-start-header-final">
+@media(max-width:780px){
+  body.has-bottom-nav:not(.mobile-login-open) .mobile-start-heading{display:block!important;margin:0 3px 13px!important;padding:0 2px!important;color:#f2f6f7!important}
+  .mobile-start-heading .mobile-start-eyebrow{margin:0 0 4px!important;color:#58e0ff!important;font-size:9px!important;font-weight:850!important;letter-spacing:.15em!important;line-height:1.2!important;text-transform:uppercase!important}
+  .mobile-start-heading h1{margin:0!important;color:#f4f8fa!important;font-size:28px!important;font-weight:750!important;line-height:1.04!important;letter-spacing:-.045em!important}
+  .mobile-start-heading .mobile-start-description{margin:6px 0 0!important;color:#b4c3ca!important;font-size:12px!important;font-weight:400!important;line-height:1.45!important}
+  #mobileStartTeam{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;width:100%!important;max-width:100%!important;min-height:42px!important;box-sizing:border-box!important;margin:9px 0 0!important;padding:5px 10px!important;overflow:hidden!important;border:1px solid rgba(180,220,232,.16)!important;border-radius:10px!important;background:linear-gradient(100deg,rgba(230,241,245,.055),rgba(211,229,235,.018)),rgba(14,26,32,.48)!important;color:#eaf1f3!important}
+  #mobileStartTeam[hidden]{display:none!important}
+  #mobileStartTeam .mobile-start-team-crest{display:grid!important;place-items:center!important;flex:0 0 28px!important;width:28px!important;height:30px!important;min-width:28px!important;max-width:28px!important;overflow:hidden!important;contain:size layout!important}
+  #mobileStartTeam .mobile-start-team-crest>img,#mobileStartTeam .mobile-start-team-crest>svg,#mobileStartTeam .mobile-start-team-crest>.club-crest{display:block!important;position:static!important;flex:none!important;box-sizing:border-box!important;width:28px!important;height:30px!important;min-width:28px!important;min-height:30px!important;max-width:28px!important;max-height:30px!important;margin:0!important;object-fit:contain!important;overflow:hidden!important}
+  #mobileStartTeam .mobile-start-team-crest>.club-crest>svg{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important}
+  #mobileStartTeam .mobile-start-team-copy{display:grid!important;gap:2px!important;flex:1 1 auto!important;min-width:0!important;line-height:1.15!important}
+  #mobileStartTeam .mobile-start-team-copy small{color:#aab8bf!important;font-size:8px!important;font-weight:700!important;letter-spacing:.04em!important;white-space:nowrap!important}
+  #mobileStartTeam .mobile-start-team-copy strong{display:block!important;min-width:0!important;overflow:hidden!important;color:#f2f6f7!important;font-size:11px!important;font-weight:800!important;text-overflow:ellipsis!important;white-space:nowrap!important}
 }
 </style>
 <script src="./public-page-ui.js" defer></script>
