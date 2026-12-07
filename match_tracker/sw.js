@@ -1,4 +1,4 @@
-const CACHE_VERSION = "mt-cache-v120"
+const CACHE_VERSION = "mt-cache-v123"
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -12,6 +12,9 @@ const APP_SHELL = [
   "./page-transition.css",
   "./public-page-ui.js",
   "./img/bg_pitch_bw.jpg",
+  "./img/matchday-football-bg.jpg",
+  "./img/icon-96.png",
+  "./img/icon-192.png",
   "./manifest.json"
 ]
 
@@ -44,8 +47,8 @@ self.addEventListener("push", event => {
     if(appIsActive)return
     return self.registration.showNotification(message.title || "Match Tracker", {
       body: message.body || "Es gibt Neuigkeiten zu einem Spiel.",
-      icon: "./img/icon.png",
-      badge: "./img/icon.png",
+      icon: "./img/icon-192.png",
+      badge: "./img/icon-192.png",
       tag: message.tag || "match-tracker-update",
       data: { url }
     })

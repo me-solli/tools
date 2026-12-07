@@ -7,7 +7,7 @@
   <meta name="description" content="Saisonstatistik, Torschützen und Mannschaftsübersicht des Match Trackers.">
   <title>Saison & Statistik · Match Tracker</title>
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="img/icon.png">
+  <link rel="icon" href="img/icon-96.png">
   <link rel="stylesheet" href="./page-transition.css">
   <script>try{const d=sessionStorage.getItem("mt-page-swipe");if(d==="left"||d==="right"){document.documentElement.dataset.mtPageSwipe=d;if(!document.startViewTransition)document.documentElement.dataset.mtSwipeStage="enter";sessionStorage.removeItem("mt-page-swipe")}}catch{}</script>
   <link rel="stylesheet" href="./mobile-nav.css">
@@ -68,7 +68,7 @@
   <div class="hero-wrap"><header class="hero-banner-img"><div class="hero-overlay"><div class="hero-brand"><div><div class="hero-kicker">MATCHDAY • TEAM MANAGEMENT</div><div class="hero-title">Match Tracker</div></div></div></div></header></div>
   <div class="public-weather-summary" data-public-weather aria-label="Wetter am Sportplatz Riedmoos"><div class="public-weather-top"><strong class="public-weather-place">📍 Sportplatz Riedmoos</strong><span class="public-weather-current" data-weather-current>Wetter wird geladen …</span></div><div class="public-weather-details" data-weather-details>Zum Hirschdamm 3 · 85716 Unterschleißheim</div></div>
   <nav class="nav" aria-label="Hauptnavigation">
-    <img class="brandmark" src="img/icon.png" alt="">
+    <img class="brandmark" src="img/icon-96.png" alt="">
     <a href="index.html"><span aria-hidden="true">⌂</span> Start</a>
     <a href="spielplan.html"><span aria-hidden="true">▦</span> Spielplan</a>
     <a href="team.html"><span aria-hidden="true">👥</span> Team</a>
@@ -87,6 +87,7 @@
   </div></nav>
   <main>
     <section class="intro"><div><div class="eyebrow">Saisonübersicht · öffentlich</div><h1>Saison & Statistik</h1><p>Torschützen und Ergebnisse unserer Mannschaften im Überblick.</p></div><div class="team-filter"><label for="teamFilter">Mannschaft</label><select id="teamFilter" aria-label="Mannschaft auswählen" disabled><option>Statistik wird geladen …</option></select></div></section>
+    <div class="page-sync-state" id="pageSyncState" role="status" aria-live="polite" hidden></div>
     <div class="stats-layout">
       <div class="stats-main-column">
         <section class="stats-panel" aria-labelledby="summaryTitle"><div class="panel-heading"><div><span class="panel-kicker">Ausgewählte Mannschaft</span><h2 id="summaryTitle">Saisonbilanz</h2></div><a class="panel-action" id="bfvSeasonLink" href="#" target="_blank" rel="noopener noreferrer" hidden>🏆 BFV Tabelle ↗</a></div><div id="metrics" class="season-metrics"><div class="state-message">Daten werden geladen …</div></div></section>
@@ -102,7 +103,7 @@
     (()=>{
       const REMOTE_API="https://rare-kindness-production.up.railway.app";
       const API=location.protocol.startsWith("http")&&!location.hostname.endsWith(".github.io")?location.origin:REMOTE_API;
-      const select=document.getElementById("teamFilter"),metrics=document.getElementById("metrics"),scorers=document.getElementById("scorers"),resultsList=document.getElementById("resultsList"),resultsTeam=document.getElementById("resultsTeam"),bfvLink=document.getElementById("bfvSeasonLink");
+      const select=document.getElementById("teamFilter"),metrics=document.getElementById("metrics"),scorers=document.getElementById("scorers"),resultsList=document.getElementById("resultsList"),resultsTeam=document.getElementById("resultsTeam"),bfvLink=document.getElementById("bfvSeasonLink"),syncState=document.getElementById("pageSyncState"),snapshotKey="matchTrackerPublicSeasonSnapshot";
       const bfvTables={"SV Riedmoos U11":"https://www.bfv.de/ergebnisse/wettbewerb/-/031I9A7B6C000000VS5489BUVVKNMR0J-G/tabellen","SV Riedmoos U11-2":"https://www.bfv.de/ergebnisse/wettbewerb/-/031I9A7CDG000002VS5489BUVVKNMR0J-G/tabellen"};
       const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
       let rows=[];
@@ -121,8 +122,12 @@
         const matches=Array.isArray(row.matches)?row.matches:[];
         resultsList.innerHTML=matches.length?matches.map(match=>{const pending=match.scheduled||!match.result;const outcome=pending?"Noch offen":match.result==="S"?"Sieg":match.result==="N"?"Niederlage":"Unentschieden",kind=pending?"pending":match.result==="S"?"win":match.result==="N"?"loss":"draw";const rawDate=String(match.date||"");const dateLabel=/^\d{4}-\d{2}-\d{2}$/.test(rawDate)?rawDate.slice(8,10)+"."+rawDate.slice(5,7)+".":esc(rawDate);return `<article class="season-result ${pending?"is-pending":"is-completed"}"><span class="result-date">${dateLabel}<small>${match.homeAway==="away"?"Auswärts":"Heim"}</small></span><strong class="result-opponent">vs ${esc(match.opponent||"Gegner offen")}</strong><span class="result-score">${pending?"–":`${Number(match.goalsFor)||0} : ${Number(match.goalsAgainst)||0}`}</span><span class="result-meta">${esc(match.time?String(match.time).slice(0,5):"")}</span><span class="result-outcome ${kind}">${outcome}</span></article>`}).join(""):'<div class="results-empty">Für diese Mannschaft sind noch keine Spiele eingetragen.</div>';
       }
-      async function loadSeason(){try{const response=await fetch(`${API}/public/season?updated=${Date.now()}`,{cache:"no-store"});if(!response.ok)throw new Error();const data=await response.json();rows=Array.isArray(data.rows)?data.rows:[];if(!rows.length)throw new Error();const selected=select.value;select.innerHTML=rows.map(row=>`<option value="${esc(row.team)}">${esc(row.team)}</option>`).join("");select.disabled=false;if(rows.some(row=>row.team===selected))select.value=selected;render()}catch{if(!rows.length){metrics.innerHTML='<div class="state-message">Saisonstatistik ist gerade nicht erreichbar.</div>';scorers.innerHTML='<li class="state-message">Bitte später erneut versuchen.</li>';resultsList.innerHTML='<div class="results-empty">Keine Daten verfügbar.</div>'}}}
-      select.addEventListener("change",render);loadSeason();
+      const setSyncState=message=>{syncState.textContent=message;syncState.hidden=!message};
+      function applySeasonData(data){const nextRows=Array.isArray(data?.rows)?data.rows:[];if(!nextRows.length)return false;const selected=select.value;let savedTeam="";try{savedTeam=localStorage.getItem("activeTeam")||""}catch{};rows=nextRows;select.innerHTML=rows.map(row=>`<option value="${esc(row.team)}">${esc(row.team)}</option>`).join("");select.disabled=false;if(rows.some(row=>row.team===selected))select.value=selected;else if(rows.some(row=>row.team===savedTeam))select.value=savedTeam;render();return true}
+      let hasSavedData=false;
+      try{const snapshot=JSON.parse(localStorage.getItem(snapshotKey)||"null");if(applySeasonData(snapshot)){hasSavedData=true;setSyncState("Gespeicherte Saisonbilanz · wird aktualisiert …")}}catch{}
+      async function loadSeason(){try{const response=await fetch(`${API}/public/season?updated=${Date.now()}`,{cache:"no-store"});if(!response.ok)throw new Error();const data=await response.json();if(!applySeasonData(data))throw new Error();try{localStorage.setItem(snapshotKey,JSON.stringify(data))}catch{};setSyncState("")}catch{if(hasSavedData){setSyncState(navigator.onLine?"Server nicht erreichbar · gespeicherte Saisonbilanz":"Offline · gespeicherte Saisonbilanz");return}if(!rows.length){metrics.innerHTML='<div class="state-message">Saisonstatistik ist gerade nicht erreichbar.</div>';scorers.innerHTML='<li class="state-message">Bitte später erneut versuchen.</li>';resultsList.innerHTML='<div class="results-empty">Keine Daten verfügbar.</div>'}}}
+      select.addEventListener("change",()=>{try{localStorage.setItem("activeTeam",select.value)}catch{};render()});loadSeason();
       if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
     })();
   </script>

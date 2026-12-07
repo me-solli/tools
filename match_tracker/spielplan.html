@@ -7,7 +7,7 @@
   <meta name="description" content="Öffentlicher Spielplan und Ergebnisse der Mannschaften.">
   <title>Spielplan · Match Tracker</title>
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="img/icon.png">
+  <link rel="icon" href="img/icon-96.png">
   <link rel="stylesheet" href="./page-transition.css">
   <script>try{const d=sessionStorage.getItem("mt-page-swipe");if(d==="left"||d==="right"){document.documentElement.dataset.mtPageSwipe=d;if(!document.startViewTransition)document.documentElement.dataset.mtSwipeStage="enter";sessionStorage.removeItem("mt-page-swipe")}}catch{}</script>
   <style>
@@ -26,7 +26,7 @@
   <div class="hero-wrap"><header class="hero-banner-img"><div class="hero-overlay"><div class="hero-brand"><div><div class="hero-kicker">MATCHDAY • TEAM MANAGEMENT</div><div class="hero-title">Match Tracker</div></div></div></div></header></div>
   <div class="public-weather-summary" data-public-weather aria-label="Wetter am Sportplatz Riedmoos"><div class="public-weather-top"><strong class="public-weather-place">📍 Sportplatz Riedmoos</strong><span class="public-weather-current" data-weather-current>Wetter wird geladen …</span></div><div class="public-weather-details" data-weather-details>Zum Hirschdamm 3 · 85716 Unterschleißheim</div></div>
   <nav class="nav" aria-label="Hauptnavigation">
-    <img class="brandmark" src="img/icon.png" alt="">
+    <img class="brandmark" src="img/icon-96.png" alt="">
     <a href="index.html"><span aria-hidden="true">⌂</span> Start</a>
     <a href="spielplan.html" aria-current="page"><span aria-hidden="true">▦</span> Spielplan</a>
     <a href="team.html"><span aria-hidden="true">👥</span> Team</a>
@@ -47,6 +47,7 @@
   </nav>
   <main>
     <section class="intro"><div><div class="eyebrow">Saisonübersicht · öffentlich</div><h1>Spielplan</h1><p>Bevorstehende Begegnungen und Ergebnisse aller Mannschaften.</p></div></section>
+    <div class="page-sync-state" id="pageSyncState" role="status" aria-live="polite" hidden></div>
     <section class="filters plan-filters" aria-label="Spielplan filtern">
       <select id="teamFilter" aria-label="Mannschaft filtern"><option value="">Alle Mannschaften</option></select>
       <div class="segmented" role="group" aria-label="Spiele filtern"><button class="active" type="button" data-filter="upcoming">Kommende</button><button type="button" data-filter="results">Ergebnisse</button><button type="button" data-filter="all">Alle Spiele</button></div>
@@ -58,16 +59,21 @@
     (()=>{
       const REMOTE_API="https://rare-kindness-production.up.railway.app";
       const API=location.protocol.startsWith("http")&&!location.hostname.endsWith(".github.io")?location.origin:REMOTE_API;
-      const root=document.getElementById("matchList"),teamFilter=document.getElementById("teamFilter"),buttons=[...document.querySelectorAll("[data-filter]")];
-      let allMatches=[],filter="upcoming";
+      const root=document.getElementById("matchList"),teamFilter=document.getElementById("teamFilter"),buttons=[...document.querySelectorAll("[data-filter]")],syncState=document.getElementById("pageSyncState"),snapshotKey="matchTrackerPublicScheduleSnapshot";
+      let allMatches=[],filter="upcoming",preferredTeamFilter=null;
       const escape=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
       const isCompleted=match=>typeof match.completed==="boolean"?match.completed:!!match.score||!!match.liveState?.completed||(!match.liveState?.startTime&&Array.isArray(match.events)&&match.events.length>0);
       const dateOf=match=>new Date(`${String(match.date).slice(0,10)}T${String(match.time||"12:00").slice(0,5)}:00`);
       const dateLabel=date=>({day:new Intl.DateTimeFormat("de-DE",{day:"2-digit"}).format(date),month:new Intl.DateTimeFormat("de-DE",{month:"short"}).format(date).replace(".","")});
       function card(match){const away=match.homeAway==="away",home=away?match.opponent:match.team,visitor=away?match.team:match.opponent;const date=dateOf(match),score=match.score;const scoreMarkup=score?`${score.home} : ${score.away}`:escape(match.time?String(match.time).slice(0,5):"Geplant");return `<article class="match-card ${score?"played":"upcoming"}"><div class="datebox"><strong>${dateLabel(date).day}</strong><span>${dateLabel(date).month}</span></div><div class="fixture"><div class="teams"><span class="team">${escape(home)}</span><span class="vs">vs</span><span class="team">${escape(visitor||"Gegner offen")}</span></div><div class="meta"><span>${escape(new Intl.DateTimeFormat("de-DE",{weekday:"short",hour:undefined,minute:undefined}).format(date))} · ${escape(match.time?String(match.time).slice(0,5):"Uhrzeit offen")}</span>${match.location?`<span>📍 ${escape(match.location)}</span>`:""}<span class="venue">${away?"Auswärts":"Heimspiel"}</span></div></div><div class="result ${score?"":"scheduled"}">${scoreMarkup}</div></article>`}
       function render(){const selected=teamFilter.value;let matches=allMatches.filter(m=>!selected||m.team===selected);if(filter==="upcoming")matches=matches.filter(m=>!isCompleted(m)).sort((a,b)=>dateOf(a)-dateOf(b));else if(filter==="results")matches=matches.filter(isCompleted).sort((a,b)=>dateOf(b)-dateOf(a));else matches.sort((a,b)=>dateOf(a)-dateOf(b));if(!matches.length){root.innerHTML='<div class="empty">Für diese Auswahl sind keine Spiele eingetragen.</div>';return}let sections;if(filter==="all")sections=[{title:"Alle Begegnungen",matches}];else sections=[{title:filter==="upcoming"?"Kommende & offene Spiele":"Ergebnisse",matches}];root.innerHTML=sections.map(section=>`<div class="section-heading"><h2 class="section-title">${section.title}</h2><span class="section-count">${section.matches.length} ${section.matches.length===1?"Spiel":"Spiele"}</span></div><div class="matches">${section.matches.map(card).join("")}</div>`).join("")}
-      buttons.forEach(button=>button.addEventListener("click",()=>{filter=button.dataset.filter;buttons.forEach(item=>item.classList.toggle("active",item===button));render()}));teamFilter.addEventListener("change",render);
-      fetch(`${API}/public/schedule`,{cache:"no-store"}).then(response=>{if(!response.ok)throw new Error("Spielplan nicht verfügbar");return response.json()}).then(data=>{allMatches=Array.isArray(data.matches)?data.matches:[];const teams=[...new Set(allMatches.map(m=>m.team).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"));teamFilter.innerHTML='<option value="">Alle Mannschaften</option>'+teams.map(team=>`<option value="${escape(team)}">${escape(team)}</option>`).join("");render()}).catch(()=>{try{const local=JSON.parse(localStorage.getItem("matchTrackerData")||"null");if(local&&Array.isArray(local.matches)){allMatches=local.matches;const teams=[...new Set(allMatches.map(m=>m.team).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"));teamFilter.innerHTML='<option value="">Alle Mannschaften</option>'+teams.map(team=>`<option value="${escape(team)}">${escape(team)}</option>`).join("");render();return}}catch{}root.innerHTML='<div class="error">Der Spielplan ist gerade nicht erreichbar. Bitte später erneut versuchen.</div>'});
+      buttons.forEach(button=>button.addEventListener("click",()=>{filter=button.dataset.filter;buttons.forEach(item=>item.classList.toggle("active",item===button));render()}));teamFilter.addEventListener("change",()=>{preferredTeamFilter=teamFilter.value;if(preferredTeamFilter)try{localStorage.setItem("activeTeam",preferredTeamFilter)}catch{};render()});
+      const setSyncState=message=>{syncState.textContent=message;syncState.hidden=!message};
+      function showMatches(data){allMatches=Array.isArray(data.matches)?data.matches:[];const previous=teamFilter.value;let saved="";try{saved=localStorage.getItem("activeTeam")||""}catch{};const teams=[...new Set(allMatches.map(m=>m.team).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"));teamFilter.innerHTML='<option value="">Alle Mannschaften</option>'+teams.map(team=>`<option value="${escape(team)}">${escape(team)}</option>`).join("");const preferred=preferredTeamFilter!==null?preferredTeamFilter:teams.includes(previous)?previous:teams.includes(saved)?saved:"";teamFilter.value=teams.includes(preferred)?preferred:"";render()}
+      let hasSavedData=false;
+      try{const snapshot=JSON.parse(localStorage.getItem(snapshotKey)||"null");if(snapshot&&Array.isArray(snapshot.matches)){showMatches(snapshot);hasSavedData=true;setSyncState("Gespeicherter Spielplan · wird aktualisiert …")}}catch{}
+      if(!hasSavedData){try{const local=JSON.parse(localStorage.getItem("matchTrackerData")||"null");if(local&&Array.isArray(local.matches)){showMatches(local);hasSavedData=true;setSyncState("Gespeicherter Spielplan · wird aktualisiert …")}}catch{}}
+      fetch(`${API}/public/schedule`,{cache:"no-store"}).then(response=>{if(!response.ok)throw new Error("Spielplan nicht verfügbar");return response.json()}).then(data=>{showMatches(data);try{localStorage.setItem(snapshotKey,JSON.stringify(data))}catch{};setSyncState("")}).catch(()=>{if(hasSavedData){setSyncState(navigator.onLine?"Server nicht erreichbar · gespeicherter Spielplan":"Offline · gespeicherter Spielplan");return}root.innerHTML='<div class="error">Der Spielplan ist gerade nicht erreichbar. Bitte später erneut versuchen.</div>'});
       if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
     })();
   </script>

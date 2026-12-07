@@ -7,7 +7,7 @@
   <meta name="description" content="Mannschaften und öffentlicher Spielerkader des Match Trackers.">
   <title>Team & Kader · Match Tracker</title>
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="img/icon.png">
+  <link rel="icon" href="img/icon-96.png">
   <link rel="stylesheet" href="./page-transition.css">
   <script>try{const d=sessionStorage.getItem("mt-page-swipe");if(d==="left"||d==="right"){document.documentElement.dataset.mtPageSwipe=d;if(!document.startViewTransition)document.documentElement.dataset.mtSwipeStage="enter";sessionStorage.removeItem("mt-page-swipe")}}catch{}</script>
   <style>
@@ -26,7 +26,7 @@
   <div class="hero-wrap"><header class="hero-banner-img"><div class="hero-overlay"><div class="hero-brand"><div><div class="hero-kicker">MATCHDAY • TEAM MANAGEMENT</div><div class="hero-title">Match Tracker</div></div></div></div></header></div>
   <div class="public-weather-summary" data-public-weather aria-label="Wetter am Sportplatz Riedmoos"><div class="public-weather-top"><strong class="public-weather-place">📍 Sportplatz Riedmoos</strong><span class="public-weather-current" data-weather-current>Wetter wird geladen …</span></div><div class="public-weather-details" data-weather-details>Zum Hirschdamm 3 · 85716 Unterschleißheim</div></div>
   <nav class="nav" aria-label="Hauptnavigation">
-    <img class="brandmark" src="img/icon.png" alt="">
+    <img class="brandmark" src="img/icon-96.png" alt="">
     <a href="index.html"><span aria-hidden="true">⌂</span> Start</a>
     <a href="spielplan.html"><span aria-hidden="true">▦</span> Spielplan</a>
     <a href="team.html" aria-current="page"><span aria-hidden="true">👥</span> Team</a>
@@ -50,6 +50,7 @@
       <div><div class="eyebrow">Mannschaft · öffentlich</div><h1>Team & Kader</h1><p>Die Spielerinnen und Spieler unserer Mannschaften auf einen Blick.</p></div>
       <div class="team-picker"><label for="teamSelect">Mannschaft auswählen</label><select id="teamSelect" disabled><option>Kader werden geladen …</option></select></div>
     </section>
+    <div class="page-sync-state" id="pageSyncState" role="status" aria-live="polite" hidden></div>
     <section class="roster" id="roster" aria-live="polite"><div class="loading">Kader werden geladen …</div></section>
   </main>
   <footer class="footer"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></footer>
@@ -58,19 +59,22 @@
       const REMOTE_API="https://rare-kindness-production.up.railway.app";
       const API=location.protocol.startsWith("http")&&!location.hostname.endsWith(".github.io")?location.origin:REMOTE_API;
       const select=document.getElementById("teamSelect"),root=document.getElementById("roster");
+      const syncState=document.getElementById("pageSyncState"),snapshotKey="matchTrackerPublicTeamsSnapshot";
       const groups=[{key:"TW",label:"Tor"},{key:"DEF",label:"Abwehr"},{key:"MID",label:"Mittelfeld"},{key:"FWD",label:"Angriff"},{key:"OTHER",label:"Weitere Spieler"}];
       const posGroup=pos=>pos==="TW"?"TW":["IV","LV","RV"].includes(pos)?"DEF":["ZM","LM","RM"].includes(pos)?"MID":pos==="ST"?"FWD":"OTHER";
       const escape=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
       const positionLabel={TW:"Tor",IV:"Innenverteidigung",LV:"Linksverteidigung",RV:"Rechtsverteidigung",ZM:"Zentrales Mittelfeld",LM:"Linkes Mittelfeld",RM:"Rechtes Mittelfeld",ST:"Sturm"};
+      let showTeamHandler=null;
       function render(data){
         const teams=[...new Set((data.teams||[]).map(t=>typeof t==="string"?t:t?.name).filter(Boolean))];
         const players=Array.isArray(data.players)?data.players:[];
-        if(!teams.length){root.innerHTML='<div class="empty">Aktuell sind noch keine Mannschaften eingetragen.</div>';return}
-        const requested=new URLSearchParams(location.search).get("team");
+        if(!teams.length){if(showTeamHandler){select.removeEventListener("change",showTeamHandler);showTeamHandler=null}select.innerHTML='<option value="">Keine Mannschaft verfügbar</option>';select.disabled=true;root.innerHTML='<div class="empty">Aktuell sind noch keine Mannschaften eingetragen.</div>';return}
+        const requested=new URLSearchParams(location.search).get("team"),previouslySelected=select.value;let savedTeam="";try{savedTeam=localStorage.getItem("activeTeam")||""}catch{}
         select.innerHTML=teams.map(t=>`<option value="${escape(t)}">${escape(t)}</option>`).join("");
-        select.disabled=false;select.value=teams.includes(requested)?requested:teams[0];
+        select.disabled=false;select.value=teams.includes(requested)?requested:teams.includes(previouslySelected)?previouslySelected:teams.includes(savedTeam)?savedTeam:teams[0];
         function showTeam(){
           const team=select.value;
+          try{localStorage.setItem("activeTeam",team)}catch{}
           const roster=players.filter(p=>p.team===team&&String(p.name||"").trim()).sort((a,b)=>groups.findIndex(g=>g.key===posGroup(String(a.position||a.pos||"").toUpperCase()))-groups.findIndex(g=>g.key===posGroup(String(b.position||b.pos||"").toUpperCase()))||String(a.name).localeCompare(String(b.name),"de"));
           const grouped=groups.map(group=>({ ...group,players:roster.filter(p=>posGroup(String(p.position||p.pos||"").toUpperCase())===group.key)})).filter(group=>group.players.length);
           const rosterHtml=grouped.map(group=>`<section class="position-group position-group-${group.key.toLowerCase()}"><div class="position-head"><span>${group.label}</span><small>${group.players.length} ${group.players.length===1?"Spieler":"Spieler"}</small></div><div class="players">${group.players.map((player,index)=>{const pos=String(player.position||player.pos||"").toUpperCase();return `<article class="player"><span class="shirt" aria-label="${escape(positionLabel[pos]||pos||"Spieler")}">${escape(pos||"•")}</span><span class="player-name">${escape(player.name)}</span></article>`}).join("")}</div></section>`).join("");
@@ -78,10 +82,15 @@
           root.innerHTML=`<section class="roster-card"><header class="roster-head"><h2>${escape(team)}</h2><span class="count">${roster.length}</span></header>${roster.length?rosterHtml:'<div class="empty">Für diese Mannschaft ist noch kein Kader eingetragen.</div>'}</section><aside class="summary-card"><div class="eyebrow">Kaderübersicht</div><h2>${roster.length} ${roster.length===1?"Spieler":"Spieler"}</h2><p>Aktueller öffentlicher Mannschaftskader.</p><div class="summary-list">${distribution||'<div class="summary-item"><span>Positionsgruppen</span><strong>–</strong></div>'}</div></aside>`;
           history.replaceState(null,"",`?team=${encodeURIComponent(team)}`);
         }
-        select.addEventListener("change",showTeam);showTeam();
+        if(showTeamHandler)select.removeEventListener("change",showTeamHandler);
+        showTeamHandler=showTeam;select.addEventListener("change",showTeamHandler);showTeam();
       }
-      fetch(`${API}/public/teams`,{cache:"no-store"}).then(response=>{if(!response.ok)throw new Error("Kader nicht verfügbar");return response.json()}).then(render).catch(()=>{
-        try{const local=JSON.parse(localStorage.getItem("matchTrackerData")||"null");if(local){render(local);return}}catch{}
+      const setSyncState=message=>{syncState.textContent=message;syncState.hidden=!message};
+      let hasSavedData=false;
+      try{const snapshot=JSON.parse(localStorage.getItem(snapshotKey)||"null");if(snapshot&&Array.isArray(snapshot.teams)){render(snapshot);hasSavedData=true;setSyncState("Gespeicherter Kader · wird aktualisiert …")}}catch{}
+      if(!hasSavedData){try{const local=JSON.parse(localStorage.getItem("matchTrackerData")||"null");if(local){render(local);hasSavedData=true;setSyncState("Gespeicherter Kader · wird aktualisiert …")}}catch{}}
+      fetch(`${API}/public/teams`,{cache:"no-store"}).then(response=>{if(!response.ok)throw new Error("Kader nicht verfügbar");return response.json()}).then(data=>{render(data);try{localStorage.setItem(snapshotKey,JSON.stringify(data))}catch{};setSyncState("")}).catch(()=>{
+        if(hasSavedData){setSyncState(navigator.onLine?"Server nicht erreichbar · gespeicherter Kader":"Offline · gespeicherter Kader");return}
         root.innerHTML='<div class="error">Der öffentliche Kader ist gerade nicht erreichbar. Bitte später erneut versuchen.</div>';select.disabled=true;
       });
       if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
