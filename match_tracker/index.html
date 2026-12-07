@@ -12800,7 +12800,7 @@ function renderMobileTeamIdentity(){
   const selected=teams.includes(activeTeam)?activeTeam:teams[0]
   if(box)box.innerHTML=`<span class="mobile-team-crest" aria-hidden="true">${teamCrestMarkup(selected)}</span>
     <label class="mobile-team-picker"><select aria-label="Aktive Mannschaft wählen" onchange="selectTeam(this.value)">${teams.map(team=>`<option value="${escapeHtml(team)}"${team===selected?" selected":""}>${escapeHtml(team)}</option>`).join("")}</select><span class="mobile-team-picked" aria-hidden="true">▾</span></label>`
-  if(startTeam){startTeam.innerHTML=`<span class="mobile-start-team-crest" aria-hidden="true">${teamCrestMarkup(selected)}</span><span class="mobile-start-team-label">Aktive Mannschaft</span><strong>${escapeHtml(selected)}</strong>`;startTeam.hidden=false}
+  if(startTeam){startTeam.innerHTML=`<span class="mobile-start-team-crest" aria-hidden="true">${teamCrestMarkup(selected)}</span><span class="mobile-start-team-copy"><small>Aktive Mannschaft</small><strong>${escapeHtml(selected)}</strong></span>`;startTeam.hidden=false}
 }
 
   function validateMatchForm(){
