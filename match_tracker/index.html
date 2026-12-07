@@ -9,6 +9,8 @@
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0f0f0f">
 <link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="./page-transition.css">
+<script>try{const d=sessionStorage.getItem("mt-page-swipe");if(d==="left"||d==="right"){document.documentElement.dataset.mtPageSwipe=d;sessionStorage.removeItem("mt-page-swipe")}}catch{}</script>
   
 <style>
 
@@ -1427,7 +1429,7 @@ transform:translateY(0);
   position:absolute;
   inset:0;
 
-  background:url("./img/matchday-football-bg.png") center/contain no-repeat;
+  background:url("./img/matchday-football-bg.jpg") center/contain no-repeat;
 
   transform:scale(1.1);   /* 🔥 10% Zoom */
   transform-origin:center;
@@ -1673,7 +1675,7 @@ content:"";
 position:fixed;
 inset:0;
 
-background:url("./img/bg_pitch_bw.png") center/cover no-repeat;
+background:url("./img/bg_pitch_bw.jpg") center/cover no-repeat;
 
 transform:rotate(-6deg) scale(1.2);
 
@@ -2553,7 +2555,7 @@ box-shadow:
       rgba(0,0,0,0.08),
       rgba(0,0,0,0.45)
     ),
-    url("./img/matchday-football-bg.png") center/contain no-repeat;
+    url("./img/matchday-football-bg.jpg") center/contain no-repeat;
 
   box-shadow:0 10px 30px rgba(0,0,0,0.6);
 
@@ -2875,7 +2877,7 @@ box-shadow:
       rgba(0,0,0,0.08),
       rgba(0,0,0,0.45)
     ),
-    url("./img/matchday-football-bg.png") center/contain no-repeat;
+    url("./img/matchday-football-bg.jpg") center/contain no-repeat;
 
   box-shadow:0 10px 30px rgba(0,0,0,0.6);
 
@@ -3273,7 +3275,7 @@ body::after{
   border-radius:18px;
   background:
     linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.28)),
-    url("./img/matchday-football-bg.png") center/contain no-repeat;
+    url("./img/matchday-football-bg.jpg") center/contain no-repeat;
   border:1px solid rgba(255,255,255,.065);
   box-shadow:
     0 20px 60px rgba(0,0,0,.48),
@@ -3611,7 +3613,7 @@ button.secondary:hover{
   inset:0;
   background:
     linear-gradient(rgba(7,10,9,.82),rgba(7,10,9,.91)),
-    url("./img/bg_pitch_bw.png") center/cover no-repeat;
+    url("./img/bg_pitch_bw.jpg") center/cover no-repeat;
   opacity:1;
   z-index:0;
   pointer-events:none;
@@ -3627,7 +3629,7 @@ button.secondary:hover{
   max-width:980px;
   background:
     linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.35)),
-    url("./img/matchday-football-bg.png") center/contain no-repeat !important;
+    url("./img/matchday-football-bg.jpg") center/contain no-repeat !important;
   border:1px solid rgba(255,255,255,.07);
   box-shadow:0 18px 50px rgba(0,0,0,.46);
   opacity:1;
@@ -3991,7 +3993,7 @@ body::after{
   background:
     linear-gradient(90deg,rgba(4,8,11,.93) 0%,rgba(4,8,11,.72) 42%,rgba(4,8,11,.18) 100%),
     linear-gradient(180deg,rgba(0,0,0,.10),rgba(0,0,0,.45)),
-    url("./img/matchday-football-bg.png") center/cover no-repeat !important;
+    url("./img/matchday-football-bg.jpg") center/cover no-repeat !important;
   border:1px solid rgba(255,255,255,.08) !important;
   box-shadow:
     0 30px 80px rgba(0,0,0,.55),
@@ -5022,7 +5024,7 @@ button.sub{
   background:
     linear-gradient(90deg,rgba(4,8,11,.985) 0%,rgba(4,8,11,.92) 30%,rgba(4,8,11,.58) 57%,rgba(4,8,11,.16) 100%),
     linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.48)),
-    url("./img/matchday-football-bg.png") right center / auto 100% no-repeat !important;
+    url("./img/matchday-football-bg.jpg") right center / auto 100% no-repeat !important;
 }
 .hero-overlay{
   padding:24px 34px !important;
@@ -5495,7 +5497,7 @@ body{
   background:
     linear-gradient(90deg,rgba(4,8,11,.88) 0%,rgba(4,8,11,.58) 42%,rgba(4,8,11,.10) 100%),
     linear-gradient(180deg,rgba(0,0,0,.06),rgba(0,0,0,.38)),
-    url("./img/matchday-football-bg.png") center/cover no-repeat !important;
+    url("./img/matchday-football-bg.jpg") center/cover no-repeat !important;
 }
 .hero-overlay{
   padding:28px 34px !important;
@@ -5828,7 +5830,7 @@ body{
       rgba(5,15,20,.94) 48%,
       rgba(5,15,20,.55) 76%,
       rgba(5,15,20,.18) 100%),
-    url("./img/matchday-football-bg.png") right center/cover no-repeat !important;
+    url("./img/matchday-football-bg.jpg") right center/cover no-repeat !important;
   border-color:rgba(88,224,255,.28) !important;
   box-shadow:0 20px 48px rgba(0,0,0,.40), inset 0 1px 0 rgba(255,255,255,.03) !important;
 }
@@ -6051,7 +6053,7 @@ body{
   border-radius:18px !important;
   background:
     linear-gradient(90deg,rgba(3,10,14,.94) 0%,rgba(4,13,18,.82) 42%,rgba(4,13,18,.40) 72%,rgba(4,13,18,.14) 100%),
-    url("./img/matchday-football-bg.png") center/cover no-repeat !important;
+    url("./img/matchday-football-bg.jpg") center/cover no-repeat !important;
   border:1px solid rgba(88,224,255,.34) !important;
   box-shadow:0 18px 48px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.04) !important;
 }
@@ -6191,7 +6193,7 @@ body{
   border-radius:18px !important;
   background:
     linear-gradient(90deg,rgba(3,7,10,.97) 0%,rgba(3,7,10,.93) 65%,rgba(3,7,10,.80) 100%),
-    url("./img/matchday-football-bg.png") center/cover no-repeat !important;
+    url("./img/matchday-football-bg.jpg") center/cover no-repeat !important;
   box-shadow:0 14px 36px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.025) !important;
 }
 .hero-overlay{
@@ -6636,7 +6638,7 @@ body{
 #liveMode::before{
   background:
     linear-gradient(90deg,rgba(6,12,16,.96) 0%,rgba(7,14,18,.88) 48%,rgba(7,14,18,.94) 100%),
-    url("./img/matchday-football-bg.png") center/cover no-repeat !important;
+    url("./img/matchday-football-bg.jpg") center/cover no-repeat !important;
   opacity:.30 !important;
 }
 .live-ticker-shell{
@@ -6649,7 +6651,7 @@ body{
   overflow:hidden !important;
   background:
     linear-gradient(90deg,rgba(7,14,18,.96) 0%,rgba(9,17,22,.90) 45%,rgba(9,17,22,.62) 100%),
-    url("./img/matchday-football-bg.png") right center/cover no-repeat !important;
+    url("./img/matchday-football-bg.jpg") right center/cover no-repeat !important;
   border-color:rgba(88,224,255,.16) !important;
   box-shadow:0 16px 42px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.035) !important;
 }
@@ -6692,7 +6694,7 @@ body{
   .live-score-big{
     background:
       linear-gradient(180deg,rgba(7,14,18,.94),rgba(9,17,22,.92)),
-      url("./img/matchday-football-bg.png") center/cover no-repeat !important;
+      url("./img/matchday-football-bg.jpg") center/cover no-repeat !important;
   }
 }
 </style>
@@ -14897,7 +14899,7 @@ window.addEventListener("appinstalled", () => {
     radial-gradient(circle at 15% 0%, rgba(88,224,255,.10), transparent 30%),
     radial-gradient(circle at 85% 15%, rgba(169,140,255,.10), transparent 32%),
     linear-gradient(rgba(7,10,13,.91),rgba(7,10,13,.97)),
-    url("./img/bg_pitch_bw.png") center/cover no-repeat !important;
+    url("./img/bg_pitch_bw.jpg") center/cover no-repeat !important;
 }
 .live-ticker-shell{
   width:min(1180px,100%);
@@ -14965,7 +14967,7 @@ window.addEventListener("appinstalled", () => {
   background:
     linear-gradient(90deg,rgba(4,8,11,.92) 0%,rgba(4,8,11,.76) 48%,rgba(4,8,11,.54) 100%),
     linear-gradient(180deg,rgba(4,8,11,.22),rgba(4,8,11,.62)),
-    url("./img/matchday-football-bg.png") center/cover no-repeat !important;
+    url("./img/matchday-football-bg.jpg") center/cover no-repeat !important;
   opacity:.72 !important;
   filter:saturate(.72) brightness(.78) !important;
   z-index:0 !important;
@@ -15081,7 +15083,7 @@ select,
     radial-gradient(circle at 12% 0%,rgba(88,224,255,.13),transparent 32%),
     radial-gradient(circle at 88% 12%,rgba(169,140,255,.11),transparent 34%),
     linear-gradient(rgba(30,44,52,.72),rgba(25,37,44,.86)),
-    url("./img/bg_pitch_bw.png") center/cover no-repeat !important;
+    url("./img/bg_pitch_bw.jpg") center/cover no-repeat !important;
   opacity:1 !important;
 }
 
@@ -15180,7 +15182,7 @@ body::after{
 #liveMode::before{
   background:
     linear-gradient(rgba(48,65,75,.82),rgba(42,58,67,.90)),
-    url("./img/bg_pitch_bw.png") center/cover no-repeat !important;
+    url("./img/bg_pitch_bw.jpg") center/cover no-repeat !important;
 }
 
 /* Kein Aufhellen der vorhandenen Panels */
@@ -15213,7 +15215,7 @@ body::after{
       rgba(5,15,20,.78) 45%,
       rgba(5,15,20,.30) 78%,
       rgba(5,15,20,.10) 100%),
-    url("./img/matchday-football-bg.png") right center/cover no-repeat !important;
+    url("./img/matchday-football-bg.jpg") right center/cover no-repeat !important;
 }
 .next-game-card::after{
   content:"" !important;
@@ -15275,7 +15277,7 @@ body::after{
 #liveMode::before{
   background:
     linear-gradient(rgba(48,65,75,.78),rgba(42,58,67,.90)),
-    url("./img/matchday-football-bg.png") center/cover no-repeat !important;
+    url("./img/matchday-football-bg.jpg") center/cover no-repeat !important;
   opacity:1 !important;
 }
 
@@ -15289,7 +15291,7 @@ body::after{
       rgba(9,17,22,.91) 48%,
       rgba(9,17,22,.72) 76%,
       rgba(9,17,22,.58) 100%),
-    url("./img/matchday-football-bg.png") right center/cover no-repeat !important;
+    url("./img/matchday-football-bg.jpg") right center/cover no-repeat !important;
   box-shadow:0 14px 38px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.025) !important;
 }
 
@@ -15342,7 +15344,7 @@ body::after{
   #liveMode::before{
     background:
       linear-gradient(rgba(48,65,75,.82),rgba(42,58,67,.92)),
-      url("./img/matchday-football-bg.png") center/cover no-repeat !important;
+      url("./img/matchday-football-bg.jpg") center/cover no-repeat !important;
   }
 }
 
@@ -16232,7 +16234,7 @@ body::after{
   height:68%;
   min-height:128px;
   pointer-events:none;
-  background:url("./img/bg_pitch_bw.png") center 48%/cover no-repeat;
+  background:url("./img/bg_pitch_bw.jpg") center 48%/cover no-repeat;
   opacity:.22;
   mix-blend-mode:screen;
   -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 42%);
@@ -16283,7 +16285,7 @@ body::after{
 @media(max-width:620px){
   .matchday-header-panel{width:calc(100% + 48px);max-width:none;margin:0 -24px 12px;overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none}
   .matchday-header-panel .hero-banner-img{height:78px !important;border-bottom:1px solid rgba(184,201,158,.28) !important;border-radius:0 0 14px 14px !important}
-  .matchday-header-panel .hero-banner-img::before{background:linear-gradient(90deg,rgba(32,28,45,.84) 0%,rgba(34,34,47,.70) 58%,rgba(24,30,38,.68) 100%),url("./img/matchday-football-bg.png") center/cover no-repeat !important;opacity:.92 !important;filter:saturate(.62) brightness(.92) !important}
+  .matchday-header-panel .hero-banner-img::before{background:linear-gradient(90deg,rgba(32,28,45,.84) 0%,rgba(34,34,47,.70) 58%,rgba(24,30,38,.68) 100%),url("./img/matchday-football-bg.jpg") center/cover no-repeat !important;opacity:.92 !important;filter:saturate(.62) brightness(.92) !important}
   .matchday-header-panel .hero-logo{display:none !important}
   .matchday-header-panel .hero-brand{gap:0 !important}
   .matchday-header-panel .hero-overlay{padding:0 18px !important}
@@ -16312,7 +16314,7 @@ body.has-bottom-nav{
     radial-gradient(1000px 620px at 8% 0%,rgba(88,224,255,.10),transparent 62%),
     radial-gradient(900px 620px at 94% 15%,rgba(169,140,255,.075),transparent 62%),
     linear-gradient(180deg,rgba(59,79,90,.90),rgba(42,58,67,.92)),
-    url("./img/bg_pitch_bw.png") center top/cover fixed !important;
+    url("./img/bg_pitch_bw.jpg") center top/cover fixed !important;
 }
 body.has-bottom-nav::before{display:none !important}
 .matchday-header-panel{position:relative}
@@ -16488,7 +16490,7 @@ document.addEventListener("visibilitychange",()=>{
   .matchday-header-panel::before{display:none!important}
   .matchday-header-panel .hero-wrap{width:100%!important;max-width:none!important;margin:0 0 8px!important;padding:0!important}
   .matchday-header-panel .hero-banner-img{height:78px!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:14px!important;box-shadow:0 14px 36px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.025)!important}
-  .matchday-header-panel .hero-banner-img::before{background:linear-gradient(90deg,rgba(4,8,11,.92) 0%,rgba(4,8,11,.76) 48%,rgba(4,8,11,.54) 100%),linear-gradient(180deg,rgba(4,8,11,.22),rgba(4,8,11,.62)),url("./img/matchday-football-bg.png") center/cover no-repeat!important;opacity:.72!important;filter:saturate(.72) brightness(.78)!important}
+  .matchday-header-panel .hero-banner-img::before{background:linear-gradient(90deg,rgba(4,8,11,.92) 0%,rgba(4,8,11,.76) 48%,rgba(4,8,11,.54) 100%),linear-gradient(180deg,rgba(4,8,11,.22),rgba(4,8,11,.62)),url("./img/matchday-football-bg.jpg") center/cover no-repeat!important;opacity:.72!important;filter:saturate(.72) brightness(.78)!important}
   .matchday-header-panel .hero-overlay{padding:0 14px!important}
   .matchday-header-panel .hero-kicker{font-size:7px!important;margin-bottom:4px!important;letter-spacing:.18em!important}
   .matchday-header-panel .hero-title{font-size:24px!important;line-height:1.08!important}
@@ -16800,7 +16802,7 @@ document.addEventListener("visibilitychange",()=>{
   .empty-live-ticker::before{display:none!important}
   .empty-live-ticker .hero-wrap{position:relative!important;width:100%!important;max-width:none!important;margin:0 0 12px!important;padding:0!important}
   .empty-live-ticker .hero-banner-img{position:relative!important;height:78px!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:14px!important;overflow:hidden!important;background:#070b0f!important;box-shadow:0 12px 28px rgba(0,0,0,.24)!important}
-  .empty-live-ticker .hero-banner-img::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,8,11,.92),rgba(4,8,11,.62)),url("./img/matchday-football-bg.png") center/cover no-repeat!important;opacity:.82!important;filter:saturate(.7) brightness(.82)!important}
+  .empty-live-ticker .hero-banner-img::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,8,11,.92),rgba(4,8,11,.62)),url("./img/matchday-football-bg.jpg") center/cover no-repeat!important;opacity:.82!important;filter:saturate(.7) brightness(.82)!important}
   .empty-live-ticker .hero-overlay{position:relative!important;z-index:2!important;height:100%!important;padding:0 58px 0 14px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important}
   .empty-live-ticker .hero-brand{padding:0!important;background:transparent!important}
   .empty-live-ticker .hero-kicker{margin:0 0 4px!important;color:#d9d2e8!important;font-size:7px!important;font-weight:700!important;letter-spacing:.18em!important;line-height:1!important}
@@ -16843,7 +16845,7 @@ document.addEventListener("visibilitychange",()=>{
     position:fixed!important;inset:0!important;z-index:7000!important;
     box-sizing:border-box!important;width:100%!important;height:100vh!important;height:100dvh!important;
     padding:0!important;overflow-x:hidden!important;overflow-y:auto!important;
-    background:linear-gradient(180deg,rgba(48,65,75,.88),rgba(42,58,67,.92)),url("./img/bg_pitch_bw.png") center top/cover fixed!important;
+    background:linear-gradient(180deg,rgba(48,65,75,.88),rgba(42,58,67,.92)),url("./img/bg_pitch_bw.jpg") center top/cover fixed!important;
     background-color:#30414b!important;
     overscroll-behavior:contain!important
   }
@@ -16877,14 +16879,14 @@ document.addEventListener("visibilitychange",()=>{
 <style id="shared-banner-brightness">
 .matchday-header-panel .hero-banner-img::before,
 #liveMode .hero-banner-img::before{
-  background:linear-gradient(90deg,rgba(4,8,11,.86) 0%,rgba(4,8,11,.52) 44%,rgba(4,8,11,.08) 100%),linear-gradient(90deg,transparent 42%,rgba(88,224,255,.10) 100%),linear-gradient(180deg,rgba(4,8,11,.08),rgba(4,8,11,.32)),url("./img/matchday-football-bg.png") center/cover no-repeat!important;
+  background:linear-gradient(90deg,rgba(4,8,11,.86) 0%,rgba(4,8,11,.52) 44%,rgba(4,8,11,.08) 100%),linear-gradient(90deg,transparent 42%,rgba(88,224,255,.10) 100%),linear-gradient(180deg,rgba(4,8,11,.08),rgba(4,8,11,.32)),url("./img/matchday-football-bg.jpg") center/cover no-repeat!important;
   opacity:.96!important;filter:saturate(.88) brightness(.98)!important
 }
 @media(max-width:780px){
   .matchday-header-panel .hero-banner-img::before,
   #liveMode .hero-banner-img::before,
   .empty-live-ticker .hero-banner-img::before{
-    background:linear-gradient(90deg,rgba(4,8,11,.86) 0%,rgba(4,8,11,.52) 44%,rgba(4,8,11,.08) 100%),linear-gradient(90deg,transparent 42%,rgba(88,224,255,.10) 100%),linear-gradient(180deg,rgba(4,8,11,.08),rgba(4,8,11,.32)),url("./img/matchday-football-bg.png") center/cover no-repeat!important;
+    background:linear-gradient(90deg,rgba(4,8,11,.86) 0%,rgba(4,8,11,.52) 44%,rgba(4,8,11,.08) 100%),linear-gradient(90deg,transparent 42%,rgba(88,224,255,.10) 100%),linear-gradient(180deg,rgba(4,8,11,.08),rgba(4,8,11,.32)),url("./img/matchday-football-bg.jpg") center/cover no-repeat!important;
     opacity:.96!important;filter:saturate(.88) brightness(.98)!important
   }
 }
@@ -16913,7 +16915,7 @@ document.addEventListener("visibilitychange",()=>{
 @media(min-width:781px){
   .matchday-header-panel{margin-bottom:0!important;background:linear-gradient(180deg,rgba(24,42,49,.98) 0%,rgba(18,37,36,.98) 58%,rgba(27,44,51,.98) 100%)!important;border-color:rgba(129,180,194,.24)!important}
   .matchday-header-panel .hero-banner-img::before{
-    background:linear-gradient(90deg,rgba(5,10,14,.80) 0%,rgba(8,17,21,.58) 43%,rgba(28,48,57,.16) 76%,rgba(148,179,187,.23) 100%),linear-gradient(180deg,rgba(9,17,20,.02),rgba(12,24,29,.28)),url("./img/matchday-football-bg.png") center/cover no-repeat!important;
+    background:linear-gradient(90deg,rgba(5,10,14,.80) 0%,rgba(8,17,21,.58) 43%,rgba(28,48,57,.16) 76%,rgba(148,179,187,.23) 100%),linear-gradient(180deg,rgba(9,17,20,.02),rgba(12,24,29,.28)),url("./img/matchday-football-bg.jpg") center/cover no-repeat!important;
     filter:saturate(.88) brightness(1.08)!important;opacity:1!important
   }
   .desktop-start-nav{box-sizing:border-box;width:calc(100% - 24px);min-width:0;max-width:1496px;margin:0 auto 18px;display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 12px}
@@ -16931,11 +16933,11 @@ document.addEventListener("visibilitychange",()=>{
 <style id="desktop-live-ticker-finish">
 @media(min-width:781px){
   #liveMode:not(.hidden){background:#344a54!important;color:#eef5f7!important}
-  #liveMode:not(.hidden)::before{background:linear-gradient(rgba(55,77,87,.66),rgba(40,58,67,.78)),url("./img/bg_pitch_bw.png") center top/cover fixed!important;opacity:1!important}
+  #liveMode:not(.hidden)::before{background:linear-gradient(rgba(55,77,87,.66),rgba(40,58,67,.78)),url("./img/bg_pitch_bw.jpg") center top/cover fixed!important;opacity:1!important}
   #liveMode .live-ticker-shell{position:relative!important;z-index:1!important;width:min(1496px,100%)!important;max-width:1496px!important;margin:0 auto!important;padding:12px 22px 24px!important}
   #liveMode .live-ticker-brand{border-bottom-color:rgba(193,219,225,.22)!important}
   #liveMode:has(.empty-live-ticker)::before{display:none!important}
-  #liveMode:has(.empty-live-ticker){background:linear-gradient(180deg,rgba(48,65,75,.88),rgba(42,58,67,.92)),url("./img/bg_pitch_bw.png") center top/cover fixed!important;background-color:#30414b!important}
+  #liveMode:has(.empty-live-ticker){background:linear-gradient(180deg,rgba(48,65,75,.88),rgba(42,58,67,.92)),url("./img/bg_pitch_bw.jpg") center top/cover fixed!important;background-color:#30414b!important}
   .empty-live-ticker{position:relative!important;z-index:1!important;box-sizing:border-box!important;width:100%!important;min-height:100vh!important;padding:12px 24px 34px!important;color:#eef5f7!important;background:transparent!important}
   .empty-live-ticker::before{display:none!important}
   .empty-live-ticker>.hero-wrap{width:min(1496px,100%)!important;max-width:1496px!important;margin:0 auto 8px!important}

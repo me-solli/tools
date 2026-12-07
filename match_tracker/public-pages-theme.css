@@ -26,7 +26,7 @@ body.has-bottom-nav{
     radial-gradient(1000px 620px at 8% 0%,rgba(88,224,255,.10),transparent 62%),
     radial-gradient(900px 620px at 94% 15%,rgba(169,140,255,.075),transparent 62%),
     linear-gradient(180deg,rgba(59,79,90,.90),rgba(42,58,67,.92)),
-    url("./img/bg_pitch_bw.png") center top/cover fixed;
+    url("./img/bg_pitch_bw.jpg") center top/cover fixed;
 }
 body.has-bottom-nav::before{display:none}
 body.has-bottom-nav::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at center,transparent 48%,rgba(0,0,0,.14) 100%)}
@@ -45,7 +45,7 @@ body.has-bottom-nav .hero-wrap{width:calc(100% - 24px);max-width:1540px;margin:0
 }
 .hero-banner-img::before{
   content:"";position:absolute;inset:0;z-index:0;
-  background:linear-gradient(90deg,rgba(4,8,11,.86) 0%,rgba(4,8,11,.52) 44%,rgba(4,8,11,.08) 100%),linear-gradient(90deg,transparent 42%,rgba(88,224,255,.10) 100%),linear-gradient(180deg,rgba(4,8,11,.08),rgba(4,8,11,.32)),url("./img/matchday-football-bg.png") center/cover no-repeat;
+  background:linear-gradient(90deg,rgba(4,8,11,.86) 0%,rgba(4,8,11,.52) 44%,rgba(4,8,11,.08) 100%),linear-gradient(90deg,transparent 42%,rgba(88,224,255,.10) 100%),linear-gradient(180deg,rgba(4,8,11,.08),rgba(4,8,11,.32)),url("./img/matchday-football-bg.jpg") center/cover no-repeat;
   opacity:.96;filter:saturate(.88) brightness(.98)
 }
 .hero-banner-img::after{content:"";position:absolute;z-index:3;inset:0 0 auto;height:2px;pointer-events:none;background:#b8c99e;opacity:.86}

@@ -1,6 +1,6 @@
 (() => {
   const weather = document.querySelector("[data-public-weather]")
-  const routeOrder = ["index.html", "spielplan.html", "team.html", "saison.html"]
+  const routeOrder = ["index.html", "spielplan.html", "team.html", "saison.html", "index.html#ticker", "index.html#login"]
 
   if (weather) {
     const current = weather.querySelector("[data-weather-current]")
@@ -40,23 +40,36 @@
   if (!window.matchMedia("(max-width: 780px)").matches) return
   let startX=0,startY=0,startBlocked=false
   document.addEventListener("touchstart",event=>{
-    startBlocked=Boolean(event.target.closest("input,textarea,select,button,a,[contenteditable=true],[data-no-swipe]"))
-    if(event.touches.length!==1||document.querySelector("#liveMode:not(.hidden)")){startX=0;return}
+    startBlocked=Boolean(event.target.closest?.("input,textarea,select,button,a,[contenteditable=true],[data-no-swipe]"))
+    if(event.touches.length!==1){startX=0;return}
     if(startBlocked){startX=0;return}
     const touch=event.touches[0]
     startX=touch.clientX
     startY=touch.clientY
   },{passive:true})
   document.addEventListener("touchend",event=>{
-    if(!startX||startBlocked||!event.changedTouches.length||document.querySelector("#liveMode:not(.hidden)")){startX=0;startBlocked=false;return}
+    if(!startX||startBlocked||!event.changedTouches.length){startX=0;startBlocked=false;return}
     const touch=event.changedTouches[0],dx=touch.clientX-startX,dy=touch.clientY-startY
     const originX=startX
     startX=0
     if(Math.abs(dx)<85||Math.abs(dy)>55||Math.abs(dx)<Math.abs(dy)*1.5||originX<24||originX>window.innerWidth-24)return
-    if(event.target.closest("input,textarea,select,button,a,[contenteditable=true],[data-no-swipe]"))return
+    if(event.target.closest?.("input,textarea,select,button,a,[contenteditable=true],[data-no-swipe]"))return
     const currentPath=location.pathname.split("/").filter(Boolean).pop()||"index.html"
-    const index=Math.max(0,routeOrder.indexOf(currentPath))
+    let index=routeOrder.indexOf(currentPath)
+    if(currentPath==="index.html")index=location.hash==="#ticker"?4:location.hash==="#login"?5:0
+    if(index<0)index=0
     const next=(index+(dx<0?1:routeOrder.length-1))%routeOrder.length
-    location.href=routeOrder[next]
+    const swipeDirection=dx<0?"left":"right"
+    const destination=routeOrder[next]
+    if(currentPath==="index.html"&&destination.startsWith("index.html")&&typeof window.matchTrackerNavigate==="function"){
+      document.documentElement.dataset.mtPageSwipe=swipeDirection
+      const section=destination.endsWith("#ticker")?"ticker":destination.endsWith("#login")?"login":"start"
+      if(document.startViewTransition)document.startViewTransition(()=>window.matchTrackerNavigate(section))
+      else window.matchTrackerNavigate(section)
+      return
+    }
+    try { sessionStorage.setItem("mt-page-swipe",swipeDirection) } catch {}
+    document.documentElement.dataset.mtPageSwipe=swipeDirection
+    location.href=destination
   },{passive:true})
 })()
