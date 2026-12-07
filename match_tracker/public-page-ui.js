@@ -65,11 +65,23 @@
       document.documentElement.dataset.mtPageSwipe=swipeDirection
       const section=destination.endsWith("#ticker")?"ticker":destination.endsWith("#login")?"login":"start"
       if(document.startViewTransition)document.startViewTransition(()=>window.matchTrackerNavigate(section))
-      else window.matchTrackerNavigate(section)
+      else{
+        document.documentElement.dataset.mtSwipeStage="exit"
+        window.setTimeout(()=>{
+          window.matchTrackerNavigate(section)
+          document.documentElement.dataset.mtSwipeStage="enter"
+          window.setTimeout(()=>{delete document.documentElement.dataset.mtSwipeStage;delete document.documentElement.dataset.mtPageSwipe},280)
+        },240)
+      }
       return
     }
     try { sessionStorage.setItem("mt-page-swipe",swipeDirection) } catch {}
     document.documentElement.dataset.mtPageSwipe=swipeDirection
+    if(!document.startViewTransition){
+      document.documentElement.dataset.mtSwipeStage="exit"
+      window.setTimeout(()=>{location.href=destination},240)
+      return
+    }
     location.href=destination
   },{passive:true})
 })()

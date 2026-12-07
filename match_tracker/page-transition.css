@@ -8,6 +8,16 @@
 @keyframes mt-page-exit-right{to{transform:translateX(100%)}}
 @keyframes mt-page-enter-from-left{from{transform:translateX(-100%)}}
 
+@keyframes mt-swipe-exit-left{to{transform:translateX(-100%)}}
+@keyframes mt-swipe-exit-right{to{transform:translateX(100%)}}
+@keyframes mt-swipe-enter-right{from{transform:translateX(100%)}}
+@keyframes mt-swipe-enter-left{from{transform:translateX(-100%)}}
+
+html[data-mt-swipe-stage="exit"][data-mt-page-swipe="left"] body{animation:mt-swipe-exit-left 240ms cubic-bezier(.22,.72,.18,1) both}
+html[data-mt-swipe-stage="exit"][data-mt-page-swipe="right"] body{animation:mt-swipe-exit-right 240ms cubic-bezier(.22,.72,.18,1) both}
+html[data-mt-swipe-stage="enter"][data-mt-page-swipe="left"] body{animation:mt-swipe-enter-right 280ms cubic-bezier(.22,.72,.18,1) both}
+html[data-mt-swipe-stage="enter"][data-mt-page-swipe="right"] body{animation:mt-swipe-enter-left 280ms cubic-bezier(.22,.72,.18,1) both}
+
 html[data-mt-page-swipe="left"]::view-transition-old(root){animation:mt-page-exit-left 300ms cubic-bezier(.22,.72,.18,1) both}
 html[data-mt-page-swipe="left"]::view-transition-new(root){animation:mt-page-enter-from-right 300ms cubic-bezier(.22,.72,.18,1) both}
 html[data-mt-page-swipe="right"]::view-transition-old(root){animation:mt-page-exit-right 300ms cubic-bezier(.22,.72,.18,1) both}
@@ -17,4 +27,5 @@ html[data-mt-page-swipe="right"]::view-transition-new(root){animation:mt-page-en
   ::view-transition-group(root){animation-duration:1ms}
   html[data-mt-page-swipe]::view-transition-old(root),
   html[data-mt-page-swipe]::view-transition-new(root){animation-duration:1ms}
+  html[data-mt-swipe-stage] body{animation-duration:1ms!important}
 }

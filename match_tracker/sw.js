@@ -1,4 +1,4 @@
-const CACHE_VERSION = "mt-cache-v117"
+const CACHE_VERSION = "mt-cache-v120"
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -80,15 +80,21 @@ self.addEventListener("fetch", event => {
   if(url.pathname.startsWith("/push/")) return
 
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          const cloned = response.clone()
-          caches.open(CACHE_VERSION).then(cache => cache.put("./index.html", cloned))
-          return response
-        })
-        .catch(() => caches.match("./index.html"))
-    )
+    const cacheKey = new URL(url.pathname, self.location.origin).href
+    event.respondWith((async () => {
+      const cached = await caches.match(cacheKey)
+      if (cached) return cached
+      try {
+        const response = await fetch(request)
+        if (response && response.status === 200 && response.type === "basic") {
+          const cache = await caches.open(CACHE_VERSION)
+          await cache.put(cacheKey, response.clone())
+        }
+        return response
+      } catch {
+        return await caches.match("./index.html")
+      }
+    })())
     return
   }
 
