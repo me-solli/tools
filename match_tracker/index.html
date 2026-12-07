@@ -8100,7 +8100,7 @@ button[title*="löschen" i]:hover{
     <button id="pushSubscribeButton" class="push-subscribe-button" type="button" onclick="toggleMatchPushNotifications()"><span id="pushSubscribeLabel">Push aktivieren</span></button>
     <button class="guest-admin-push-button" type="button" hidden onclick="openGuestAdminPushPairing()">Anfragen-Push nur für mich einrichten</button>
   </section>
-  <div class="mobile-start-heading"><div class="mobile-start-eyebrow">DEIN MANNSCHAFTS-DASHBOARD</div><h1>Startseite</h1></div>
+  <div class="mobile-start-heading"><div class="mobile-start-eyebrow">DEIN MANNSCHAFTS-DASHBOARD</div><h1>Startseite</h1><div id="mobileStartTeam" class="mobile-start-team" aria-live="polite"></div></div>
   <div id="teamQuickBar" class="matchday-quickbar" aria-label="Trainer-Zentrale Schnellzugriff"></div>
   <div id="nextGameCard"></div>
   <div id="lastMatchdayCard" class="last-matchday-wrap"></div>
@@ -12795,11 +12795,12 @@ function updateGuestAdminPushVisibility(){
 
 function renderMobileTeamIdentity(){
   const box=document.getElementById("mobileTeamIdentity")
-  if(!box)return
-  if(!teams.length){box.innerHTML='<span class="mobile-team-identity-empty">Noch keine Mannschaft angelegt</span>';return}
+  const startTeam=document.getElementById("mobileStartTeam")
+  if(!teams.length){if(box)box.innerHTML='<span class="mobile-team-identity-empty">Noch keine Mannschaft angelegt</span>';if(startTeam){startTeam.innerHTML="";startTeam.hidden=true}return}
   const selected=teams.includes(activeTeam)?activeTeam:teams[0]
-  box.innerHTML=`<span class="mobile-team-crest" aria-hidden="true">${teamCrestMarkup(selected)}</span>
+  if(box)box.innerHTML=`<span class="mobile-team-crest" aria-hidden="true">${teamCrestMarkup(selected)}</span>
     <label class="mobile-team-picker"><select aria-label="Aktive Mannschaft wählen" onchange="selectTeam(this.value)">${teams.map(team=>`<option value="${escapeHtml(team)}"${team===selected?" selected":""}>${escapeHtml(team)}</option>`).join("")}</select><span class="mobile-team-picked" aria-hidden="true">▾</span></label>`
+  if(startTeam){startTeam.innerHTML=`<span class="mobile-start-team-crest" aria-hidden="true">${teamCrestMarkup(selected)}</span><span class="mobile-start-team-label">Aktive Mannschaft</span><strong>${escapeHtml(selected)}</strong>`;startTeam.hidden=false}
 }
 
   function validateMatchForm(){
