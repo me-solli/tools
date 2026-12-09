@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="./page-transition.css">
   <script>try{const d=sessionStorage.getItem("mt-page-swipe"),m=sessionStorage.getItem("mt-page-transition-mode");if(d==="left"||d==="right"){document.documentElement.dataset.mtPageSwipe=d;document.documentElement.dataset.mtSwipeStage="enter"}if(m==="fade")document.documentElement.dataset.mtTransitionMode=m;sessionStorage.removeItem("mt-page-swipe");sessionStorage.removeItem("mt-page-transition-mode")}catch{}</script>
   <link rel="stylesheet" href="./mobile-nav.css">
-  <link rel="stylesheet" href="./public-pages-theme.css?v=39">
+  <link rel="stylesheet" href="./public-pages-theme.css?v=40">
   <style>
     main{width:calc(100% - 44px);max-width:1120px;margin:0 auto}
     .stats-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:14px;align-items:start}
@@ -86,7 +86,7 @@
     <a href="index.html#login"><span aria-hidden="true">↪</span><span>Login</span></a>
   </div></nav>
   <main>
-    <section class="intro"><div><div class="eyebrow">Saisonübersicht · öffentlich</div><h1>Saison & Statistik</h1><p>Torschützen und Ergebnisse unserer Mannschaften im Überblick.</p></div><div class="team-filter"><label for="teamFilter">Mannschaft</label><select id="teamFilter" aria-label="Mannschaft auswählen" disabled><option>Statistik wird geladen …</option></select></div></section>
+    <section class="intro"><div><div class="eyebrow">Saisonübersicht · öffentlich</div><h1>Saison & Statistik</h1><p>Torschützen und Ergebnisse unserer Mannschaften im Überblick.</p></div><div class="team-filter"><label for="teamFilter">Mannschaft</label><div class="public-team-select" data-public-team-picker><span class="public-team-crest" data-public-team-crest aria-hidden="true"></span><select id="teamFilter" aria-label="Mannschaft auswählen" disabled><option>Statistik wird geladen …</option></select></div></div></section>
     <div class="page-sync-state" id="pageSyncState" role="status" aria-live="polite" hidden></div>
     <div class="stats-layout">
       <div class="stats-main-column">

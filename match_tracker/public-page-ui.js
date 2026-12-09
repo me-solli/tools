@@ -1,4 +1,20 @@
 (() => {
+  const teamCrestMarkup = name => {
+    const team = String(name || "").trim()
+    if (/^SV Riedmoos/i.test(team)) return '<img src="https://11teamsports-heimstetten.de/media/image/category/50/md/sv-riedmoos_2.png" alt="">'
+    if (/^SV Testhausen$/i.test(team)) return '<svg viewBox="0 0 80 92" role="img" aria-label="SV Testhausen Wappen"><path d="M40 3 72 12v33c0 20-13 36-32 44C21 81 8 65 8 45V12Z" fill="#315d8f" stroke="#e9f2ff" stroke-width="3"/><path d="M11 28h58" stroke="#e9f2ff" stroke-width="4"/><text x="40" y="22" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">SV</text><text x="40" y="39" text-anchor="middle" font-size="7" font-weight="900" fill="#fff">TEST</text><circle cx="40" cy="61" r="13" fill="#fff"/><path d="m40 51 4 4-2 6h-5l-2-6zM28 61l6-3 5 5-3 5-6-2zM52 61l-6-3-5 5 3 5 6-2z" fill="#1b2635"/></svg>'
+    if (!team) return '<img src="./img/icon-96.png" alt="">'
+    const initials = team.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase()
+    return `<span class="public-team-crest-placeholder" aria-label="${initials}">${initials}</span>`
+  }
+  document.querySelectorAll("[data-public-team-picker]").forEach(picker => {
+    const select = picker.querySelector("select"), crest = picker.querySelector("[data-public-team-crest]")
+    if (!select || !crest) return
+    const updateCrest = () => { crest.innerHTML = teamCrestMarkup(select.value) }
+    select.addEventListener("change", updateCrest)
+    new MutationObserver(updateCrest).observe(select, { childList: true })
+    updateCrest()
+  })
   const weather = document.querySelector("[data-public-weather]")
   const routeOrder = ["index.html", "spielplan.html", "team.html", "saison.html", "index.html#ticker", "index.html#login"]
   const transitionHalfMs = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 180

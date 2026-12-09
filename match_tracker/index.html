@@ -8213,7 +8213,6 @@ button[title*="löschen" i]:hover{
 </div>
 
 <nav class="app-bottom-nav" aria-label="Hauptnavigation">
-  <div id="mobileTeamIdentity" class="mobile-team-identity" aria-label="Aktive Mannschaft"></div>
   <div class="app-bottom-nav-links">
   <a class="active" data-nav="start" href="index.html" onclick="return matchTrackerNavigate('start',event)"><span aria-hidden="true">⌂</span><span>Start</span></a>
   <a data-nav="schedule" href="spielplan.html"><span aria-hidden="true">▦</span><span>Spielplan</span></a>
@@ -12809,13 +12808,10 @@ function updateGuestAdminPushVisibility(){
 }
 
 function renderMobileTeamIdentity(){
-  const box=document.getElementById("mobileTeamIdentity")
   const startTeam=document.getElementById("mobileStartTeam")
-  if(!teams.length){if(box)box.innerHTML='<span class="mobile-team-identity-empty">Noch keine Mannschaft angelegt</span>';if(startTeam){startTeam.innerHTML="";startTeam.hidden=true}return}
+  if(!teams.length){if(startTeam){startTeam.innerHTML="";startTeam.hidden=true}return}
   const selected=teams.includes(activeTeam)?activeTeam:teams[0]
-  if(box)box.innerHTML=`<span class="mobile-team-crest" aria-hidden="true">${teamCrestMarkup(selected)}</span>
-    <label class="mobile-team-picker"><select aria-label="Aktive Mannschaft wählen" onchange="selectTeam(this.value)">${teams.map(team=>`<option value="${escapeHtml(team)}"${team===selected?" selected":""}>${escapeHtml(team)}</option>`).join("")}</select><span class="mobile-team-picked" aria-hidden="true">▾</span></label>`
-  if(startTeam){startTeam.innerHTML=`<span class="mobile-start-team-crest" aria-hidden="true">${teamCrestMarkup(selected)}</span><span class="mobile-start-team-copy"><small>Aktive Mannschaft</small><strong>${escapeHtml(selected)}</strong></span>`;startTeam.hidden=false}
+  if(startTeam){startTeam.innerHTML=`<span class="mobile-start-team-crest" aria-hidden="true">${teamCrestMarkup(selected)}</span><span class="mobile-start-team-copy"><small>Aktive Mannschaft</small><select aria-label="Aktive Mannschaft wählen" onchange="selectTeam(this.value)">${teams.map(team=>`<option value="${escapeHtml(team)}"${team===selected?" selected":""}>${escapeHtml(team)}</option>`).join("")}</select></span><span class="mobile-start-team-arrow" aria-hidden="true">▾</span>`;startTeam.hidden=false}
 }
 
   function validateMatchForm(){
@@ -17039,7 +17035,9 @@ document.addEventListener("visibilitychange",()=>{
   #mobileStartTeam .mobile-start-team-crest>.club-crest>svg{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important}
   #mobileStartTeam .mobile-start-team-copy{display:grid!important;gap:2px!important;flex:1 1 auto!important;min-width:0!important;line-height:1.15!important}
   #mobileStartTeam .mobile-start-team-copy small{color:#aab8bf!important;font-size:8px!important;font-weight:700!important;letter-spacing:.04em!important;white-space:nowrap!important}
-  #mobileStartTeam .mobile-start-team-copy strong{display:block!important;min-width:0!important;overflow:hidden!important;color:#f2f6f7!important;font-size:11px!important;font-weight:800!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+  #mobileStartTeam .mobile-start-team-copy select{display:block!important;width:100%!important;height:22px!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;outline:0!important;background:transparent!important;color:#f2f6f7!important;font:800 12px/22px Inter,ui-sans-serif,system-ui,sans-serif!important;text-align:left!important;text-overflow:ellipsis!important;appearance:none!important;-webkit-appearance:none!important}
+  #mobileStartTeam .mobile-start-team-copy select option{background:#17232a!important;color:#f2f6f7!important}
+  #mobileStartTeam .mobile-start-team-arrow{display:grid!important;place-items:center!important;flex:0 0 25px!important;width:25px!important;height:25px!important;border:1px solid rgba(185,239,103,.28)!important;border-radius:7px!important;background:rgba(185,239,103,.10)!important;color:#d7f0a8!important;font-size:17px!important;font-weight:900!important;line-height:1!important}
 }
 </style>
 <script src="./public-page-ui.js" defer></script>
