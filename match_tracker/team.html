@@ -20,7 +20,7 @@
     @media(max-width:360px){.players{grid-template-columns:1fr}}
   </style>
   <link rel="stylesheet" href="./mobile-nav.css">
-  <link rel="stylesheet" href="./public-pages-theme.css?v=40">
+  <link rel="stylesheet" href="./public-pages-theme.css?v=41">
 </head>
 <body class="has-bottom-nav">
   <div class="hero-wrap"><header class="hero-banner-img"><div class="hero-overlay"><div class="hero-brand"><div><div class="hero-kicker">MATCHDAY • TEAM MANAGEMENT</div><div class="hero-title">Match Tracker</div></div></div></div></header></div>
@@ -48,7 +48,7 @@
   <main>
     <section class="intro">
       <div><div class="eyebrow">Mannschaft · öffentlich</div><h1>Team & Kader</h1><p>Die Spielerinnen und Spieler unserer Mannschaften auf einen Blick.</p></div>
-      <div class="team-picker"><label for="teamSelect">Mannschaft auswählen</label><div class="public-team-select" data-public-team-picker><span class="public-team-crest" data-public-team-crest aria-hidden="true"></span><select id="teamSelect" disabled><option>Kader werden geladen …</option></select></div></div>
+      <div class="team-picker"><div class="public-team-select" data-public-team-picker><span class="public-team-crest" data-public-team-crest aria-hidden="true"></span><span class="public-team-copy"><label class="public-team-caption" for="teamSelect">Aktive Mannschaft</label><select id="teamSelect" aria-label="Aktive Mannschaft wählen" disabled><option>Kader werden geladen …</option></select></span><span class="public-team-arrow" aria-hidden="true">▾</span></div></div>
     </section>
     <div class="page-sync-state" id="pageSyncState" role="status" aria-live="polite" hidden></div>
     <section class="roster" id="roster" aria-live="polite"><div class="loading">Kader werden geladen …</div></section>
