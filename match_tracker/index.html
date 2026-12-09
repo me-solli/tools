@@ -8095,17 +8095,20 @@ button[title*="löschen" i]:hover{
   <div class="main">
 
   <div id="saveStatus" style="font-size:12px;opacity:.7;margin-top:-10px;margin-bottom:10px"></div>
-  <section class="mobile-push-strip" aria-label="Push-Nachrichten">
+  <div class="mobile-start-heading"><div class="mobile-start-eyebrow">DEIN MANNSCHAFTS-DASHBOARD</div><h1>Startseite</h1><p class="mobile-start-description">Begegnungen und Benachrichtigungen deiner Mannschaft.</p><div id="mobileStartTeam" class="mobile-start-team" aria-live="polite"></div></div>
+  <div id="teamQuickBar" class="matchday-quickbar" aria-label="Trainer-Zentrale Schnellzugriff"></div>
+  <div id="startMatchSectionHeading" class="start-match-section-heading" aria-hidden="true"><span>BEGEGNUNGEN</span></div>
+  <div id="startMatchSwitcher" class="start-match-switcher" role="group" aria-label="Begegnungen auf der Startseite">
+    <button type="button" data-start-view="next" aria-pressed="true" aria-controls="nextGameCard" onclick="setStartMatchView('next')">Nächstes Spiel</button>
+    <button type="button" data-start-view="last" aria-pressed="false" aria-controls="lastMatchdayCard" onclick="setStartMatchView('last')">Letzte Ereignisse</button>
+    <button type="button" data-start-view="push" aria-pressed="false" aria-controls="mobilePushPanel" onclick="setStartMatchView('push')">Push aktivieren</button>
+  </div>
+  <section id="mobilePushPanel" class="mobile-push-strip mobile-push-panel" aria-label="Spielbenachrichtigungen">
     <div class="mobile-push-copy"><span class="mobile-push-icon" aria-hidden="true">🔔</span><div><strong>Spielbenachrichtigungen</strong><small id="pushNotificationStatus" class="push-notification-status" aria-live="polite">Spielbeginn · Tore · Endstand</small></div></div>
     <button id="pushSubscribeButton" class="push-subscribe-button" type="button" onclick="toggleMatchPushNotifications()"><span id="pushSubscribeLabel">Push aktivieren</span></button>
+    <p class="mobile-push-explanation">Erhalte Meldungen bei Spielbeginn, Toren und Endstand. Erlaube Benachrichtigungen für diese Website in den Handy- oder Browser-Einstellungen. Während du den Live-Ticker aktiv geöffnet hast, pausieren Push-Meldungen.</p>
     <button class="guest-admin-push-button" type="button" hidden onclick="openGuestAdminPushPairing()">Anfragen-Push nur für mich einrichten</button>
   </section>
-  <div class="mobile-start-heading"><div class="mobile-start-eyebrow">DEIN MANNSCHAFTS-DASHBOARD</div><h1>Startseite</h1><p class="mobile-start-description">Nächstes Spiel und letzte Ergebnisse deiner Mannschaft.</p><div id="mobileStartTeam" class="mobile-start-team" aria-live="polite"></div></div>
-  <div id="teamQuickBar" class="matchday-quickbar" aria-label="Trainer-Zentrale Schnellzugriff"></div>
-  <div id="startMatchSwitcher" class="start-match-switcher" role="group" aria-label="Begegnungen auf der Startseite">
-    <button type="button" aria-pressed="true" aria-controls="nextGameCard" onclick="setStartMatchView('next')">Nächste Begegnung</button>
-    <button type="button" aria-pressed="false" aria-controls="lastMatchdayCard" onclick="setStartMatchView('last')">Letzte Ergebnisse</button>
-  </div>
   <div id="nextGameCard"></div>
   <div id="lastMatchdayCard" class="last-matchday-wrap"></div>
 
@@ -12819,12 +12822,14 @@ function renderMobileTeamIdentity(){
 }
 
 function setStartMatchView(view){
-  if(view!=="next"&&view!=="last")return
+  if(view!=="next"&&view!=="last"&&view!=="push")return
   document.body.dataset.startMatchView=view
   document.querySelectorAll("#startMatchSwitcher button[aria-controls]").forEach(tab=>{
-    const active=tab.getAttribute("aria-controls")===(view==="next"?"nextGameCard":"lastMatchdayCard")
+    const active=tab.dataset.startView===view
     tab.setAttribute("aria-pressed",String(active))
   })
+  const heading=document.querySelector("#startMatchSectionHeading span")
+  if(heading)heading.textContent=view==="push"?"BENACHRICHTIGUNGEN":view==="last"?"LETZTE EREIGNISSE":"BEGEGNUNGEN"
 }
 
   function validateMatchForm(){
@@ -17054,12 +17059,20 @@ document.addEventListener("visibilitychange",()=>{
 }
 </style>
 <style id="mobile-start-match-switcher">
-#startMatchSwitcher{display:none}
+#startMatchSwitcher,.start-match-section-heading{display:none}
 @media(max-width:780px){
-  body.has-bottom-nav:not(.mobile-login-open) #startMatchSwitcher{display:flex;gap:4px;box-sizing:border-box;width:min(420px,100%);margin:0 0 10px;padding:4px;border:1px solid rgba(180,220,232,.12);border-radius:12px;background:rgba(14,26,32,.56)}
-  #startMatchSwitcher button{flex:1;min-width:0;min-height:36px;padding:7px 8px;border:1px solid transparent;border-radius:9px;background:transparent;color:#c5d1d5;font:750 11px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;cursor:pointer}
-  #startMatchSwitcher button[aria-pressed="true"]{border-color:rgba(184,201,158,.54);background:rgba(184,201,158,.14);color:#e5eedc;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
-  body[data-start-match-view="next"] #lastMatchdayCard,body[data-start-match-view="last"] #nextGameCard{display:none!important}
+  body.has-bottom-nav:not(.mobile-login-open) .start-match-section-heading{display:flex;align-items:center;gap:9px;margin:16px 2px 8px;color:#e7f0f3;font-size:10px;font-weight:850;letter-spacing:.12em}
+  .start-match-section-heading::before{content:"";flex:0 0 3px;width:3px;height:20px;border-radius:3px;background:linear-gradient(180deg,#b9ef67,#58e0ff);box-shadow:0 0 9px rgba(88,224,255,.38)}
+  .start-match-section-heading::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,rgba(180,220,232,.24),rgba(180,220,232,.04))}
+  body.has-bottom-nav:not(.mobile-login-open) #startMatchSwitcher{display:flex;gap:3px;box-sizing:border-box;width:min(420px,100%);margin:0 0 10px;padding:4px;border:1px solid rgba(180,220,232,.14);border-radius:12px;background:#17232a;box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
+  #startMatchSwitcher button{flex:1;min-width:0;min-height:36px;padding:7px 5px;border:1px solid transparent;border-radius:8px;background:transparent;color:#c4d0d5;font:700 10px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+  #startMatchSwitcher button:focus-visible{outline:2px solid #58e0ff;outline-offset:2px}
+  #startMatchSwitcher button[aria-pressed="true"]{border-color:rgba(184,201,158,.42);background:rgba(184,201,158,.13);color:#dbe7c9;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+  body[data-start-match-view="next"] #lastMatchdayCard,body[data-start-match-view="next"] #mobilePushPanel,
+  body[data-start-match-view="last"] #nextGameCard,body[data-start-match-view="last"] #mobilePushPanel,
+  body[data-start-match-view="push"] #nextGameCard,body[data-start-match-view="push"] #lastMatchdayCard{display:none!important}
+  body.has-bottom-nav[data-start-match-view="push"] #mobilePushPanel{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 12px;margin:0 0 14px;padding:12px;border:1px solid rgba(180,220,232,.16);border-radius:14px;background:linear-gradient(145deg,rgba(230,241,245,.045),rgba(211,229,235,.018)),rgba(14,26,32,.72);box-shadow:0 8px 20px rgba(0,0,0,.12)}
+  #mobilePushPanel .mobile-push-explanation{grid-column:1/-1;margin:0;color:#b4c3ca;font-size:11px;line-height:1.55}
 }
 </style>
 <script src="./public-page-ui.js" defer></script>
