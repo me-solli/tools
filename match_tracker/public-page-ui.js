@@ -1,9 +1,40 @@
 (() => {
   const weather = document.querySelector("[data-public-weather]")
   const routeOrder = ["index.html", "spielplan.html", "team.html", "saison.html", "index.html#ticker", "index.html#login"]
+  const transitionHalfMs = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 180
+  const clearSwipeState = () => { delete document.documentElement.dataset.mtSwipeStage; delete document.documentElement.dataset.mtPageSwipe }
+
+  const routeIndex = value => {
+    const url = new URL(value, location.href)
+    const path = url.pathname.split("/").filter(Boolean).pop() || "index.html"
+    const route = path === "index.html" ? (url.hash === "#ticker" ? "index.html#ticker" : url.hash === "#login" ? "index.html#login" : "index.html") : path
+    return routeOrder.indexOf(route)
+  }
+
+  if (document.documentElement.dataset.mtSwipeStage === "enter") {
+    window.setTimeout(clearSwipeState, transitionHalfMs)
+  }
+
+  document.addEventListener("click", event => {
+    const link = event.target.closest?.(".app-bottom-nav a[href],.nav a[href],.desktop-start-nav a[href]")
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target || link.hasAttribute("download")) return
+    const target = new URL(link.href, location.href)
+    if (target.origin !== location.origin) return
+    const currentIndex = routeIndex(location.href), nextIndex = routeIndex(target.href)
+    if (currentIndex < 0 || nextIndex < 0 || currentIndex === nextIndex) return
+    const direction = nextIndex > currentIndex ? "left" : "right"
+    try { sessionStorage.setItem("mt-page-swipe", direction) } catch {}
+    document.documentElement.dataset.mtPageSwipe = direction
+    event.preventDefault()
+    document.documentElement.dataset.mtSwipeStage = "exit"
+    window.setTimeout(() => location.assign(target.href), transitionHalfMs)
+  })
 
   if (weather) {
     const current = weather.querySelector("[data-weather-current]")
+    const currentIcon = current.querySelector("[data-weather-icon]")
+    const currentTemp = current.querySelector("[data-weather-temp]")
+    const currentLabel = current.querySelector("[data-weather-label]")
     const details = weather.querySelector("[data-weather-details]")
     const weatherMap = {
       0:["☀️","Klar"],1:["🌤️","Überwiegend klar"],2:["⛅","Teilweise bewölkt"],3:["☁️","Bedeckt"],
@@ -25,11 +56,15 @@
         const rainIndex=hourlyTimes.findIndex(time=>String(time).slice(0,13)===stamp)
         const rain=rainIndex>=0&&Number.isFinite(Number(rainValues[rainIndex]))?`${Math.round(Number(rainValues[rainIndex]))}% Regen`:null
         const [icon,label]=weatherMap[Number(c.weather_code)]||["🌤️","Wetterlage"]
-        current.textContent=`${icon} ${Math.round(Number(c.temperature_2m))} °C · ${label}`
+        currentIcon.textContent=icon
+        currentTemp.textContent=`${Math.round(Number(c.temperature_2m))} °C`
+        currentLabel.textContent=label
         details.textContent=[`💧 ${Math.round(Number(c.relative_humidity_2m))}%`,rain,`💨 ${Math.round(Number(c.wind_speed_10m))} km/h ${direction(c.wind_direction_10m)}`,`Gefühlt ${Math.round(Number(c.apparent_temperature))} °C`].filter(Boolean).join(" · ")
         weather.dataset.weatherLoaded="true"
       } catch {
-        current.textContent="Wetter aktuell nicht verfügbar"
+        currentIcon.textContent="☁️"
+        currentTemp.textContent="– °C"
+        currentLabel.textContent="Wetter nicht verfügbar"
         details.textContent="Sportplatz Riedmoos · Zum Hirschdamm 3 · 85716 Unterschleißheim"
       }
     }
@@ -64,24 +99,20 @@
     if(currentPath==="index.html"&&destination.startsWith("index.html")&&typeof window.matchTrackerNavigate==="function"){
       document.documentElement.dataset.mtPageSwipe=swipeDirection
       const section=destination.endsWith("#ticker")?"ticker":destination.endsWith("#login")?"login":"start"
-      if(document.startViewTransition)document.startViewTransition(()=>window.matchTrackerNavigate(section))
+      if(document.startViewTransition){const transition=document.startViewTransition(()=>window.matchTrackerNavigate(section));transition.finished.then(clearSwipeState,clearSwipeState)}
       else{
         document.documentElement.dataset.mtSwipeStage="exit"
         window.setTimeout(()=>{
           window.matchTrackerNavigate(section)
           document.documentElement.dataset.mtSwipeStage="enter"
-          window.setTimeout(()=>{delete document.documentElement.dataset.mtSwipeStage;delete document.documentElement.dataset.mtPageSwipe},280)
-        },240)
+          window.setTimeout(clearSwipeState,transitionHalfMs)
+        },transitionHalfMs)
       }
       return
     }
     try { sessionStorage.setItem("mt-page-swipe",swipeDirection) } catch {}
     document.documentElement.dataset.mtPageSwipe=swipeDirection
-    if(!document.startViewTransition){
-      document.documentElement.dataset.mtSwipeStage="exit"
-      window.setTimeout(()=>{location.href=destination},240)
-      return
-    }
-    location.href=destination
+    document.documentElement.dataset.mtSwipeStage="exit"
+    window.setTimeout(()=>{location.href=destination},transitionHalfMs)
   },{passive:true})
 })()

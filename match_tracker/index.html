@@ -18,7 +18,7 @@
 <meta name="theme-color" content="#30414b">
 <link rel="icon" href="img/icon-96.png">
 <link rel="stylesheet" href="./page-transition.css">
-<script>try{const d=sessionStorage.getItem("mt-page-swipe");if(d==="left"||d==="right"){document.documentElement.dataset.mtPageSwipe=d;if(!document.startViewTransition)document.documentElement.dataset.mtSwipeStage="enter";sessionStorage.removeItem("mt-page-swipe")}}catch{}</script>
+<script>try{const d=sessionStorage.getItem("mt-page-swipe");if(d==="left"||d==="right"){document.documentElement.dataset.mtPageSwipe=d;document.documentElement.dataset.mtSwipeStage="enter";sessionStorage.removeItem("mt-page-swipe")}}catch{}</script>
   
 <style>
 
@@ -8041,12 +8041,12 @@ button[title*="löschen" i]:hover{
 
 <nav class="desktop-start-nav" aria-label="Hauptnavigation">
   <a class="desktop-start-nav-brand" href="index.html" aria-label="Match Tracker Startseite"><img src="img/icon-96.png" alt=""></a>
-  <a class="active" data-nav="start" href="index.html" aria-current="page" onclick="return matchTrackerNavigate('start')"><span aria-hidden="true">⌂</span>Start</a>
+  <a class="active" data-nav="start" href="index.html" aria-current="page" onclick="return matchTrackerNavigate('start',event)"><span aria-hidden="true">⌂</span>Start</a>
   <a data-nav="schedule" href="spielplan.html"><span aria-hidden="true">▦</span>Spielplan</a>
   <a data-nav="team" href="team.html"><span aria-hidden="true">👥</span>Team</a>
   <a data-nav="season" href="saison.html"><span aria-hidden="true">▤</span>Saison</a>
-  <a data-nav="ticker" href="index.html#ticker" onclick="return matchTrackerNavigate('ticker')"><span aria-hidden="true">◉</span>Live-Ticker</a>
-  <a data-nav="login" href="index.html#login" onclick="return matchTrackerNavigate('login')"><span aria-hidden="true">↪</span>Login</a>
+  <a data-nav="ticker" href="index.html#ticker" onclick="return matchTrackerNavigate('ticker',event)"><span aria-hidden="true">◉</span>Live-Ticker</a>
+  <a data-nav="login" href="index.html#login" onclick="return matchTrackerNavigate('login',event)"><span aria-hidden="true">↪</span>Login</a>
 </nav>
 
 <section class="mobile-login-intro" aria-label="Login">
@@ -8215,12 +8215,12 @@ button[title*="löschen" i]:hover{
 <nav class="app-bottom-nav" aria-label="Hauptnavigation">
   <div id="mobileTeamIdentity" class="mobile-team-identity" aria-label="Aktive Mannschaft"></div>
   <div class="app-bottom-nav-links">
-  <a class="active" data-nav="start" href="index.html" onclick="return matchTrackerNavigate('start')"><span aria-hidden="true">⌂</span><span>Start</span></a>
+  <a class="active" data-nav="start" href="index.html" onclick="return matchTrackerNavigate('start',event)"><span aria-hidden="true">⌂</span><span>Start</span></a>
   <a data-nav="schedule" href="spielplan.html"><span aria-hidden="true">▦</span><span>Spielplan</span></a>
   <a data-nav="team" href="team.html"><span aria-hidden="true">👥</span><span>Team</span></a>
   <a data-nav="season" href="saison.html"><span aria-hidden="true">▤</span><span>Saison</span></a>
-  <a data-nav="ticker" href="index.html#ticker" onclick="return matchTrackerNavigate('ticker')"><span aria-hidden="true">◉</span><span>Live-Ticker</span></a>
-  <a data-nav="login" href="index.html#login" onclick="return matchTrackerNavigate('login')"><span aria-hidden="true">↪</span><span>Login</span></a>
+  <a data-nav="ticker" href="index.html#ticker" onclick="return matchTrackerNavigate('ticker',event)"><span aria-hidden="true">◉</span><span>Live-Ticker</span></a>
+  <a data-nav="login" href="index.html#login" onclick="return matchTrackerNavigate('login',event)"><span aria-hidden="true">↪</span><span>Login</span></a>
   </div>
 </nav>
 <script>
@@ -8245,7 +8245,24 @@ function matchTrackerSetNav(section){
     if(active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current")
   })
 }
-function matchTrackerNavigate(section){
+function matchTrackerNavigate(section,event){
+  if(event&&event.type==="click"){
+    event.preventDefault()
+    const order=["start","schedule","team","season","ticker","login"]
+    const currentLink=document.querySelector(".app-bottom-nav a.active[data-nav],.desktop-start-nav a.active[data-nav]")
+    const current=order.indexOf(currentLink?.dataset.nav||"start"),next=order.indexOf(section)
+    if(current===next)return false
+    const direction=next>current?"left":"right"
+    const clear=()=>{delete document.documentElement.dataset.mtSwipeStage;delete document.documentElement.dataset.mtPageSwipe}
+    document.documentElement.dataset.mtPageSwipe=direction
+    if(document.startViewTransition){const transition=document.startViewTransition(()=>matchTrackerNavigate(section));transition.finished.then(clear,clear)}
+    else{
+      const transitionHalfMs=window.matchMedia("(prefers-reduced-motion: reduce)").matches?1:180
+      document.documentElement.dataset.mtSwipeStage="exit"
+      window.setTimeout(()=>{matchTrackerNavigate(section);document.documentElement.dataset.mtSwipeStage="enter";window.setTimeout(clear,transitionHalfMs)},transitionHalfMs)
+    }
+    return false
+  }
   matchTrackerSetNav(section)
   const liveBox=document.getElementById("liveMode")
   const dismissTicker=()=>{if(!liveBox||liveBox.classList.contains("hidden"))return;if(liveBox.querySelector(".empty-live-ticker")){liveBox.classList.add("hidden");document.body.style.overflow=""}else closeLiveMode()}
@@ -12921,12 +12938,12 @@ function renderUpcomingTickerMatches(){
 function renderTickerDesktopNav(){
   return `<nav class="desktop-start-nav" aria-label="Hauptnavigation">
     <a class="desktop-start-nav-brand" href="index.html" aria-label="Match Tracker Startseite"><img src="img/icon-96.png" alt=""></a>
-    <a data-nav="start" href="index.html" onclick="return matchTrackerNavigate('start')"><span aria-hidden="true">⌂</span>Start</a>
+    <a data-nav="start" href="index.html" onclick="return matchTrackerNavigate('start',event)"><span aria-hidden="true">⌂</span>Start</a>
     <a data-nav="schedule" href="spielplan.html"><span aria-hidden="true">▦</span>Spielplan</a>
     <a data-nav="team" href="team.html"><span aria-hidden="true">👥</span>Team</a>
     <a data-nav="season" href="saison.html"><span aria-hidden="true">▤</span>Saison</a>
-    <a class="active" data-nav="ticker" href="index.html#ticker" aria-current="page" onclick="return matchTrackerNavigate('ticker')"><span aria-hidden="true">◉</span>Live-Ticker</a>
-    <a data-nav="login" href="index.html#login" onclick="return matchTrackerNavigate('login')"><span aria-hidden="true">↪</span>Login</a>
+    <a class="active" data-nav="ticker" href="index.html#ticker" aria-current="page" onclick="return matchTrackerNavigate('ticker',event)"><span aria-hidden="true">◉</span>Live-Ticker</a>
+    <a data-nav="login" href="index.html#login" onclick="return matchTrackerNavigate('login',event)"><span aria-hidden="true">↪</span>Login</a>
   </nav>`
 }
 

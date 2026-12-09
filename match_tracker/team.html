@@ -9,7 +9,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="img/icon-96.png">
   <link rel="stylesheet" href="./page-transition.css">
-  <script>try{const d=sessionStorage.getItem("mt-page-swipe");if(d==="left"||d==="right"){document.documentElement.dataset.mtPageSwipe=d;if(!document.startViewTransition)document.documentElement.dataset.mtSwipeStage="enter";sessionStorage.removeItem("mt-page-swipe")}}catch{}</script>
+  <script>try{const d=sessionStorage.getItem("mt-page-swipe");if(d==="left"||d==="right"){document.documentElement.dataset.mtPageSwipe=d;document.documentElement.dataset.mtSwipeStage="enter";sessionStorage.removeItem("mt-page-swipe")}}catch{}</script>
   <style>
     :root{color-scheme:light;--bg:#f1f5f0;--paper:#fff;--paper2:#f7faf6;--ink:#17231b;--muted:#718078;--line:#e1e9e1;--green:#177b4e;--green2:#e8f4e9;--dark:#101a14;--shadow:0 12px 32px rgba(24,49,32,.08)}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",Arial,sans-serif}a{color:inherit;text-decoration:none}.hero{height:142px;max-width:1540px;margin:20px auto 14px;padding:0 22px}.hero-image{height:100%;border-radius:20px;background:#08121b url("./img/matchtracker_banner.jpg") center 48%/cover no-repeat;box-shadow:0 12px 30px rgba(20,50,34,.14)}
@@ -20,11 +20,11 @@
     @media(max-width:360px){.players{grid-template-columns:1fr}}
   </style>
   <link rel="stylesheet" href="./mobile-nav.css">
-  <link rel="stylesheet" href="./public-pages-theme.css?v=38">
+  <link rel="stylesheet" href="./public-pages-theme.css?v=39">
 </head>
 <body class="has-bottom-nav">
   <div class="hero-wrap"><header class="hero-banner-img"><div class="hero-overlay"><div class="hero-brand"><div><div class="hero-kicker">MATCHDAY • TEAM MANAGEMENT</div><div class="hero-title">Match Tracker</div></div></div></div></header></div>
-  <div class="public-weather-summary" data-public-weather aria-label="Wetter am Sportplatz Riedmoos"><div class="public-weather-top"><strong class="public-weather-place">📍 Sportplatz Riedmoos</strong><span class="public-weather-current" data-weather-current>Wetter wird geladen …</span></div><div class="public-weather-details" data-weather-details>Zum Hirschdamm 3 · 85716 Unterschleißheim</div></div>
+  <div class="public-weather-summary" data-public-weather aria-label="Wetter am Sportplatz Riedmoos"><div class="public-weather-top"><strong class="public-weather-place">📍 Sportplatz Riedmoos</strong><span class="public-weather-current" data-weather-current><span class="public-weather-icon" data-weather-icon aria-hidden="true">☁️</span><strong class="public-weather-temp" data-weather-temp>– °C</strong><span class="public-weather-condition" data-weather-label>Wetter wird geladen …</span></span></div><div class="public-weather-details" data-weather-details>Zum Hirschdamm 3 · 85716 Unterschleißheim</div></div>
   <nav class="nav" aria-label="Hauptnavigation">
     <img class="brandmark" src="img/icon-96.png" alt="">
     <a href="index.html"><span aria-hidden="true">⌂</span> Start</a>

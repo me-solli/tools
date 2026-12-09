@@ -65,7 +65,7 @@
     position:fixed;z-index:5000;left:50%;bottom:max(9px,env(safe-area-inset-bottom));transform:translateX(-50%);
     display:flex;flex-direction:column;align-items:stretch;gap:2px;width:min(560px,calc(100% - 20px));padding:4px;
     border:1px solid #39483d;border-radius:16px;background:rgba(20,25,21,.97);
-    box-shadow:0 10px 28px rgba(0,0,0,.32);backdrop-filter:blur(12px)
+    box-shadow:0 10px 28px rgba(0,0,0,.32);backdrop-filter:blur(12px);view-transition-name:mt-floating-nav
   }
   .app-bottom-nav-links{display:flex;align-items:stretch;gap:2px;width:100%}
   .app-bottom-nav-links a{

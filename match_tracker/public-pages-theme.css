@@ -33,9 +33,13 @@ body.has-bottom-nav::after{content:"";position:fixed;inset:0;z-index:-1;pointer-
 
 .public-weather-summary{box-sizing:border-box;width:calc(100% - 24px);max-width:1496px;margin:-5px auto 9px;padding:7px 12px 8px;border:1px solid rgba(180,220,232,.15);border-radius:14px;background:linear-gradient(145deg,rgba(230,241,245,.045),rgba(211,229,235,.018)),rgba(14,26,32,.82);box-shadow:0 8px 20px rgba(0,0,0,.13);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);color:#dce7ea}
 .public-weather-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
-.public-weather-place{min-width:0;overflow:hidden;color:#e4edf0;font-size:11px;font-weight:750;text-overflow:ellipsis;white-space:nowrap}
-.public-weather-current{flex:0 0 auto;color:#eef5f7;font-size:11px;font-weight:750;white-space:nowrap}
-.public-weather-details{margin-top:3px;color:#b1c0c6;font-size:10px;line-height:1.35}
+.public-weather-place{min-width:0;overflow:hidden;color:#c5d2d7;font-size:10px;font-weight:700;letter-spacing:.04em;text-overflow:ellipsis;white-space:nowrap}
+.public-weather-place strong{color:#e5edf0;font-size:inherit;font-weight:700}
+.public-weather-current{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;color:#aab9c0;font-size:10px;font-weight:400;white-space:nowrap}
+.public-weather-icon{font-size:14px;line-height:1}
+.public-weather-temp{color:#f2f6f7;font-size:12px;font-weight:850}
+.public-weather-condition{max-width:160px;overflow:hidden;color:#aab9c0;font-size:9px;font-weight:400;text-overflow:ellipsis;white-space:nowrap}
+.public-weather-details{margin-top:3px;color:#aab9c0;font-size:9px;font-weight:650;line-height:1.35}
 
 /* Same compact Match Tracker header as the home page. */
 body.has-bottom-nav .hero-wrap{width:calc(100% - 24px);max-width:1540px;margin:0 auto 12px;padding:0}
@@ -206,7 +210,11 @@ body.has-bottom-nav .team-filter select option{background:#1b2931;color:#eef5f7}
 @media(max-width:700px){
   body.has-bottom-nav .hero-wrap{width:calc(100% - 20px);margin:0 auto 12px}
   .public-weather-summary{width:calc(100% - 20px);margin:-5px auto 8px;padding:7px 10px 8px}
-  .public-weather-place,.public-weather-current{font-size:10px}
+  .public-weather-place{font-size:9px}
+  .public-weather-current{font-size:10px}
+  .public-weather-icon{font-size:14px}
+  .public-weather-temp{font-size:12px}
+  .public-weather-condition{max-width:115px;font-size:9px}
   .public-weather-details{font-size:9px;line-height:1.35}
   .hero-banner-img{border-radius:14px}
   .intro{margin:18px 2px 14px;gap:14px}
