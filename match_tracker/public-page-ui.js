@@ -2,7 +2,7 @@
   const weather = document.querySelector("[data-public-weather]")
   const routeOrder = ["index.html", "spielplan.html", "team.html", "saison.html", "index.html#ticker", "index.html#login"]
   const transitionHalfMs = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 180
-  const clearSwipeState = () => { delete document.documentElement.dataset.mtSwipeStage; delete document.documentElement.dataset.mtPageSwipe }
+  const clearSwipeState = () => { delete document.documentElement.dataset.mtSwipeStage; delete document.documentElement.dataset.mtPageSwipe; delete document.documentElement.dataset.mtTransitionMode }
 
   const routeIndex = value => {
     const url = new URL(value, location.href)
@@ -24,7 +24,9 @@
     if (currentIndex < 0 || nextIndex < 0 || currentIndex === nextIndex) return
     const direction = nextIndex > currentIndex ? "left" : "right"
     try { sessionStorage.setItem("mt-page-swipe", direction) } catch {}
+    try { sessionStorage.setItem("mt-page-transition-mode", "fade") } catch {}
     document.documentElement.dataset.mtPageSwipe = direction
+    document.documentElement.dataset.mtTransitionMode = "fade"
     event.preventDefault()
     document.documentElement.dataset.mtSwipeStage = "exit"
     window.setTimeout(() => location.assign(target.href), transitionHalfMs)
@@ -96,6 +98,8 @@
     const next=(index+(dx<0?1:routeOrder.length-1))%routeOrder.length
     const swipeDirection=dx<0?"left":"right"
     const destination=routeOrder[next]
+    delete document.documentElement.dataset.mtTransitionMode
+    try { sessionStorage.removeItem("mt-page-transition-mode") } catch {}
     if(currentPath==="index.html"&&destination.startsWith("index.html")&&typeof window.matchTrackerNavigate==="function"){
       document.documentElement.dataset.mtPageSwipe=swipeDirection
       const section=destination.endsWith("#ticker")?"ticker":destination.endsWith("#login")?"login":"start"

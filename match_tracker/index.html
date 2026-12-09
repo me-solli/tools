@@ -18,7 +18,7 @@
 <meta name="theme-color" content="#30414b">
 <link rel="icon" href="img/icon-96.png">
 <link rel="stylesheet" href="./page-transition.css">
-<script>try{const d=sessionStorage.getItem("mt-page-swipe");if(d==="left"||d==="right"){document.documentElement.dataset.mtPageSwipe=d;document.documentElement.dataset.mtSwipeStage="enter";sessionStorage.removeItem("mt-page-swipe")}}catch{}</script>
+<script>try{const d=sessionStorage.getItem("mt-page-swipe"),m=sessionStorage.getItem("mt-page-transition-mode");if(d==="left"||d==="right"){document.documentElement.dataset.mtPageSwipe=d;document.documentElement.dataset.mtSwipeStage="enter"}if(m==="fade")document.documentElement.dataset.mtTransitionMode=m;sessionStorage.removeItem("mt-page-swipe");sessionStorage.removeItem("mt-page-transition-mode")}catch{}</script>
   
 <style>
 
@@ -8253,8 +8253,9 @@ function matchTrackerNavigate(section,event){
     const current=order.indexOf(currentLink?.dataset.nav||"start"),next=order.indexOf(section)
     if(current===next)return false
     const direction=next>current?"left":"right"
-    const clear=()=>{delete document.documentElement.dataset.mtSwipeStage;delete document.documentElement.dataset.mtPageSwipe}
+    const clear=()=>{delete document.documentElement.dataset.mtSwipeStage;delete document.documentElement.dataset.mtPageSwipe;delete document.documentElement.dataset.mtTransitionMode}
     document.documentElement.dataset.mtPageSwipe=direction
+    document.documentElement.dataset.mtTransitionMode="fade"
     if(document.startViewTransition){const transition=document.startViewTransition(()=>matchTrackerNavigate(section));transition.finished.then(clear,clear)}
     else{
       const transitionHalfMs=window.matchMedia("(prefers-reduced-motion: reduce)").matches?1:180
