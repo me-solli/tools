@@ -2,6 +2,7 @@
   const weather = document.querySelector("[data-public-weather]")
   const routeOrder = ["index.html", "spielplan.html", "team.html", "saison.html", "index.html#ticker", "index.html#login"]
   const transitionHalfMs = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 180
+  const fadeHalfMs = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 240
   const clearSwipeState = () => { delete document.documentElement.dataset.mtSwipeStage; delete document.documentElement.dataset.mtPageSwipe; delete document.documentElement.dataset.mtTransitionMode }
 
   const routeIndex = value => {
@@ -12,7 +13,7 @@
   }
 
   if (document.documentElement.dataset.mtSwipeStage === "enter") {
-    window.setTimeout(clearSwipeState, transitionHalfMs)
+    window.setTimeout(clearSwipeState, document.documentElement.dataset.mtTransitionMode === "fade" ? fadeHalfMs : transitionHalfMs)
   }
 
   document.addEventListener("click", event => {
@@ -29,7 +30,7 @@
     document.documentElement.dataset.mtTransitionMode = "fade"
     event.preventDefault()
     document.documentElement.dataset.mtSwipeStage = "exit"
-    window.setTimeout(() => location.assign(target.href), transitionHalfMs)
+    window.setTimeout(() => location.assign(target.href), fadeHalfMs)
   })
 
   if (weather) {
@@ -103,15 +104,12 @@
     if(currentPath==="index.html"&&destination.startsWith("index.html")&&typeof window.matchTrackerNavigate==="function"){
       document.documentElement.dataset.mtPageSwipe=swipeDirection
       const section=destination.endsWith("#ticker")?"ticker":destination.endsWith("#login")?"login":"start"
-      if(document.startViewTransition){const transition=document.startViewTransition(()=>window.matchTrackerNavigate(section));transition.finished.then(clearSwipeState,clearSwipeState)}
-      else{
-        document.documentElement.dataset.mtSwipeStage="exit"
-        window.setTimeout(()=>{
-          window.matchTrackerNavigate(section)
-          document.documentElement.dataset.mtSwipeStage="enter"
-          window.setTimeout(clearSwipeState,transitionHalfMs)
-        },transitionHalfMs)
-      }
+      document.documentElement.dataset.mtSwipeStage="exit"
+      window.setTimeout(()=>{
+        window.matchTrackerNavigate(section)
+        document.documentElement.dataset.mtSwipeStage="enter"
+        window.setTimeout(clearSwipeState,transitionHalfMs)
+      },transitionHalfMs)
       return
     }
     try { sessionStorage.setItem("mt-page-swipe",swipeDirection) } catch {}

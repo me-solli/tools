@@ -1,6 +1,6 @@
 @view-transition{navigation:none}
 
-:root{--mt-transition-duration:360ms;--mt-transition-half:180ms;--mt-transition-ease:cubic-bezier(.22,.72,.18,1)}
+:root{--mt-transition-duration:360ms;--mt-transition-half:180ms;--mt-fade-duration:480ms;--mt-fade-half:240ms;--mt-transition-ease:cubic-bezier(.22,.72,.18,1)}
 ::view-transition-group(root),
 ::view-transition-group(mt-floating-nav){animation-duration:var(--mt-transition-duration);animation-timing-function:var(--mt-transition-ease)}
 ::view-transition-group(mt-floating-nav){animation:none!important}
@@ -28,17 +28,17 @@ html[data-mt-page-swipe="left"]::view-transition-old(root){animation:mt-page-exi
 html[data-mt-page-swipe="left"]::view-transition-new(root){animation:mt-page-enter-from-right var(--mt-transition-duration) var(--mt-transition-ease) both}
 html[data-mt-page-swipe="right"]::view-transition-old(root){animation:mt-page-exit-right var(--mt-transition-duration) var(--mt-transition-ease) both}
 html[data-mt-page-swipe="right"]::view-transition-new(root){animation:mt-page-enter-from-left var(--mt-transition-duration) var(--mt-transition-ease) both}
-html[data-mt-transition-mode="fade"]::view-transition-old(root){animation:mt-tap-exit var(--mt-transition-duration) var(--mt-transition-ease) both}
-html[data-mt-transition-mode="fade"]::view-transition-new(root){animation:mt-tap-enter var(--mt-transition-duration) var(--mt-transition-ease) both}
+html[data-mt-transition-mode="fade"]::view-transition-old(root){animation:mt-tap-exit var(--mt-fade-duration) var(--mt-transition-ease) both}
+html[data-mt-transition-mode="fade"]::view-transition-new(root){animation:mt-tap-enter var(--mt-fade-duration) var(--mt-transition-ease) both}
 
 html[data-mt-swipe-stage="exit"][data-mt-page-swipe="left"] body>:not(.app-bottom-nav):not(script):not(style){animation:mt-page-exit-left var(--mt-transition-half) var(--mt-transition-ease) both}
 html[data-mt-swipe-stage="exit"][data-mt-page-swipe="right"] body>:not(.app-bottom-nav):not(script):not(style){animation:mt-page-exit-right var(--mt-transition-half) var(--mt-transition-ease) both}
 html[data-mt-swipe-stage="enter"][data-mt-page-swipe="left"] body>:not(.app-bottom-nav):not(script):not(style){animation:mt-page-enter-from-right var(--mt-transition-half) var(--mt-transition-ease) both}
 html[data-mt-swipe-stage="enter"][data-mt-page-swipe="right"] body>:not(.app-bottom-nav):not(script):not(style){animation:mt-page-enter-from-left var(--mt-transition-half) var(--mt-transition-ease) both}
-html[data-mt-transition-mode="fade"][data-mt-swipe-stage="exit"] body>:not(.app-bottom-nav):not(script):not(style){animation:mt-tap-exit var(--mt-transition-half) var(--mt-transition-ease) both}
-html[data-mt-transition-mode="fade"][data-mt-swipe-stage="enter"] body>:not(.app-bottom-nav):not(script):not(style){animation:mt-tap-enter var(--mt-transition-half) var(--mt-transition-ease) both}
+html[data-mt-transition-mode="fade"][data-mt-swipe-stage="exit"] body>:not(.app-bottom-nav):not(script):not(style){animation:mt-tap-exit var(--mt-fade-half) var(--mt-transition-ease) both}
+html[data-mt-transition-mode="fade"][data-mt-swipe-stage="enter"] body>:not(.app-bottom-nav):not(script):not(style){animation:mt-tap-enter var(--mt-fade-half) var(--mt-transition-ease) both}
 
 @media(prefers-reduced-motion:reduce){
-  :root{--mt-transition-duration:1ms;--mt-transition-half:1ms}
+  :root{--mt-transition-duration:1ms;--mt-transition-half:1ms;--mt-fade-duration:1ms;--mt-fade-half:1ms}
   ::view-transition-group(root),::view-transition-group(mt-floating-nav){animation-duration:1ms}
 }

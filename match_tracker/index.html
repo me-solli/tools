@@ -8256,12 +8256,9 @@ function matchTrackerNavigate(section,event){
     const clear=()=>{delete document.documentElement.dataset.mtSwipeStage;delete document.documentElement.dataset.mtPageSwipe;delete document.documentElement.dataset.mtTransitionMode}
     document.documentElement.dataset.mtPageSwipe=direction
     document.documentElement.dataset.mtTransitionMode="fade"
-    if(document.startViewTransition){const transition=document.startViewTransition(()=>matchTrackerNavigate(section));transition.finished.then(clear,clear)}
-    else{
-      const transitionHalfMs=window.matchMedia("(prefers-reduced-motion: reduce)").matches?1:180
-      document.documentElement.dataset.mtSwipeStage="exit"
-      window.setTimeout(()=>{matchTrackerNavigate(section);document.documentElement.dataset.mtSwipeStage="enter";window.setTimeout(clear,transitionHalfMs)},transitionHalfMs)
-    }
+    const transitionHalfMs=window.matchMedia("(prefers-reduced-motion: reduce)").matches?1:240
+    document.documentElement.dataset.mtSwipeStage="exit"
+    window.setTimeout(()=>{matchTrackerNavigate(section);document.documentElement.dataset.mtSwipeStage="enter";window.setTimeout(clear,transitionHalfMs)},transitionHalfMs)
     return false
   }
   matchTrackerSetNav(section)
