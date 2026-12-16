@@ -8097,6 +8097,7 @@ button[title*="löschen" i]:hover{
   <div id="saveStatus" style="font-size:12px;opacity:.7;margin-top:-10px;margin-bottom:10px"></div>
   <div class="mobile-start-heading"><div class="mobile-start-eyebrow">DEIN MANNSCHAFTS-DASHBOARD</div><h1>Startseite</h1><p class="mobile-start-description">Begegnungen und Benachrichtigungen deiner Mannschaft.</p><div id="mobileStartTeam" class="mobile-start-team" aria-live="polite"></div></div>
   <div id="teamQuickBar" class="matchday-quickbar" aria-label="Trainer-Zentrale Schnellzugriff"></div>
+  <div id="guestTickerResume" class="guest-ticker-resume" hidden></div>
   <div id="startMatchSectionHeading" class="start-match-section-heading" aria-hidden="true"><span>BEGEGNUNGEN</span></div>
   <div id="startMatchSwitcher" class="start-match-switcher" role="group" aria-label="Begegnungen auf der Startseite">
     <button type="button" data-start-view="next" aria-pressed="true" aria-controls="nextGameCard" onclick="setStartMatchView('next')">Nächstes Spiel</button>
@@ -8281,6 +8282,8 @@ function matchTrackerNavigate(section,event){
   }
   if(section==="ticker"){
     document.body.classList.remove("mobile-login-open")
+    const urlHasGuestTicker=new URLSearchParams(location.search).has("guestTicker")
+    if(!urlHasGuestTicker&&getSavedGuestTicker()?.token){resumeApprovedGuestTicker();return false}
     history.replaceState(null,"",location.pathname+location.search+"#ticker")
     pendingTickerNavigation=true
     if(matchDataLoaded)openTickerWithLoadedData();else showTickerLoading()
@@ -12756,6 +12759,7 @@ function deleteTeamTodo(id){
 function renderAll(){
 
   updateGuestAdminPushVisibility()
+  renderGuestTickerResume()
   renderMobileTeamIdentity()
   renderTeamQuickBar()
   renderNextGameCard()
@@ -12818,6 +12822,27 @@ function updateGuestAdminPushVisibility(){
   if(button)button.hidden=!canPair
   const resendButton=document.querySelector(".guest-admin-push-resend-button")
   if(resendButton)resendButton.hidden=!canPair
+}
+
+function getSavedGuestTicker(){
+  try{return JSON.parse(localStorage.getItem("matchTrackerApprovedGuestTicker")||"null")}catch{return null}
+}
+function renderGuestTickerResume(){
+  const box=document.getElementById("guestTickerResume")
+  if(!box)return
+  const saved=getSavedGuestTicker()
+  if(!saved?.token){box.hidden=true;box.innerHTML="";return}
+  box.hidden=false
+  box.innerHTML=`<div class="guest-ticker-resume-copy"><strong>Gastticker freigegeben</strong><span>${escapeHtml(saved.team||"Team")}${saved.opponent?` · vs ${escapeHtml(saved.opponent)}`:""}${saved.guestName?` · ${escapeHtml(saved.guestName)}`:""}</span></div><button type="button" onclick="resumeApprovedGuestTicker()">Ticker fortsetzen <span aria-hidden="true">↗</span></button>`
+}
+function resumeApprovedGuestTicker(){
+  const saved=getSavedGuestTicker()
+  if(!saved?.token){showToast("Kein gespeicherter Gastticker-Zugang vorhanden","info");renderGuestTickerResume();return}
+  pendingTickerNavigation=false
+  document.body.classList.remove("mobile-login-open")
+  if(typeof matchTrackerSetNav==="function")matchTrackerSetNav("ticker")
+  history.replaceState(null,"",location.pathname+"?guestTicker="+encodeURIComponent(saved.token)+"#ticker")
+  loadGuestTicker(saved.token)
 }
 
 function renderMobileTeamIdentity(){
@@ -13038,6 +13063,7 @@ function openLiveMode(matchId){
     <button class="live-close" ${getTooltipAttrs("Live-Modus schließen")} onclick="closeLiveMode()">✕</button>
   </div>
   ${renderTickerDesktopNav()}
+  ${isGuestTickerMode?`<div class="guest-ticker-session-bar"><span>✓ Gastticker-Zugang auf diesem Handy gespeichert</span><button type="button" onclick="matchTrackerNavigate('start')">Zur Startseite</button></div>`:""}
 
   <div class="live-score-big" id="liveScoreBig">
     <div class="live-team-block home">
@@ -14672,7 +14698,7 @@ function pollGuestTickerRequest(){
     if(!saved?.requestId||!saved?.requestKey){clearInterval(window.guestTickerPollTimer);window.guestTickerPollTimer=null;return}
     fetch(API+"/guest-ticker/request/"+encodeURIComponent(saved.requestId)+"/status?key="+encodeURIComponent(saved.requestKey),{cache:"no-store"})
       .then(r=>r.json()).then(result=>{
-        if(result.status==="approved"&&result.token){clearInterval(window.guestTickerPollTimer);window.guestTickerPollTimer=null;localStorage.removeItem("matchTrackerGuestRequest");sessionStorage.removeItem("matchTrackerGuestRequest");showToast("Freigegeben · Live-Ticker wird geöffnet","success");location.href=location.pathname+"?guestTicker="+encodeURIComponent(result.token)+"#ticker"}
+        if(result.status==="approved"&&result.token){clearInterval(window.guestTickerPollTimer);window.guestTickerPollTimer=null;try{localStorage.setItem("matchTrackerApprovedGuestTicker",JSON.stringify({token:result.token,matchId:String(saved.matchId||""),team:"",guestName:String(saved.guestName||""),savedAt:Date.now()}))}catch{}localStorage.removeItem("matchTrackerGuestRequest");sessionStorage.removeItem("matchTrackerGuestRequest");showToast("Freigegeben · Live-Ticker wird geöffnet","success");location.href=location.pathname+"?guestTicker="+encodeURIComponent(result.token)+"#ticker"}
         else if(result.status==="rejected"||result.status==="expired"||result.status==="withdrawn"){clearInterval(window.guestTickerPollTimer);window.guestTickerPollTimer=null;localStorage.removeItem("matchTrackerGuestRequest");sessionStorage.removeItem("matchTrackerGuestRequest");showToast(result.status==="rejected"?"Die Gastticker-Anfrage wurde abgelehnt":result.status==="withdrawn"?"Die Anfrage wurde zurückgezogen":"Die Anfrage ist abgelaufen",result.status==="withdrawn"?"info":"red");refreshUpcomingGuestRequestStatuses()}
       }).catch(()=>{});
   };
@@ -14747,8 +14773,15 @@ function loadGuestTicker(token){
     data={teams:d.teams||[],players:d.players||[],matches:d.matches||[],activeTeam:d.activeTeam,teamPasswords:{}};
     applyLoadedData(data); isGuestTickerMode=true; isUnlocked=false;
     const m=(d.matches||[])[0]; if(!m) throw new Error("Spiel nicht gefunden");
-    pendingLiveMatchId=m.id; maybeOpenPendingLiveMatch(); startLiveAutoUpdate();
-  }).catch(e=>{showToast(e.message||"Gastlink ungültig oder abgelaufen","red");});
+    try{localStorage.setItem("matchTrackerApprovedGuestTicker",JSON.stringify({token,matchId:String(m.id),team:String(d.activeTeam||m.team||""),opponent:String(m.opponent||""),guestName:guestTickerName,savedAt:Date.now()}))}catch{}
+    renderGuestTickerResume()
+    if(String(liveMatchId)!==String(m.id)){pendingLiveMatchId=m.id;maybeOpenPendingLiveMatch()}
+    startLiveAutoUpdate();
+  }).catch(e=>{
+    if(/ungültig|abgelaufen/i.test(String(e.message||""))){const saved=getSavedGuestTicker();if(saved?.token===token)localStorage.removeItem("matchTrackerApprovedGuestTicker")}
+    isGuestTickerMode=false;guestTickerToken=null;renderGuestTickerResume()
+    showToast(e.message||"Gastlink ungültig oder abgelaufen","red");
+  });
 }
 
 function checkLiveFromURL(){
@@ -14775,6 +14808,7 @@ function checkLiveFromURL(){
 
 window.addEventListener("DOMContentLoaded", () => {
 
+  renderGuestTickerResume()
   startNextGameTicker()
 
   let dateInput = document.getElementById("date")
@@ -17006,6 +17040,15 @@ document.addEventListener("visibilitychange",()=>{
 }
 </style>
 <style id="guest-ticker-request-flow">
+.guest-ticker-session-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:8px 11px;border:1px solid rgba(185,239,103,.22);border-radius:10px;background:rgba(22,39,47,.62);color:#c8d6db;font-size:10px}
+.guest-ticker-session-bar button{flex:0 0 auto;min-height:30px;padding:5px 10px;border:1px solid rgba(185,239,103,.28);border-radius:8px;background:rgba(185,239,103,.09);color:#e2f2c8;font:inherit;font-weight:800;cursor:pointer}
+.guest-ticker-resume{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:12px 14px;border:1px solid rgba(185,239,103,.30);border-left:3px solid #b9ef67;border-radius:12px;background:linear-gradient(110deg,rgba(185,239,103,.09),rgba(22,39,47,.68));color:#eaf1f3}
+.guest-ticker-resume[hidden]{display:none!important}
+.guest-ticker-resume-copy{display:grid;gap:3px;min-width:0}
+.guest-ticker-resume-copy strong{font-size:12px;font-weight:800}
+.guest-ticker-resume-copy span{overflow:hidden;color:#aab9c0;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.guest-ticker-resume button{flex:0 0 auto;min-height:36px;padding:7px 12px;border:1px solid rgba(185,239,103,.38);border-radius:9px;background:rgba(185,239,103,.12);color:#e4f2ca;font:inherit;font-size:10px;font-weight:800;cursor:pointer}
+.guest-ticker-resume button:hover{background:rgba(185,239,103,.19)}
 .live-guest-request{display:flex;justify-content:center;padding:10px 12px 14px}
 .guest-ticker-request-btn{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 13px;border:1px solid rgba(185,239,103,.42);border-radius:10px;background:rgba(185,239,103,.09);color:#e2f2c8;font:inherit;font-size:11px;font-weight:700;line-height:1.2;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease}
 .guest-ticker-request-btn:hover{background:rgba(185,239,103,.16);border-color:rgba(185,239,103,.7);transform:translateY(-1px)}
