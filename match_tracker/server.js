@@ -1059,7 +1059,7 @@ app.post("/guest-ticker/request",async (req,res)=>{
     const now=Date.now(),all=readGuestRequests()
     for(const [key,r] of Object.entries(all))if(r.status==="pending"&&r.expiresAt<=now)delete all[key]
     const pending=Object.values(all).find(r=>r.status==="pending"&&String(r.matchId)===matchId&&r.team===match.team)
-    if(pending)return res.status(409).json({error:`Für dieses Spiel liegt bereits eine Anfrage von ${pending.guestName} vor`})
+    if(pending)return res.status(409).json({error:"Für dieses Spiel liegt bereits eine Anfrage vor"})
     const activeGuest=Object.values(readGuestTokens()).find(r=>String(r.matchId)===matchId&&r.team===match.team&&!r.revoked&&Number(r.expiresAt)>now)
     if(activeGuest)return res.status(409).json({error:activeGuest.guestName?`Dieses Spiel wird bereits von ${activeGuest.guestName} getickert`:`Für dieses Spiel ist bereits ein Gastticker freigegeben`})
     if(Object.values(all).filter(r=>r.status==="pending").length>=100)return res.status(429).json({error:"Im Moment sind zu viele offene Anfragen vorhanden"})
@@ -1074,6 +1074,24 @@ app.post("/guest-ticker/request",async (req,res)=>{
     }catch(error){console.warn("GUEST REQUEST PUSH ERROR:",error.message)}
     res.json({ok:true,requestId:id,requestKey,pushSent:pushSent>0})
   }catch(e){console.error("GUEST TICKER REQUEST",e);res.status(500).json({error:"Anfrage konnte nicht gesendet werden"})}
+})
+app.get("/guest-ticker/request-status/:matchId",(req,res)=>{
+  const matchId=String(req.params.matchId||""),now=Date.now(),all=readGuestRequests()
+  let changed=false
+  for(const request of Object.values(all))if(request.status==="pending"&&request.expiresAt<=now){request.status="expired";changed=true}
+  if(changed)writeGuestRequests(all)
+  const pending=Object.values(all).find(request=>request.status==="pending"&&String(request.matchId)===matchId)
+  res.setHeader("Cache-Control","no-store")
+  res.json({pending:!!pending})
+})
+app.post("/guest-ticker/request/:id/withdraw",(req,res)=>{
+  try{
+    const all=readGuestRequests(),key=tokenHash(req.params.id),request=all[key]
+    if(!request||request.status!=="pending"||request.expiresAt<=Date.now())return res.status(404).json({ok:false,error:"Die Anfrage ist nicht mehr offen"})
+    if(!safeHashEqual(request.requesterHash,tokenHash(req.body?.requestKey||"")))return res.status(403).json({ok:false,error:"Anfrage kann auf diesem Gerät nicht zurückgezogen werden"})
+    request.status="withdrawn";request.withdrawnAt=Date.now();writeGuestRequests(all)
+    res.setHeader("Cache-Control","no-store");res.json({ok:true})
+  }catch(error){console.error("GUEST TICKER WITHDRAW ERROR:",error.message);res.status(500).json({ok:false,error:"Anfrage konnte nicht zurückgezogen werden"})}
 })
 app.get("/guest-ticker/request/:id/status",(req,res)=>{
   const all=readGuestRequests(),rec=all[tokenHash(req.params.id)]
@@ -1261,6 +1279,35 @@ app.post("/push/guest-admin/subscribe",(req,res)=>{
     writeGuestAdminPushSubscriptions(entries)
     res.json({ok:true,teams:existing?.teams||[team]})
   }catch(error){console.error("GUEST ADMIN PUSH SUBSCRIBE ERROR:",error.message);res.status(500).json({ok:false,error:"Anfragen-Push konnte nicht gekoppelt werden"})}
+})
+
+app.post("/push/guest-admin/resend",async (req,res)=>{
+  try{
+    const team=String(req.body?.team||""),sessionToken=String(req.body?.sessionToken||"")
+    const sessions=cleanExpiredTeamSessions(readTeamSessions()),session=sessions[hashTeamSession(sessionToken)]
+    writeTeamSessions(sessions)
+    if(!team||!session||session.team!==team||session.expiresAt<=Date.now())return res.status(403).json({ok:false,error:"Bitte zuerst als Team anmelden"})
+
+    const now=Date.now(),requests=readGuestRequests()
+    let changed=false
+    for(const request of Object.values(requests)){
+      if(request.status==="pending"&&request.expiresAt<=now){request.status="expired";changed=true}
+    }
+    if(changed)writeGuestRequests(requests)
+    const pending=Object.values(requests).filter(request=>request.status==="pending"&&request.team===team)
+    if(!pending.length)return res.json({ok:true,requests:0,pushes:0})
+
+    const targets=readGuestAdminPushSubscriptions().filter(entry=>(entry.teams||[]).includes(team))
+    if(!targets.length)return res.status(409).json({ok:false,error:"Für dieses Team ist auf keinem Admin-Gerät der Anfragen-Push eingerichtet"})
+    let pushes=0
+    for(const request of pending){
+      const details=guestRequestView(request)
+      if(!details)continue
+      pushes+=await sendPush({title:"Gastticker-Anfrage",body:`${details.guestName} möchte ${team} tickern · ${details.home} – ${details.away}`,url:`./index.html?guestApproval=${encodeURIComponent(request.id)}#ticker`,tag:`guest-approval-${request.id}`},targets,writeGuestAdminPushSubscriptions)
+    }
+    res.setHeader("Cache-Control","no-store")
+    res.json({ok:true,requests:pending.length,pushes})
+  }catch(error){console.error("GUEST ADMIN PUSH RESEND ERROR:",error.message);res.status(500).json({ok:false,error:"Anfragen konnten nicht erneut gesendet werden"})}
 })
 
 app.delete("/push/guest-admin/subscribe",(req,res)=>{

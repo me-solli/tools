@@ -8108,6 +8108,7 @@ button[title*="löschen" i]:hover{
     <button id="pushSubscribeButton" class="push-subscribe-button" type="button" onclick="toggleMatchPushNotifications()"><span id="pushSubscribeLabel">Push aktivieren</span></button>
     <p class="mobile-push-explanation">Erhalte Meldungen bei Spielbeginn, Toren und Endstand. Erlaube Benachrichtigungen für diese Website in den Handy- oder Browser-Einstellungen. Während du den Live-Ticker aktiv geöffnet hast, pausieren Push-Meldungen.</p>
     <button class="guest-admin-push-button" type="button" hidden onclick="openGuestAdminPushPairing()">Anfragen-Push nur für mich einrichten</button>
+    <button class="guest-admin-push-resend-button" type="button" hidden onclick="resendGuestTickerRequests()">Offene Anfragen erneut senden</button>
   </section>
   <div id="nextGameCard"></div>
   <div id="lastMatchdayCard" class="last-matchday-wrap"></div>
@@ -12809,9 +12810,10 @@ header.innerHTML = `
 
 function updateGuestAdminPushVisibility(){
   const button=document.querySelector(".guest-admin-push-button")
-  if(!button)return
   const canPair=!!activeTeam&&isUnlocked&&hasAccess(activeTeam)&&!isGuestTickerMode&&!isViewerMode
-  button.hidden=!canPair
+  if(button)button.hidden=!canPair
+  const resendButton=document.querySelector(".guest-admin-push-resend-button")
+  if(resendButton)resendButton.hidden=!canPair
 }
 
 function renderMobileTeamIdentity(){
@@ -12938,10 +12940,10 @@ function renderUpcomingTickerMatches(){
     <div class="ticker-upcoming-heading"><h2>Nächste Spiele</h2><span>${upcoming.length} ${upcoming.length===1?"Mannschaft":"Mannschaften"}</span></div>
     ${upcoming.map(({team,match})=>`<article class="ticker-team-group">
       <div class="ticker-team-heading"><strong>${escapeHtml(team)}</strong><span>Nächstes Spiel</span></div>
-      <div class="ticker-upcoming-card">
+      <div class="ticker-upcoming-card" data-match-id="${escapeHtml(String(match.id))}">
         <div class="ticker-upcoming-teams"><span class="ticker-upcoming-side">${teamCrestMarkup(getMatchSides(match).home)}<span>${escapeHtml(getMatchSides(match).home)}</span></span><b>vs</b><span class="ticker-upcoming-side"><span>${escapeHtml(getMatchSides(match).away)}</span>${teamCrestMarkup(getMatchSides(match).away)}</span></div>
         <div class="ticker-upcoming-meta"><span>📅 ${escapeHtml(formatDate(match.date))}</span><span>🕒 ${escapeHtml(match.time?String(match.time).slice(0,5):"Uhrzeit offen")}</span><span>${match.homeAway==="away"?"Auswärts":"Heimspiel"}</span></div>
-        <div class="ticker-upcoming-actions"><span class="ticker-not-started">Noch nicht gestartet</span><button type="button" class="guest-ticker-request-btn" data-match-id="${escapeHtml(String(match.id))}" onclick="requestGuestTicker(this.dataset.matchId)">Gastticker beantragen</button></div>
+        <div class="ticker-upcoming-actions"><span class="ticker-not-started">Noch nicht gestartet</span><button type="button" class="guest-ticker-request-btn" data-match-id="${escapeHtml(String(match.id))}" disabled>Status prüfen …</button></div>
       </div>
     </article>`).join("")}
   </section>`
@@ -12974,6 +12976,7 @@ function openLiveTickerEmpty(){
   </section>`
   box.classList.remove("hidden")
   box.ontouchstart=null;box.ontouchend=null
+  refreshUpcomingGuestRequestStatuses()
 }
 
 function openLiveMode(matchId){
@@ -14595,9 +14598,43 @@ function requestGuestTicker(matchId){
       .then(async response=>({response,data:await response.json()})).then(({response,data})=>{
         if(!response.ok)throw new Error(data.error||"Anfrage konnte nicht gesendet werden");
         sessionStorage.setItem("matchTrackerGuestRequest",JSON.stringify({requestId:data.requestId,requestKey:data.requestKey,guestName:name,matchId:match.id}));
-        showToast(data.pushSent?"Anfrage gesendet · warte auf Freigabe":"Anfrage gespeichert · Admin-Push ist nicht aktiv","info");pollGuestTickerRequest();
+        showToast(data.pushSent?"Anfrage gesendet · warte auf Freigabe":"Anfrage gespeichert · Admin-Push ist nicht aktiv","info");pollGuestTickerRequest();refreshUpcomingGuestRequestStatuses();
       }).catch(error=>showToast(error.message||"Anfrage konnte nicht gesendet werden","red"));
   });
+}
+
+function refreshUpcomingGuestRequestStatuses(){
+  document.querySelectorAll(".ticker-upcoming-card[data-match-id]").forEach(async card=>{
+    const matchId=card.dataset.matchId,button=card.querySelector(".guest-ticker-request-btn")
+    if(!button)return
+    button.disabled=true;button.textContent="Status prüfen …";button.onclick=null
+    try{
+      const response=await fetch(API+"/guest-ticker/request-status/"+encodeURIComponent(matchId),{cache:"no-store"})
+      if(!response.ok)throw new Error("Status nicht verfügbar")
+      const result=await response.json()
+      if(!result.pending){button.disabled=false;button.textContent="Gastticker beantragen";button.onclick=()=>requestGuestTicker(matchId);return}
+      let saved=null;try{saved=JSON.parse(sessionStorage.getItem("matchTrackerGuestRequest")||"null")}catch{}
+      if(saved&&String(saved.matchId)===String(matchId)&&saved.requestId&&saved.requestKey){
+        button.disabled=false;button.textContent="Anfrage zurückziehen";button.classList.add("guest-ticker-withdraw-btn");button.onclick=()=>withdrawGuestTickerRequest()
+      }else{
+        button.disabled=true;button.textContent="Anfrage läuft";button.classList.remove("guest-ticker-withdraw-btn")
+      }
+    }catch{
+      button.disabled=false;button.textContent="Gastticker beantragen";button.onclick=()=>requestGuestTicker(matchId)
+    }
+  })
+}
+
+async function withdrawGuestTickerRequest(){
+  let saved=null;try{saved=JSON.parse(sessionStorage.getItem("matchTrackerGuestRequest")||"null")}catch{}
+  if(!saved?.requestId||!saved?.requestKey){showToast("Diese Anfrage kann auf diesem Gerät nicht zurückgezogen werden","red");return}
+  try{
+    const response=await fetch(API+"/guest-ticker/request/"+encodeURIComponent(saved.requestId)+"/withdraw",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({requestKey:saved.requestKey})})
+    const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"Anfrage konnte nicht zurückgezogen werden")
+    if(window.guestTickerPollTimer){clearInterval(window.guestTickerPollTimer);window.guestTickerPollTimer=null}
+    sessionStorage.removeItem("matchTrackerGuestRequest")
+    showToast("Anfrage zurückgezogen · das Spiel ist wieder frei","success");refreshUpcomingGuestRequestStatuses()
+  }catch(error){showToast(error.message||"Anfrage konnte nicht zurückgezogen werden","red")}
 }
 
 function resumeGuestTickerRequest(){
@@ -14613,7 +14650,7 @@ function pollGuestTickerRequest(){
     fetch(API+"/guest-ticker/request/"+encodeURIComponent(saved.requestId)+"/status?key="+encodeURIComponent(saved.requestKey),{cache:"no-store"})
       .then(r=>r.json()).then(result=>{
         if(result.status==="approved"&&result.token){clearInterval(window.guestTickerPollTimer);window.guestTickerPollTimer=null;sessionStorage.removeItem("matchTrackerGuestRequest");showToast("Freigegeben · Live-Ticker wird geöffnet","success");location.href=location.pathname+"?guestTicker="+encodeURIComponent(result.token)+"#ticker"}
-        else if(result.status==="rejected"||result.status==="expired"){clearInterval(window.guestTickerPollTimer);window.guestTickerPollTimer=null;sessionStorage.removeItem("matchTrackerGuestRequest");showToast(result.status==="rejected"?"Die Gastticker-Anfrage wurde abgelehnt":"Die Anfrage ist abgelaufen","red")}
+        else if(result.status==="rejected"||result.status==="expired"||result.status==="withdrawn"){clearInterval(window.guestTickerPollTimer);window.guestTickerPollTimer=null;sessionStorage.removeItem("matchTrackerGuestRequest");showToast(result.status==="rejected"?"Die Gastticker-Anfrage wurde abgelehnt":result.status==="withdrawn"?"Die Anfrage wurde zurückgezogen":"Die Anfrage ist abgelaufen",result.status==="withdrawn"?"info":"red");refreshUpcomingGuestRequestStatuses()}
       }).catch(()=>{});
   };
   check();window.guestTickerPollTimer=setInterval(check,5000);
@@ -16397,6 +16434,22 @@ function decodePushKey(key){
   const raw=atob(normalized+"=".repeat((4-normalized.length%4)%4))
   return Uint8Array.from(raw,char=>char.charCodeAt(0))
 }
+async function resendGuestTickerRequests(){
+  if(!activeTeam||!isUnlocked||!hasAccess(activeTeam)||isGuestTickerMode||isViewerMode){showToast("Bitte zuerst im Team anmelden","info");return}
+  const session=getTeamSession(activeTeam)
+  if(!session?.token||session.expiresAt<=Date.now()){showToast("Deine Team-Anmeldung ist abgelaufen. Bitte melde dich erneut an.","red");return}
+  const button=document.querySelector(".guest-admin-push-resend-button")
+  if(button)button.disabled=true
+  try{
+    const response=await fetch(API+"/push/guest-admin/resend",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({team:activeTeam,sessionToken:session.token})})
+    const result=await response.json()
+    if(!response.ok||!result.ok)throw new Error(result.error||"Anfragen konnten nicht erneut gesendet werden")
+      if(!result.requests)showToast(`Keine offenen Gastticker-Anfragen für ${activeTeam}`,"info")
+      else if(result.pushes)showToast(`${result.requests} offene Anfrage(n) erneut gesendet`,"success")
+      else showToast("Anfrage(n) gefunden, aber Push konnte nicht zugestellt werden. Prüfe die Push-Kopplung.","red")
+  }catch(error){showToast(error.message||"Anfragen konnten nicht erneut gesendet werden","red")}
+  finally{if(button)button.disabled=false}
+}
 async function getMatchPushConfig(){
   if(!matchPushKey){
     const response=await fetch(API+"/push/public-key",{cache:"no-store"})
@@ -16933,6 +16986,8 @@ document.addEventListener("visibilitychange",()=>{
 .live-guest-request{display:flex;justify-content:center;padding:10px 12px 14px}
 .guest-ticker-request-btn{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 13px;border:1px solid rgba(185,239,103,.42);border-radius:10px;background:rgba(185,239,103,.09);color:#e2f2c8;font:inherit;font-size:11px;font-weight:700;line-height:1.2;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease}
 .guest-ticker-request-btn:hover{background:rgba(185,239,103,.16);border-color:rgba(185,239,103,.7);transform:translateY(-1px)}
+.guest-ticker-request-btn:disabled{opacity:.68;cursor:default;transform:none}
+.guest-ticker-request-btn.guest-ticker-withdraw-btn{border-color:rgba(255,157,166,.38);background:rgba(255,110,125,.09);color:#ffd2d6}
 .ticker-upcoming-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
 .ticker-upcoming-actions .ticker-not-started{margin:0}
 .ticker-upcoming-actions .guest-ticker-request-btn{min-height:28px;padding:5px 9px;font-size:9px}
@@ -16944,6 +16999,10 @@ document.addEventListener("visibilitychange",()=>{
 .guest-approval-modal #guestAdminPushTeam,.guest-approval-modal #guestAdminPushPassword{box-sizing:border-box;width:100%;margin:0 0 12px;padding:12px;border:1px solid rgba(160,198,211,.25);border-radius:10px;background:#17262d;color:#eef5f7;font:inherit}
 .guest-admin-push-explainer{color:#aab9c0;font-size:12px;line-height:1.5}
 .guest-admin-push-error{min-height:16px;margin:0 0 8px;color:#ffb6bd;font-size:11px}
+.guest-admin-push-button,.guest-admin-push-resend-button{display:block;width:100%;margin-top:8px;padding:8px 11px;border:1px solid rgba(139,178,193,.24);border-radius:9px;background:rgba(22,39,47,.74);color:#c6d6dc;font:inherit;font-size:11px;font-weight:700;text-align:center;cursor:pointer}
+.guest-admin-push-button[hidden],.guest-admin-push-resend-button[hidden]{display:none!important}
+.guest-admin-push-resend-button{border-color:rgba(185,239,103,.28);color:#d9edb7}
+.guest-admin-push-button:disabled,.guest-admin-push-resend-button:disabled{opacity:.55;cursor:wait}
 .guest-approval-modal .modal-actions{display:flex;flex-wrap:wrap;gap:8px}
 .guest-approval-modal .modal-actions button{flex:1 1 30%;min-height:40px}
 @media(max-width:780px){.live-guest-request{padding:7px 10px 12px}.guest-ticker-request-btn{min-height:36px;font-size:10px}.ticker-upcoming-actions .guest-ticker-request-btn{font-size:9px}.guest-approval-modal .modal-actions button{flex-basis:100%}}
