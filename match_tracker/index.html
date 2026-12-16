@@ -12910,6 +12910,8 @@ function closeLiveMode(){
   clearLiveReturnState()
 
   document.getElementById("liveMode").classList.add("hidden")
+  if(typeof matchTrackerSetNav==="function")matchTrackerSetNav("start")
+  if(location.hash==="#ticker")history.replaceState(null,"",location.pathname+location.search)
 
   showToast("Spiel verlassen ✅","info")
 }
