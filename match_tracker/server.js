@@ -1093,6 +1093,20 @@ app.post("/guest-ticker/request/:id/withdraw",(req,res)=>{
     res.setHeader("Cache-Control","no-store");res.json({ok:true})
   }catch(error){console.error("GUEST TICKER WITHDRAW ERROR:",error.message);res.status(500).json({ok:false,error:"Anfrage konnte nicht zurückgezogen werden"})}
 })
+app.post("/guest-ticker/request/reset",(req,res)=>{
+  try{
+    const team=String(req.body?.team||""),matchId=String(req.body?.matchId||""),sessionToken=String(req.body?.sessionToken||"")
+    const sessions=cleanExpiredTeamSessions(readTeamSessions()),session=sessions[hashTeamSession(sessionToken)]
+    writeTeamSessions(sessions)
+    if(!team||!session||session.team!==team||session.expiresAt<=Date.now())return res.status(403).json({ok:false,error:"Bitte zuerst als Team anmelden"})
+    const match=readData().matches.find(item=>String(item.id)===matchId&&item.team===team)
+    if(!match)return res.status(404).json({ok:false,error:"Spiel nicht gefunden"})
+    const all=readGuestRequests(),request=Object.values(all).find(item=>item.status==="pending"&&String(item.matchId)===matchId&&item.team===team&&item.expiresAt>Date.now())
+    if(!request)return res.json({ok:true,reset:false})
+    request.status="withdrawn";request.withdrawnAt=Date.now();request.withdrawnBy="team-admin";writeGuestRequests(all)
+    res.setHeader("Cache-Control","no-store");res.json({ok:true,reset:true})
+  }catch(error){console.error("GUEST TICKER REQUEST RESET ERROR:",error.message);res.status(500).json({ok:false,error:"Anfrage konnte nicht zurückgesetzt werden"})}
+})
 app.get("/guest-ticker/request/:id/status",(req,res)=>{
   const all=readGuestRequests(),rec=all[tokenHash(req.params.id)]
   if(!rec||!safeHashEqual(rec.requesterHash,tokenHash(req.query.key||"")))return res.status(404).json({error:"Anfrage nicht gefunden"})
