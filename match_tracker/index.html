@@ -12613,10 +12613,14 @@ function renderTeamQuickBar(){
     <div class="quickbar-grid">
       <button type="button" class="quickbar-button" onclick="quickBarCreateMatch()"><span class="quickbar-button-top"><span class="qicon">＋</span>Spiel anlegen</span><small>Neues Spiel eintragen</small></button>
       <button type="button" class="quickbar-button" onclick="quickBarLiveTicker()"><span class="quickbar-button-top"><span class="qicon">◉</span>Live-Ticker</span><small>Laufendes oder nächstes Spiel</small></button>
+      <button type="button" class="quickbar-button quickbar-push-button" onclick="openGuestAdminPushPairing()"><span class="quickbar-button-top"><span class="qicon">🔔</span>Anfragen-Push</span><small>Dieses Handy für Gastticker-Anfragen koppeln</small><span class="quickbar-status-pill ${isGuestAdminPushPaired(activeTeam)?"quickbar-status-done":"quickbar-status-pending"}">${isGuestAdminPushPaired(activeTeam)?"✓ Auf diesem Handy aktiv":"Push einrichten"}</span></button>
       <button type="button" class="quickbar-button" onclick="quickBarLineup()"><span class="quickbar-button-top"><span class="qicon">👥</span>Aufstellung</span><small>Kader fürs nächste Spiel öffnen</small><span class="quickbar-status-pill ${lineupClass}">${lineupLabel}</span></button>
       <button type="button" class="quickbar-button" onclick="openTeamTodos()"><span class="quickbar-button-top"><span class="qicon">☑</span>Aufgaben</span><small>Notizen & Aufgaben verwalten</small><span class="quickbar-status-pill ${getTeamTodos().filter(t=>t.status!=="Abgeschlossen").length?"quickbar-status-pending":"quickbar-status-done"}">${getTeamTodos().filter(t=>t.status!=="Abgeschlossen").length?`${getTeamTodos().filter(t=>t.status!=="Abgeschlossen").length} offen`:"✓ Alles erledigt"}</span></button>
       <button type="button" class="quickbar-button quickbar-report-button" onclick="openLatestTeamMatchReport()"><span class="quickbar-button-top"><span class="qicon">📄</span>Spielbericht</span><small>${latestPast?`${escapeHtml(getMatchSides(latestPast).home)} · ${escapeHtml(formatDate(latestPast.date||""))}`:"Bericht zum letzten Spiel"}</small><span class="report-reminder ${reportClass}">${reportStatus}</span></button>
     </div>`
+}
+function isGuestAdminPushPaired(team){
+  try{return JSON.parse(localStorage.getItem("matchTrackerGuestAdminTeams")||"[]").includes(team)}catch{return false}
 }
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function getTeamTodos(){
@@ -16516,7 +16520,7 @@ function openGuestAdminPushPairing(){
       localStorage.setItem("matchTrackerGeneralPush",generalPushActive?"on":"off")
       if(!generalPushActive)await fetch(API+"/push/subscribe",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:subscription.endpoint})})
       const pairingButton=document.querySelector(".guest-admin-push-button");if(pairingButton)pairingButton.textContent="Anfragen-Push aktiv · weiteres Team koppeln"
-      closeModal();showToast(`Anfragen-Push ist für ${team} auf diesem Gerät aktiv`,"success")
+      renderTeamQuickBar();closeModal();showToast(`Anfragen-Push ist für ${team} auf diesem Gerät aktiv`,"success")
     }catch(error){errorBox.textContent=error.message||"Koppeln fehlgeschlagen.";button.disabled=false}
   }
   box.querySelector("#guestAdminPushConfirm").onclick=submit
