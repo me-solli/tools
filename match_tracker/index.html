@@ -12831,7 +12831,7 @@ function resumeApprovedGuestTicker(){
   pendingTickerNavigation=false
   document.body.classList.remove("mobile-login-open")
   if(typeof matchTrackerSetNav==="function")matchTrackerSetNav("ticker")
-  history.replaceState(null,"",location.pathname+"?guestTicker="+encodeURIComponent(saved.token)+"#ticker")
+  history.replaceState(null,"",location.pathname+"#ticker")
   loadGuestTicker(saved.token)
 }
 
@@ -14766,10 +14766,11 @@ function loadGuestTicker(token){
     applyLoadedData(data); isGuestTickerMode=true; isUnlocked=false;
     const m=(d.matches||[])[0]; if(!m) throw new Error("Spiel nicht gefunden");
     try{localStorage.setItem("matchTrackerApprovedGuestTicker",JSON.stringify({token,matchId:String(m.id),team:String(d.activeTeam||m.team||""),opponent:String(m.opponent||""),guestName:guestTickerName,savedAt:Date.now()}))}catch{}
+    if(new URLSearchParams(location.search).has("guestTicker"))history.replaceState(null,"",location.pathname+"#ticker")
     if(String(liveMatchId)!==String(m.id)){pendingLiveMatchId=m.id;maybeOpenPendingLiveMatch()}
     startLiveAutoUpdate();
   }).catch(e=>{
-    if(/ungültig|abgelaufen/i.test(String(e.message||""))){const saved=getSavedGuestTicker();if(saved?.token===token)localStorage.removeItem("matchTrackerApprovedGuestTicker")}
+    if(/ungültig|abgelaufen|spiel nicht gefunden/i.test(String(e.message||""))){const saved=getSavedGuestTicker();if(saved?.token===token)localStorage.removeItem("matchTrackerApprovedGuestTicker");if(new URLSearchParams(location.search).has("guestTicker"))history.replaceState(null,"",location.pathname+"#ticker")}
     isGuestTickerMode=false;guestTickerToken=null
     showToast(e.message||"Gastlink ungültig oder abgelaufen","red");
   });
