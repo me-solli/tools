@@ -1,4 +1,4 @@
-const CACHE_VERSION = "mt-cache-v147"
+const CACHE_VERSION = "mt-cache-v148"
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -43,8 +43,16 @@ self.addEventListener("push", event => {
   try { message = event.data ? event.data.json() : {} } catch {}
   const url = message.url || "./index.html#ticker"
   event.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(windows => {
-    const appIsActive = windows.some(client => client.url.startsWith(self.registration.scope) && client.visibilityState === "visible")
-    if(appIsActive)return
+    // Suppress only while a visible window is actually showing the live ticker.
+    // An open Start page or a background/stale tab must not swallow the push.
+    const tickerIsActive = windows.some(client => {
+      if(!client.url.startsWith(self.registration.scope) || client.visibilityState !== "visible")return false
+      try{
+        const page=new URL(client.url)
+        return page.hash==="#ticker" || page.searchParams.has("live") || page.searchParams.has("guestTicker")
+      }catch{return false}
+    })
+    if(tickerIsActive)return
     return self.registration.showNotification(message.title || "Match Tracker", {
       body: message.body || "Es gibt Neuigkeiten zu einem Spiel.",
       icon: "./img/icon-192.png",
