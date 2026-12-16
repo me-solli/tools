@@ -1,4 +1,4 @@
-const CACHE_VERSION = "mt-cache-v143"
+const CACHE_VERSION = "mt-cache-v144"
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -85,8 +85,21 @@ self.addEventListener("fetch", event => {
   if (request.mode === "navigate") {
     const cacheKey = new URL(url.pathname, self.location.origin).href
     event.respondWith((async () => {
+      const controller = new AbortController()
+      let timeoutId
       try {
-        const response = await fetch(request, { cache: "no-cache" })
+        // A stalled navigation leaves installed Android PWAs on their launch
+        // splash (the large app icon). Fall back to the app shell promptly.
+        const timeout = new Promise((_, reject) => {
+          timeoutId = setTimeout(() => {
+            controller.abort()
+            reject(new Error("Navigation timed out"))
+          }, 5000)
+        })
+        const response = await Promise.race([
+          fetch(request, { cache: "no-cache", signal: controller.signal }),
+          timeout
+        ])
         if (response && response.status === 200 && response.type === "basic") {
           const cache = await caches.open(CACHE_VERSION)
           await cache.put(cacheKey, response.clone())
@@ -94,6 +107,8 @@ self.addEventListener("fetch", event => {
         return response
       } catch {
         return await caches.match(cacheKey) || await caches.match("./index.html")
+      } finally {
+        clearTimeout(timeoutId)
       }
     })())
     return
