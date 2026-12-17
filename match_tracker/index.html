@@ -7994,8 +7994,8 @@ button[title*="löschen" i]:hover{
       <div class="hero-brand">
         <div class="hero-logo"><img src="img/icon-96.png" alt="Match Tracker"></div>
         <div>
-          <div class="hero-kicker">MATCHDAY • TEAM MANAGEMENT</div>
-          <div class="hero-title">Match Tracker</div>
+          <div class="hero-kicker">STARTSEITE · ÖFFENTLICHER BEREICH</div>
+          <h1 class="hero-title">Startseite</h1>
         </div>
       </div>
     </div>
@@ -8095,7 +8095,7 @@ button[title*="löschen" i]:hover{
   <div class="main">
 
   <div id="saveStatus" style="font-size:12px;opacity:.7;margin-top:-10px;margin-bottom:10px"></div>
-  <div class="mobile-start-heading"><div class="mobile-start-brand"><img class="mobile-start-mark" src="img/icon-96.png" alt=""><h1>Startseite</h1></div><p class="mobile-start-description">Begegnungen und Benachrichtigungen deiner Mannschaft.</p><div id="mobileStartTeam" class="mobile-start-team" aria-live="polite"></div></div>
+  <div class="mobile-start-heading"><p class="mobile-start-description">Begegnungen und Benachrichtigungen deiner Mannschaft.</p><div id="mobileStartTeam" class="mobile-start-team" aria-live="polite"></div></div>
   <div id="teamQuickBar" class="matchday-quickbar" aria-label="Trainer-Zentrale Schnellzugriff"></div>
   <div id="startMatchSectionHeading" class="start-match-section-heading" aria-hidden="true"><span>BEGEGNUNGEN</span></div>
   <div id="startMatchSwitcher" class="start-match-switcher" role="group" aria-label="Begegnungen auf der Startseite">
@@ -17446,19 +17446,26 @@ body.has-bottom-nav .matchday-header-panel .weather-strip{
   }
 }
 </style>
-<style id="mobile-start-title-mark">
-@media(max-width:780px){
-  .mobile-start-heading .mobile-start-brand{display:flex!important;align-items:center!important;gap:8px!important;min-height:42px!important}
-  .mobile-start-heading .mobile-start-brand h1{margin:0!important;color:#f4f8fa!important;font-size:28px!important;font-weight:750!important;line-height:1.04!important;letter-spacing:-.045em!important}
-  .mobile-start-heading .mobile-start-mark{
-    display:block!important;flex:0 0 40px!important;width:40px!important;height:40px!important;object-fit:contain!important;
-    border:0!important;border-radius:0!important;background:transparent!important;mix-blend-mode:screen!important;
-    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 5px,#000 calc(100% - 5px),transparent 100%),linear-gradient(180deg,transparent 0,#000 5px,#000 calc(100% - 5px),transparent 100%);
-    -webkit-mask-composite:source-in;
-    mask-image:linear-gradient(90deg,transparent 0,#000 5px,#000 calc(100% - 5px),transparent 100%),linear-gradient(180deg,transparent 0,#000 5px,#000 calc(100% - 5px),transparent 100%);
-    mask-composite:intersect
-  }
-  .mobile-start-heading .mobile-start-description{margin:3px 0 0!important}
+<style id="start-page-banner-title-and-mark">
+.matchday-header-panel .hero-brand{gap:10px!important}
+.matchday-header-panel .hero-logo{
+  display:block!important;box-sizing:border-box!important;width:48px!important;height:48px!important;flex:0 0 48px!important;
+  overflow:hidden!important;border:0!important;border-radius:0!important;background:transparent!important
+}
+.matchday-header-panel .hero-logo img{
+  display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;mix-blend-mode:screen!important;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 6px,#000 calc(100% - 6px),transparent 100%),linear-gradient(180deg,transparent 0,#000 6px,#000 calc(100% - 6px),transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0,#000 6px,#000 calc(100% - 6px),transparent 100%),linear-gradient(180deg,transparent 0,#000 6px,#000 calc(100% - 6px),transparent 100%);
+  mask-composite:intersect
+}
+.matchday-header-panel .hero-kicker{white-space:nowrap}
+.matchday-header-panel .hero-title{margin:0!important}
+@media(max-width:620px){
+  .matchday-header-panel .hero-brand{gap:8px!important}
+  .matchday-header-panel .hero-logo{width:44px!important;height:44px!important;flex-basis:44px!important}
+  .matchday-header-panel .hero-kicker{font-size:7px!important;letter-spacing:.14em!important}
+  .matchday-header-panel .hero-title{font-size:24px!important}
 }
 </style>
 <script src="./public-page-ui.js" defer></script>
