@@ -17319,6 +17319,12 @@ document.addEventListener("visibilitychange",()=>{
   .matchday-header-panel .weather-strip{min-height:0!important;padding:7px 2px 0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 }
 </style>
+<style id="mobile-page-scrollbar-hide">
+@media(max-width:780px){
+  html,body{scrollbar-width:none!important;-ms-overflow-style:none!important}
+  html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+}
+</style>
 <script src="./public-page-ui.js" defer></script>
 </body>
 </html>
