@@ -14613,16 +14613,38 @@ function shareLiveMatch(){
 function requestGuestTicker(matchId){
   const match=matches.find(item=>String(item.id)===String(matchId));
   if(!match){showToast("Spiel nicht gefunden","red");return;}
-  openModal("Gastticker beantragen","Dein Name",guestName=>{
-    const name=String(guestName||"").trim().replace(/\s+/g," ");
-    if(!name||name.length>40){showToast("Bitte deinen Namen eingeben (max. 40 Zeichen)","red");return;}
-    fetch(API+"/guest-ticker/request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({matchId:match.id,guestName:name})})
-      .then(async response=>({response,data:await response.json()})).then(({response,data})=>{
-        if(!response.ok)throw new Error(data.error||"Anfrage konnte nicht gesendet werden");
-        localStorage.setItem("matchTrackerGuestRequest",JSON.stringify({requestId:data.requestId,requestKey:data.requestKey,guestName:name,matchId:match.id}));
-        showToast(data.pushSent?"Anfrage gesendet · warte auf Freigabe":"Anfrage gespeichert · Admin-Push ist nicht aktiv","info");pollGuestTickerRequest();refreshUpcomingGuestRequestStatuses();
-      }).catch(error=>showToast(error.message||"Anfrage konnte nicht gesendet werden","red"));
-  });
+  const modal=document.getElementById("modal"),box=modal?.querySelector(".modal-box, .todo-modal");if(!box)return;
+  box.className="modal-box guest-approval-modal guest-request-modal";
+  box.innerHTML=`<div class="modal-header"><div class="modal-title">Gastticker beantragen</div></div>
+    <p class="guest-request-explainer">Erlaube eine Push-Mitteilung nur für diesen Antrag. Bei der Freigabe bekommst du einmalig den direkten Link zum Live-Ticker – keine allgemeinen Spielmeldungen.</p>
+    <label class="guest-approval-password-label" for="guestTickerRequestName">Dein Name</label><input id="guestTickerRequestName" type="text" autocomplete="name" maxlength="40" placeholder="Name eingeben">
+    <div id="guestTickerRequestError" class="guest-admin-push-error" aria-live="polite"></div>
+    <div class="modal-actions"><button id="guestTickerRequestSubmit" class="primary" type="button">Push erlauben &amp; beantragen</button><button class="secondary" type="button" onclick="closeModal()">Abbrechen</button></div>`;
+  modal.classList.remove("hidden");modal.style.display="flex";
+  const submit=async()=>{
+    const name=String(box.querySelector("#guestTickerRequestName").value||"").trim().replace(/\s+/g," ");
+    const errorBox=box.querySelector("#guestTickerRequestError"),button=box.querySelector("#guestTickerRequestSubmit");
+    if(!name||name.length>40){errorBox.textContent="Bitte deinen Namen eingeben (max. 40 Zeichen).";return}
+    button.disabled=true;errorBox.textContent="";
+    try{
+      if(!window.isSecureContext||!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))throw new Error("Dieser Browser unterstützt keine Push-Mitteilungen für Gastticker-Anfragen.");
+      const appleMobile=/iPhone|iPad|iPod/i.test(navigator.userAgent),installed=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+      if(appleMobile&&!installed)throw new Error("Auf dem iPhone Match Tracker zuerst zum Home-Bildschirm hinzufügen.");
+      if(Notification.permission==="denied")throw new Error("Push-Mitteilungen sind blockiert. Erlaube sie in den Website-Einstellungen und versuche es erneut.");
+      const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
+      if(permission!=="granted")throw new Error("Ohne erlaubte Push-Mitteilungen kann der Antrag nicht gesendet werden.");
+      const registration=await matchPushRegistration(),publicKey=await getMatchPushConfig();
+      let subscription=await registration.pushManager.getSubscription();
+      if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodePushKey(publicKey)});
+      const response=await fetch(API+"/guest-ticker/request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({matchId:match.id,guestName:name,subscription:subscription.toJSON()})});
+      const result=await response.json();if(!response.ok)throw new Error(result.error||"Anfrage konnte nicht gesendet werden");
+      localStorage.setItem("matchTrackerGuestRequest",JSON.stringify({requestId:result.requestId,requestKey:result.requestKey,guestName:name,matchId:match.id}));
+      closeModal();showToast(result.pushSent?"Anfrage gesendet · Push ist eingerichtet":"Anfrage gesendet · Admin-Push ist nicht aktiv","info");pollGuestTickerRequest();refreshUpcomingGuestRequestStatuses();
+    }catch(error){errorBox.textContent=error.message||"Anfrage konnte nicht gesendet werden.";button.disabled=false}
+  };
+  box.querySelector("#guestTickerRequestSubmit").onclick=submit;
+  box.querySelector("#guestTickerRequestName").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();submit()}});
+  setTimeout(()=>box.querySelector("#guestTickerRequestName")?.focus(),40);
 }
 
 function refreshUpcomingGuestRequestStatuses(){
@@ -14717,7 +14739,7 @@ function maybeOpenGuestApprovalFromURL(){
       try{
         const response=await fetch(API+"/guest-ticker/request/"+encodeURIComponent(id)+"/"+action,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password})});
         const result=await response.json();if(!response.ok)throw new Error(result.error||"Freigabe fehlgeschlagen");
-        closeModal();showToast(action==="approve"?`Gastticker für ${data.guestName} freigegeben`:`Anfrage von ${data.guestName} abgelehnt`,action==="approve"?"success":"info");
+        closeModal();showToast(action==="approve"?`Gastticker für ${data.guestName} freigegeben${result.pushSent?" · Push-Link gesendet":" · Push konnte nicht zugestellt werden"}`:`Anfrage von ${data.guestName} abgelehnt`,action==="approve"?"success":"info");
       }catch(error){showToast(error.message||"Freigabe fehlgeschlagen","red");button.disabled=false}
     };
     box.querySelector("#guestApprovalApprove").onclick=()=>submit("approve");box.querySelector("#guestApprovalReject").onclick=()=>submit("reject");
@@ -17050,6 +17072,8 @@ document.addEventListener("visibilitychange",()=>{
 .guest-approval-password-label{display:block;margin:0 0 6px;color:#aab9c0;font-size:11px;font-weight:700}
 .guest-approval-modal #guestApprovalPassword{box-sizing:border-box;width:100%;margin-bottom:14px;padding:12px;border:1px solid rgba(160,198,211,.25);border-radius:10px;background:#17262d;color:#eef5f7;font:inherit}
 .guest-approval-modal #guestAdminPushTeam,.guest-approval-modal #guestAdminPushPassword{box-sizing:border-box;width:100%;margin:0 0 12px;padding:12px;border:1px solid rgba(160,198,211,.25);border-radius:10px;background:#17262d;color:#eef5f7;font:inherit}
+.guest-request-explainer{margin:2px 0 14px;color:#aab9c0;font-size:12px;line-height:1.5}
+.guest-approval-modal #guestTickerRequestName{box-sizing:border-box;width:100%;margin:0 0 12px;padding:12px;border:1px solid rgba(160,198,211,.25);border-radius:10px;background:#17262d;color:#eef5f7;font:inherit}
 .guest-admin-push-explainer{color:#aab9c0;font-size:12px;line-height:1.5}
 .guest-admin-push-error{min-height:16px;margin:0 0 8px;color:#ffb6bd;font-size:11px}
 .guest-admin-push-button,.guest-admin-push-resend-button{display:block;width:100%;margin-top:8px;padding:8px 11px;border:1px solid rgba(139,178,193,.24);border-radius:9px;background:rgba(22,39,47,.74);color:#c6d6dc;font:inherit;font-size:11px;font-weight:700;text-align:center;cursor:pointer}
@@ -17185,6 +17209,50 @@ document.addEventListener("visibilitychange",()=>{
   body[data-start-match-view="push"] #nextGameCard,body[data-start-match-view="push"] #lastMatchdayCard{display:none!important}
   body.has-bottom-nav[data-start-match-view="push"] #mobilePushPanel{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 12px;margin:0 0 14px;padding:12px;border:1px solid rgba(180,220,232,.16);border-radius:14px;background:linear-gradient(145deg,rgba(230,241,245,.045),rgba(211,229,235,.018)),rgba(14,26,32,.72);box-shadow:0 8px 20px rgba(0,0,0,.12)}
   #mobilePushPanel .mobile-push-explanation{grid-column:1/-1;margin:0;color:#b4c3ca;font-size:11px;line-height:1.55}
+}
+</style>
+<style id="start-dashboard-surface-unification">
+/* Startseite: weniger gestapelte, harte Flächen; dieselben ruhigen Glasflächen wie im Spielplan. */
+@media(max-width:780px){
+  body.has-bottom-nav:not(.mobile-login-open) .mobile-start-heading{margin-bottom:11px!important}
+  body.has-bottom-nav:not(.mobile-login-open) #mobileStartTeam{
+    width:100%!important;max-width:none!important;min-height:44px!important;margin-top:11px!important;
+    padding:6px 10px!important;border-color:rgba(182,211,222,.18)!important;border-radius:12px!important;
+    background:linear-gradient(115deg,rgba(218,234,240,.075),rgba(218,234,240,.025)),rgba(22,39,47,.48)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)
+  }
+  body.has-bottom-nav:not(.mobile-login-open) .start-match-section-heading{margin-top:17px!important;margin-bottom:7px!important}
+  body.has-bottom-nav:not(.mobile-login-open) #startMatchSwitcher{
+    width:100%!important;gap:4px!important;margin:0 0 12px!important;padding:4px!important;
+    border:1px solid rgba(187,218,228,.16)!important;border-radius:13px!important;
+    background:linear-gradient(110deg,rgba(223,237,242,.075),rgba(223,237,242,.025)),rgba(22,39,47,.42)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)
+  }
+  #startMatchSwitcher button{min-height:38px!important;color:#d0dce0!important;font-size:10px!important;font-weight:750!important}
+  #startMatchSwitcher button[aria-pressed="true"]{
+    border-color:rgba(185,239,103,.34)!important;
+    background:linear-gradient(135deg,rgba(185,239,103,.16),rgba(88,224,255,.075))!important;
+    color:#eff6e7!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 14px rgba(88,224,255,.06)!important
+  }
+  body.has-bottom-nav[data-start-match-view="push"] #mobilePushPanel{
+    border-color:rgba(182,211,222,.18)!important;border-radius:14px!important;
+    background:linear-gradient(120deg,rgba(218,234,240,.075),rgba(218,234,240,.025)),rgba(22,39,47,.56)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04)!important;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)
+  }
+  .last-matchday-wrap{margin-top:12px!important}
+  .last-matchday-card{
+    border-color:rgba(182,211,222,.20)!important;border-radius:16px!important;
+    background:linear-gradient(145deg,rgba(48,65,75,.94),rgba(25,40,48,.94))!important;
+    box-shadow:0 10px 24px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.035)!important
+  }
+  .last-matchday-card::before{width:3px!important;background:linear-gradient(180deg,#a98cff,#58e0ff)!important}
+  .last-matchday-head{border-bottom-color:rgba(190,215,224,.13)!important}
+  .last-matchday-kicker{color:#c3afff!important}
+  .last-matchday-count{border-color:rgba(169,140,255,.25)!important;background:rgba(169,140,255,.10)!important;color:#d4c5ff!important}
+  .last-matchday-card::after{opacity:.11!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #startMatchSwitcher button{transition:none!important}
 }
 </style>
 <script src="./public-page-ui.js" defer></script>

@@ -1,4 +1,4 @@
-const CACHE_VERSION = "mt-cache-v150"
+const CACHE_VERSION = "mt-cache-v151"
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -52,7 +52,7 @@ self.addEventListener("push", event => {
         return page.hash==="#ticker" || page.searchParams.has("live") || page.searchParams.has("guestTicker")
       }catch{return false}
     })
-    if(tickerIsActive)return
+    if(tickerIsActive&&message.type!=="guest-ticker-approved")return
     return self.registration.showNotification(message.title || "Match Tracker", {
       body: message.body || "Es gibt Neuigkeiten zu einem Spiel.",
       icon: "./img/icon-192.png",

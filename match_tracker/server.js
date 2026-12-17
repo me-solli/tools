@@ -123,14 +123,14 @@ function eventSignature(event){
   return String(event?.id || [event?.type,event?.time,event?.minute,event?.player,event?.opponentNumber,event?.ownGoalResult].join("|"))
 }
 
-async function sendPush(payload,subscriptions=readPushSubscriptions(),persistSubscriptions=writePushSubscriptions){
+async function sendPush(payload,subscriptions=readPushSubscriptions(),persistSubscriptions=writePushSubscriptions,ttlSeconds=300){
   if(!subscriptions.length)return 0
   configurePush()
   const expired=new Set()
   let sent=0
   await Promise.allSettled(subscriptions.map(async entry=>{
     try{
-      await webPush.sendNotification(entry.subscription,JSON.stringify(payload),{TTL:300})
+      await webPush.sendNotification(entry.subscription,JSON.stringify(payload),{TTL:ttlSeconds})
       sent++
     }catch(error){
       if(error.statusCode===404 || error.statusCode===410)expired.add(entry.subscription.endpoint)
@@ -1052,8 +1052,10 @@ app.post("/guest-ticker/request",async (req,res)=>{
   try{
     const guestName=String(req.body?.guestName||"").trim().replace(/\s+/g," ")
     const matchId=String(req.body?.matchId||"").trim()
+    const requesterSubscription=req.body?.subscription
     if(!guestName||guestName.length>40)return res.status(400).json({error:"Bitte einen Namen mit höchstens 40 Zeichen eingeben"})
     if(!matchId)return res.status(400).json({error:"Spiel fehlt"})
+    if(!requesterSubscription||!validPushEndpoint(requesterSubscription.endpoint)||typeof requesterSubscription.keys?.p256dh!=="string"||typeof requesterSubscription.keys?.auth!=="string")return res.status(400).json({error:"Bitte erlaube Push-Mitteilungen, damit dich die Freigabe erreicht"})
     const data=readData(),match=data.matches.find(m=>String(m.id)===matchId)
     if(!match)return res.status(404).json({error:"Spiel nicht gefunden"})
     const now=Date.now(),all=readGuestRequests()
@@ -1065,7 +1067,7 @@ app.post("/guest-ticker/request",async (req,res)=>{
     if(Object.values(all).filter(r=>r.status==="pending").length>=100)return res.status(429).json({error:"Im Moment sind zu viele offene Anfragen vorhanden"})
     const id=crypto.randomBytes(32).toString("base64url"),requestKey=crypto.randomBytes(32).toString("base64url")
     const sides=matchSides(match)
-    all[tokenHash(id)]={id,requesterHash:tokenHash(requestKey),guestName,team:match.team,matchId:match.id,status:"pending",createdAt:now,expiresAt:now+24*60*60*1000}
+    all[tokenHash(id)]={id,requesterHash:tokenHash(requestKey),requesterSubscription,guestName,team:match.team,matchId:match.id,status:"pending",createdAt:now,expiresAt:now+24*60*60*1000}
     writeGuestRequests(all)
     let pushSent=0
     try{
@@ -1078,7 +1080,7 @@ app.post("/guest-ticker/request",async (req,res)=>{
 app.get("/guest-ticker/request-status/:matchId",(req,res)=>{
   const matchId=String(req.params.matchId||""),now=Date.now(),all=readGuestRequests()
   let changed=false
-  for(const request of Object.values(all))if(request.status==="pending"&&request.expiresAt<=now){request.status="expired";changed=true}
+  for(const request of Object.values(all))if(request.status==="pending"&&request.expiresAt<=now){request.status="expired";delete request.requesterSubscription;changed=true}
   if(changed)writeGuestRequests(all)
   const pending=Object.values(all).find(request=>request.status==="pending"&&String(request.matchId)===matchId)
   res.setHeader("Cache-Control","no-store")
@@ -1089,7 +1091,7 @@ app.post("/guest-ticker/request/:id/withdraw",(req,res)=>{
     const all=readGuestRequests(),key=tokenHash(req.params.id),request=all[key]
     if(!request||request.status!=="pending"||request.expiresAt<=Date.now())return res.status(404).json({ok:false,error:"Die Anfrage ist nicht mehr offen"})
     if(!safeHashEqual(request.requesterHash,tokenHash(req.body?.requestKey||"")))return res.status(403).json({ok:false,error:"Anfrage kann auf diesem Gerät nicht zurückgezogen werden"})
-    request.status="withdrawn";request.withdrawnAt=Date.now();writeGuestRequests(all)
+    request.status="withdrawn";request.withdrawnAt=Date.now();delete request.requesterSubscription;writeGuestRequests(all)
     res.setHeader("Cache-Control","no-store");res.json({ok:true})
   }catch(error){console.error("GUEST TICKER WITHDRAW ERROR:",error.message);res.status(500).json({ok:false,error:"Anfrage konnte nicht zurückgezogen werden"})}
 })
@@ -1103,14 +1105,14 @@ app.post("/guest-ticker/request/reset",(req,res)=>{
     if(!match)return res.status(404).json({ok:false,error:"Spiel nicht gefunden"})
     const all=readGuestRequests(),request=Object.values(all).find(item=>item.status==="pending"&&String(item.matchId)===matchId&&item.team===team&&item.expiresAt>Date.now())
     if(!request)return res.json({ok:true,reset:false})
-    request.status="withdrawn";request.withdrawnAt=Date.now();request.withdrawnBy="team-admin";writeGuestRequests(all)
+    request.status="withdrawn";request.withdrawnAt=Date.now();request.withdrawnBy="team-admin";delete request.requesterSubscription;writeGuestRequests(all)
     res.setHeader("Cache-Control","no-store");res.json({ok:true,reset:true})
   }catch(error){console.error("GUEST TICKER REQUEST RESET ERROR:",error.message);res.status(500).json({ok:false,error:"Anfrage konnte nicht zurückgesetzt werden"})}
 })
 app.get("/guest-ticker/request/:id/status",(req,res)=>{
   const all=readGuestRequests(),rec=all[tokenHash(req.params.id)]
   if(!rec||!safeHashEqual(rec.requesterHash,tokenHash(req.query.key||"")))return res.status(404).json({error:"Anfrage nicht gefunden"})
-  if(rec.status==="pending"&&rec.expiresAt<=Date.now()){rec.status="expired";writeGuestRequests(all)}
+  if(rec.status==="pending"&&rec.expiresAt<=Date.now()){rec.status="expired";delete rec.requesterSubscription;writeGuestRequests(all)}
   res.setHeader("Cache-Control","no-store")
   res.json({status:rec.status,...(rec.status==="approved"?{token:rec.guestToken}:{})})
 })
@@ -1120,7 +1122,7 @@ app.get("/guest-ticker/request/:id",(req,res)=>{
   const view=guestRequestView(rec);if(!view)return res.status(404).json({error:"Spiel nicht gefunden"})
   res.setHeader("Cache-Control","no-store");res.json(view)
 })
-app.post("/guest-ticker/request/:id/approve",(req,res)=>{
+app.post("/guest-ticker/request/:id/approve",async (req,res)=>{
   try{
     const all=readGuestRequests(),key=tokenHash(req.params.id),rec=all[key]
     if(!rec||rec.status!=="pending"||rec.expiresAt<=Date.now())return res.status(404).json({error:"Diese Anfrage ist nicht mehr offen"})
@@ -1133,7 +1135,15 @@ app.post("/guest-ticker/request/:id/approve",(req,res)=>{
     const token=crypto.randomBytes(32).toString("base64url"),expiresAt=now+7*24*60*60*1000
     tokens[tokenHash(token)]={matchId:match.id,team:rec.team,guestName:rec.guestName,expiresAt,createdAt:Date.now(),revoked:false}
     writeGuestTokens(tokens);rec.status="approved";rec.guestToken=token;rec.approvedAt=Date.now();rec.expiresAt=expiresAt;writeGuestRequests(all)
-    res.json({ok:true})
+    let pushSent=false
+    if(rec.requesterSubscription){
+      try{
+        const sides=matchSides(match)
+        pushSent=(await sendPush({type:"guest-ticker-approved",title:"Gastticker freigegeben",body:`Du darfst ${rec.team} tickern · ${sides.home} – ${sides.away}`,url:`./index.html?guestTicker=${encodeURIComponent(token)}#ticker`,tag:`guest-ticker-approved-${rec.id}`},[{subscription:rec.requesterSubscription}],()=>{},24*60*60))>0
+      }catch(error){console.warn("GUEST TICKER APPROVAL PUSH ERROR:",error.message)}
+    }
+    rec.approvalPushSent=pushSent;rec.approvalPushAttemptedAt=Date.now();delete rec.requesterSubscription;writeGuestRequests(all)
+    res.json({ok:true,pushSent})
   }catch(e){console.error("GUEST TICKER APPROVE",e);res.status(500).json({error:"Anfrage konnte nicht freigegeben werden"})}
 })
 app.post("/guest-ticker/request/:id/reject",(req,res)=>{
@@ -1142,7 +1152,7 @@ app.post("/guest-ticker/request/:id/reject",(req,res)=>{
     if(!rec||rec.status!=="pending"||rec.expiresAt<=Date.now())return res.status(404).json({error:"Diese Anfrage ist nicht mehr offen"})
     const data=readData(),saved=TEAM_PASSWORDS[rec.team]??data.teamPasswords?.[rec.team]
     if(saved===undefined||req.body?.password!==saved)return res.status(403).json({error:"Team-Passwort stimmt nicht"})
-    rec.status="rejected";rec.rejectedAt=Date.now();writeGuestRequests(all);res.json({ok:true})
+    rec.status="rejected";rec.rejectedAt=Date.now();delete rec.requesterSubscription;writeGuestRequests(all);res.json({ok:true})
   }catch(e){console.error("GUEST TICKER REJECT",e);res.status(500).json({error:"Anfrage konnte nicht abgelehnt werden"})}
 })
 app.post("/guest-ticker/create", (req,res)=>{
