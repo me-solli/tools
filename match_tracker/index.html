@@ -16447,13 +16447,17 @@ body::after{
 <style id="pale-pitch-page-background">
 /* Das vorhandene Taktikfeld wird als sehr blasses, seitenweites Wasserzeichen verwendet. */
 body.has-bottom-nav{
+  isolation:isolate!important;
+  background:#30414b!important;
+}
+body.has-bottom-nav::before{
+  content:""!important;position:fixed!important;inset:0!important;z-index:-1!important;display:block!important;pointer-events:none!important;
   background:
     radial-gradient(1000px 620px at 8% 0%,rgba(88,224,255,.10),transparent 62%),
     radial-gradient(900px 620px at 94% 15%,rgba(169,140,255,.075),transparent 62%),
     linear-gradient(180deg,rgba(59,79,90,.90),rgba(42,58,67,.92)),
-    url("./img/bg_pitch_bw.jpg") center top/cover fixed !important;
+    url("./img/bg_pitch_bw.jpg") center top/cover no-repeat!important;
 }
-body.has-bottom-nav::before{display:none !important}
 .matchday-header-panel{position:relative}
 .matchday-header-panel::before{
   content:"";position:absolute;z-index:5;top:0;left:0;right:0;height:2px;pointer-events:none;
