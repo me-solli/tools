@@ -17445,13 +17445,15 @@ body.has-bottom-nav .matchday-header-panel .weather-strip{
 }
 </style>
 <style id="stacked-page-brand-banners">
-.matchday-header-panel .hero-banner-img{height:134px!important}
+.matchday-header-panel{box-sizing:border-box!important;height:auto!important;min-height:0!important;overflow:visible!important}
+.matchday-header-panel .hero-wrap{box-sizing:border-box!important;height:134px!important;min-height:134px!important}
+.matchday-header-panel .hero-banner-img{box-sizing:border-box!important;height:134px!important;min-height:134px!important}
 .matchday-header-panel .hero-overlay{justify-content:center!important;padding:8px 14px!important;text-align:center!important}
 .matchday-header-panel .hero-brand,
 .live-ticker-page-hero .hero-brand,
 .empty-live-ticker>.hero-wrap .hero-brand{
   display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;
-  width:100%!important;padding:0!important;background:transparent!important;text-align:center!important
+  width:100%!important;padding:0!important;background:transparent!important;text-align:center!important;transform:translateY(-12px)!important
 }
 .matchday-header-panel .hero-logo,
 .live-ticker-page-hero .hero-logo,
@@ -17476,7 +17478,9 @@ body.has-bottom-nav .matchday-header-panel .weather-strip{
 .live-ticker-page-hero .hero-overlay,.empty-live-ticker>.hero-wrap .hero-overlay{justify-content:center!important;text-align:center!important}
 .live-ticker-page-hero .guest-ticker-byline{display:block!important;margin-top:1px!important}
 @media(max-width:780px){
-  .matchday-header-panel .hero-banner-img{height:123px!important}
+  .matchday-header-panel{height:auto!important;min-height:0!important;overflow:visible!important}
+  body.has-bottom-nav .matchday-header-panel .hero-wrap{height:123px!important;min-height:123px!important}
+  body.has-bottom-nav .matchday-header-panel .hero-banner-img{height:123px!important;min-height:123px!important}
   .live-ticker-page-hero .hero-banner-img,.empty-live-ticker>.hero-wrap .hero-banner-img{height:123px!important}
   .matchday-header-panel .hero-overlay{padding:7px 12px!important}
   .matchday-header-panel .hero-logo,.live-ticker-page-hero .hero-logo,.empty-live-ticker>.hero-wrap .hero-logo{width:42px!important;height:42px!important;flex-basis:42px!important}
