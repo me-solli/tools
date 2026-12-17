@@ -21,6 +21,7 @@ const GUEST_TOKENS_FILE = path.join(DATA_DIR, "guest_ticker_tokens.json")
 const GUEST_REQUESTS_FILE = path.join(DATA_DIR, "guest_ticker_requests.json")
 const TEAM_SESSIONS_FILE = path.join(DATA_DIR, "team_sessions.json")
 const PUSH_SUBSCRIPTIONS_FILE = path.join(DATA_DIR, ".push-subscriptions.json")
+const NEXT_GAME_REMINDERS_FILE = path.join(DATA_DIR, ".next-game-reminders.json")
 const GUEST_ADMIN_PUSH_FILE = path.join(DATA_DIR, ".guest-admin-push.json")
 const PUSH_VAPID_FILE = path.join(DATA_DIR, ".push-vapid.json")
 const LIVE_PHOTO_DIR = path.join(DATA_DIR, "live_photos")
@@ -43,6 +44,7 @@ const LIVE_PHOTO_TTL_MS = 30 * 24 * 60 * 60 * 1000
 
 let livePhotoQueue = Promise.resolve()
 let reactionsQueue = Promise.resolve()
+let nextGameReminderSweepRunning = false
 
 function pushKeys(){
   if(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY){
@@ -76,6 +78,17 @@ function writePushSubscriptions(subscriptions){
   const temp=PUSH_SUBSCRIPTIONS_FILE+".tmp"
   fs.writeFileSync(temp,JSON.stringify(subscriptions,null,2),{mode:0o600})
   fs.renameSync(temp,PUSH_SUBSCRIPTIONS_FILE)
+}
+
+function readNextGameReminders(){
+  ensureStorage()
+  try{const value=JSON.parse(fs.readFileSync(NEXT_GAME_REMINDERS_FILE,"utf8"));return Array.isArray(value)?value:[]}catch{return []}
+}
+function writeNextGameReminders(reminders){
+  ensureStorage()
+  const temp=NEXT_GAME_REMINDERS_FILE+".tmp"
+  fs.writeFileSync(temp,JSON.stringify(reminders,null,2),{mode:0o600})
+  fs.renameSync(temp,NEXT_GAME_REMINDERS_FILE)
 }
 
 function readGuestAdminPushSubscriptions(){
@@ -139,6 +152,36 @@ async function sendPush(payload,subscriptions=readPushSubscriptions(),persistSub
   }))
   if(expired.size)persistSubscriptions(subscriptions.filter(entry=>!expired.has(entry.subscription.endpoint)))
   return sent
+}
+
+async function sendDueNextGameReminders(){
+  if(nextGameReminderSweepRunning)return
+  nextGameReminderSweepRunning=true
+  try{
+    const now=Date.now(),reminders=readNextGameReminders()
+    for(const reminder of reminders){
+      if(Number(reminder.kickoffAt)<=now){
+        writeNextGameReminders(readNextGameReminders().filter(entry=>entry.id!==reminder.id))
+        continue
+      }
+      if(Number(reminder.sendAt)>now)continue
+      const {home,away}=reminder.sides||{}
+      const payload={
+        title:"⚽ Spiel in einer Stunde",
+        body:`${home||reminder.team||"Mannschaft"} – ${away||reminder.opponent||"Gegner"}${reminder.location?` · ${reminder.location}`:""}`,
+        url:"./index.html#start",
+        tag:`next-game-reminder-${reminder.matchId}`
+      }
+      const sent=await sendPush(payload,[{subscription:reminder.subscription}],()=>{},3600)
+      const latest=readNextGameReminders(),current=latest.find(entry=>entry.id===reminder.id)
+      if(current){
+        current.attempts=Number(current.attempts||0)+1
+        if(sent||current.attempts>=6)writeNextGameReminders(latest.filter(entry=>entry.id!==reminder.id))
+        else writeNextGameReminders(latest)
+      }
+    }
+  }catch(error){console.warn("NEXT GAME REMINDER ERROR:",error.message)}
+  finally{nextGameReminderSweepRunning=false}
 }
 
 function matchSides(match){
@@ -235,6 +278,7 @@ function ensureStorage() {
   if (!fs.existsSync(GUEST_REQUESTS_FILE)) fs.writeFileSync(GUEST_REQUESTS_FILE, JSON.stringify({}, null, 2), { mode: 0o600 })
   if (!fs.existsSync(TEAM_SESSIONS_FILE)) fs.writeFileSync(TEAM_SESSIONS_FILE, JSON.stringify({}, null, 2))
   if (!fs.existsSync(PUSH_SUBSCRIPTIONS_FILE)) fs.writeFileSync(PUSH_SUBSCRIPTIONS_FILE, JSON.stringify([]), { mode: 0o600 })
+  if (!fs.existsSync(NEXT_GAME_REMINDERS_FILE)) fs.writeFileSync(NEXT_GAME_REMINDERS_FILE, JSON.stringify([]), { mode: 0o600 })
   if (!fs.existsSync(GUEST_ADMIN_PUSH_FILE)) fs.writeFileSync(GUEST_ADMIN_PUSH_FILE, JSON.stringify([]), { mode: 0o600 })
 }
 
@@ -1289,6 +1333,46 @@ app.delete("/push/subscribe",(req,res)=>{
   }
 })
 
+app.post("/push/reminders",(req,res)=>{
+  try{
+    const subscription=req.body?.subscription
+    const matchId=String(req.body?.matchId||"").slice(0,100)
+    const kickoffAt=Number(req.body?.kickoffAt)
+    const team=String(req.body?.team||"").slice(0,100)
+    const opponent=String(req.body?.opponent||"").slice(0,100)
+    const location=String(req.body?.location||"").slice(0,120)
+    const sides={home:String(req.body?.home||team).slice(0,100),away:String(req.body?.away||opponent).slice(0,100)}
+    if(!matchId||!subscription||!validPushEndpoint(subscription.endpoint)||typeof subscription.keys?.p256dh!=="string"||typeof subscription.keys?.auth!=="string")return res.status(400).json({ok:false,error:"Ungültige Geräte-Anmeldung"})
+    if(!Number.isFinite(kickoffAt)||kickoffAt<Date.now()+60*60*1000||kickoffAt>Date.now()+370*24*60*60*1000)return res.status(400).json({ok:false,error:"Die Erinnerung muss mindestens eine Stunde vor dem Anpfiff gesetzt werden."})
+    configurePush()
+    const reminders=readNextGameReminders()
+    const endpoint=subscription.endpoint
+    const existingIndex=reminders.findIndex(entry=>entry.matchId===matchId&&entry.subscription?.endpoint===endpoint)
+    if(existingIndex<0&&reminders.length>=500)return res.status(429).json({ok:false,error:"Es sind gerade zu viele Erinnerungen vorgemerkt."})
+    if(existingIndex<0&&reminders.filter(entry=>entry.subscription?.endpoint===endpoint).length>=20)return res.status(429).json({ok:false,error:"Für dieses Gerät sind bereits 20 Erinnerungen vorgemerkt."})
+    const entry={id:crypto.randomUUID(),matchId,kickoffAt,sendAt:kickoffAt-60*60*1000,team,opponent,location,sides,subscription,createdAt:Date.now(),attempts:0}
+    if(existingIndex>=0)reminders[existingIndex]=entry
+    else reminders.push(entry)
+    writeNextGameReminders(reminders)
+    res.json({ok:true,sendAt:entry.sendAt})
+  }catch(error){
+    console.error("NEXT GAME REMINDER SAVE ERROR:",error.message)
+    res.status(500).json({ok:false,error:"Die Push-Erinnerung konnte nicht gespeichert werden."})
+  }
+})
+
+app.delete("/push/reminders",(req,res)=>{
+  try{
+    const matchId=String(req.body?.matchId||"").slice(0,100),endpoint=String(req.body?.endpoint||"")
+    if(!matchId||!validPushEndpoint(endpoint))return res.status(400).json({ok:false,error:"Ungültige Erinnerung"})
+    writeNextGameReminders(readNextGameReminders().filter(entry=>entry.matchId!==matchId||entry.subscription?.endpoint!==endpoint))
+    res.json({ok:true})
+  }catch(error){
+    console.error("NEXT GAME REMINDER CANCEL ERROR:",error.message)
+    res.status(500).json({ok:false,error:"Die Erinnerung konnte nicht entfernt werden."})
+  }
+})
+
 app.post("/push/guest-admin/subscribe",(req,res)=>{
   try{
     const subscription=req.body?.subscription,team=String(req.body?.team||""),sessionToken=String(req.body?.sessionToken||"")
@@ -1875,6 +1959,7 @@ const PORT =
   process.env.PORT ||
   3000
 
+setInterval(sendDueNextGameReminders, 30 * 1000).unref?.()
 
 app.listen(
   PORT,

@@ -8589,7 +8589,6 @@ let isGuestTickerMode = false
 let guestTickerToken = null
 let guestTickerName = ""
   let liveTimerInterval = null
-let nextGameInterval = null
 let livePhotos = []
   let touchStartX = 0
 let touchEndX = 0
@@ -11897,112 +11896,6 @@ function handleNextGameCardClick(matchId, openLive = false){
   jumpToMatch(matchId)
 }
 
-function formatCountdown(targetDate){
-  let diff = targetDate.getTime() - Date.now()
-
-  if(diff <= 0){
-    return "Startet jetzt"
-  }
-
-  let totalSeconds = Math.floor(diff / 1000)
-  let days = Math.floor(totalSeconds / 86400)
-  totalSeconds -= days * 86400
-
-  let hours = Math.floor(totalSeconds / 3600)
-  totalSeconds -= hours * 3600
-
-  let minutes = Math.floor(totalSeconds / 60)
-  let seconds = totalSeconds % 60
-
-  let parts = []
-
-  if(days > 0) parts.push(days + " T")
-  if(hours > 0 || days > 0) parts.push(String(hours).padStart(days > 0 ? 2 : 1,"0") + " Std")
-
-  parts.push(String(minutes).padStart(2,"0") + " Min")
-  parts.push(String(seconds).padStart(2,"0") + " Sek")
-
-  return "Live in " + parts.join(" • ")
-}
-
-function startNextGameTicker(){
-  if(nextGameInterval) return
-
-  nextGameInterval = setInterval(()=>{
-    renderNextGameCard()
-  },1000)
-}
-
-
-function addNextGameToCalendar(matchId){
-  const match = matches.find(m => String(m.id) === String(matchId))
-  if(!match || !match.date) return
-
-  const time = match.time || "12:00"
-  const start = new Date(match.date + "T" + time)
-  if(Number.isNaN(start.getTime())){
-    showToast("⚠️ Spieldatum konnte nicht gelesen werden")
-    return
-  }
-
-  const end = new Date(start.getTime() + 90 * 60 * 1000)
-
-  const pad = n => String(n).padStart(2,"0")
-  const icsDate = d =>
-    d.getFullYear() +
-    pad(d.getMonth()+1) +
-    pad(d.getDate()) + "T" +
-    pad(d.getHours()) +
-    pad(d.getMinutes()) +
-    pad(d.getSeconds())
-
-  const esc = value => String(value || "")
-    .replace(/\\/g,"\\\\")
-    .replace(/;/g,"\\;")
-    .replace(/,/g,"\\,")
-    .replace(/\n/g,"\\n")
-
-  const title = `${match.team} vs. ${match.opponent}`
-  const place = match.location || ""
-  const desc = [
-    match.homeAway === "away" ? "Auswärts" : "Heim",
-    match.mode ? match.mode + "vs" + match.mode : ""
-  ].filter(Boolean).join(" • ")
-
-  const ics = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Match Tracker//DE",
-    "BEGIN:VEVENT",
-    "UID:match-tracker-" + match.id + "@matchtracker",
-    "DTSTAMP:" + icsDate(new Date()),
-    "DTSTART:" + icsDate(start),
-    "DTEND:" + icsDate(end),
-    "SUMMARY:" + esc(title),
-    "DESCRIPTION:" + esc(desc),
-    "LOCATION:" + esc(place),
-    "BEGIN:VALARM",
-    "TRIGGER:-PT1H",
-    "ACTION:DISPLAY",
-    "DESCRIPTION:Spiel beginnt in 1 Stunde",
-    "END:VALARM",
-    "END:VEVENT",
-    "END:VCALENDAR"
-  ].join("\r\n")
-
-  const blob = new Blob([ics], {type:"text/calendar;charset=utf-8"})
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement("a")
-  a.href = url
-  a.download = `match-${match.id}.ics`
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(()=>URL.revokeObjectURL(url),1000)
-
-  showToast("📅 Kalendertermin erstellt")
-}
-
 /* =========================
    LETZTER SPIELTAG RECAP
 ========================= */
@@ -12172,6 +12065,52 @@ const viewerItems=photos.map(photo=>({url:API+photo.url,createdAt:photo.createdA
   target.innerHTML=photos.map((photo,index)=>`<button type="button" class="last-recap-photo" onclick='openLivePhotoPreview(${JSON.stringify(API+photo.url)}, ${photo.createdAt||0}, ${JSON.stringify(viewerItems)}, ${index})'><img src="${API+photo.url}" alt="Spieltag Bild" loading="lazy"><span>📷</span></button>`).join("")
 }
 
+function nextGameReminderKey(matchId){return `matchTrackerNextGameReminder:${String(matchId)}`}
+function readNextGameReminder(matchId){
+  try{return JSON.parse(localStorage.getItem(nextGameReminderKey(matchId))||"null")}catch{return null}
+}
+function hasScheduledNextGameReminder(){
+  try{for(let index=0;index<localStorage.length;index++)if(localStorage.key(index)?.startsWith("matchTrackerNextGameReminder:"))return true}catch{}
+  return false
+}
+async function setNextGamePushReminder(matchId){
+  const match=matches.find(item=>String(item.id)===String(matchId))
+  if(!match){showToast("Dieses Spiel ist nicht mehr verfügbar.","info");return}
+  const key=nextGameReminderKey(matchId),saved=readNextGameReminder(matchId)
+  const button=[...document.querySelectorAll("[data-next-game-reminder]")].find(item=>item.dataset.nextGameReminder===String(matchId))
+  if(button)button.disabled=true
+  try{
+    if(saved?.endpoint){
+      const response=await fetch(API+"/push/reminders",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({matchId:String(matchId),endpoint:saved.endpoint})})
+      const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"Erinnerung konnte nicht entfernt werden.")
+      localStorage.removeItem(key);showToast("Push-Erinnerung entfernt","info");renderNextGameCard();return
+    }
+    if(!window.isSecureContext||!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))throw new Error("Push-Erinnerungen werden von diesem Browser nicht unterstützt.")
+    const appleMobile=/iPhone|iPad|iPod/i.test(navigator.userAgent),installed=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true
+    if(appleMobile&&!installed)throw new Error("Auf dem iPhone Match Tracker zuerst zum Home-Bildschirm hinzufügen.")
+    const matchDate=String(match.date||"").split("-").map(Number),matchTime=String(match.time||"12:00").split(":").map(Number)
+    if(matchDate.length!==3||matchDate.some(value=>!Number.isFinite(value)))throw new Error("Für dieses Spiel fehlt ein gültiges Datum.")
+    const kickoffAt=new Date(matchDate[0],matchDate[1]-1,matchDate[2],matchTime[0]||0,matchTime[1]||0).getTime()
+    if(!Number.isFinite(kickoffAt)||kickoffAt<Date.now()+60*60*1000)throw new Error("Die Push-Erinnerung muss mindestens 1 Stunde vor Anpfiff gesetzt werden.")
+    const permissionRequest=Notification.permission==="granted"?Promise.resolve("granted"):Notification.requestPermission()
+    const registrationRequest=matchPushRegistration()
+    const [permission,registration]=await Promise.all([permissionRequest,registrationRequest])
+    if(permission!=="granted")throw new Error("Push-Mitteilungen wurden nicht erlaubt. Aktiviere sie in den Website-Einstellungen und versuche es erneut.")
+    const publicKey=await getMatchPushConfig()
+    let subscription=await registration.pushManager.getSubscription()
+    if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodePushKey(publicKey)})
+    if(localStorage.getItem("matchTrackerGeneralPush")===null)localStorage.setItem("matchTrackerGeneralPush","off")
+    const sides=getMatchSides(match)
+    const response=await fetch(API+"/push/reminders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      subscription:subscription.toJSON(),matchId:String(match.id),kickoffAt,team:match.team,opponent:match.opponent,location:match.location||"",home:sides.home,away:sides.away
+    })})
+    const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"Push-Erinnerung konnte nicht eingerichtet werden.")
+    localStorage.setItem(key,JSON.stringify({endpoint:subscription.endpoint,sendAt:result.sendAt}))
+    showToast("Push-Erinnerung ist aktiv · 1 Stunde vor Anpfiff","success");renderNextGameCard()
+  }catch(error){showToast(error.message||"Push-Erinnerung konnte nicht eingerichtet werden.","red")}
+  finally{if(button?.isConnected)button.disabled=false}
+}
+
 function renderNextGameCard(){
   const box = document.getElementById("nextGameCard")
   if(!box) return
@@ -12225,7 +12164,7 @@ function renderNextGameCard(){
   const match = next.match
   const modeText = match.mode ? " • " + match.mode + "vs" + match.mode : ""
   const placeText = match.homeAway === "away" ? "Auswärts" : "Heim"
-  const countdownText = formatCountdown(next.date)
+  const reminderSet=Boolean(readNextGameReminder(match.id)?.endpoint)
 
   box.innerHTML = `
     <div class="next-game-card clickable" onclick="handleNextGameCardClick(${match.id}, false)">
@@ -12240,8 +12179,8 @@ function renderNextGameCard(){
           <div class="next-game-sub">📅 ${formatDate(match.date)}${match.time ? " • 🕒 " + match.time : ""} • ${placeText}${modeText}</div>
           ${match.location ? `<div class="next-game-location">📍 ${match.location}</div>` : ""}
           <div class="next-game-actions" onclick="event.stopPropagation()">
-            <span class="next-game-countdown">⏳ ${countdownText}</span>
-            <button class="next-game-reminder" onclick="addNextGameToCalendar(${match.id})">🔔 Erinnerung setzen</button>
+            <span class="next-game-reminder-note">Push-Erinnerung · 1 Stunde vorher</span>
+            <button type="button" class="next-game-reminder ${reminderSet?"is-set":""}" data-next-game-reminder="${escapeHtml(String(match.id))}" aria-pressed="${reminderSet}" onclick="setNextGamePushReminder(${JSON.stringify(String(match.id))})">${reminderSet?"🔔 Erinnerung entfernen":"🔔 Push-Erinnerung setzen"}</button>
           </div>
         </div>
       </div>
@@ -14812,8 +14751,6 @@ function checkLiveFromURL(){
 
 window.addEventListener("DOMContentLoaded", () => {
 
-  startNextGameTicker()
-
   let dateInput = document.getElementById("date")
   let opponentInput = document.getElementById("opponent")
 
@@ -16613,7 +16550,7 @@ async function toggleMatchPushNotifications(){
         const response=await fetch(API+"/push/subscribe",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:existing.endpoint})})
         const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"Deaktivieren fehlgeschlagen.")
         let adminTeams=[];try{adminTeams=JSON.parse(localStorage.getItem("matchTrackerGuestAdminTeams")||"[]")}catch{}
-        if(!adminTeams.length)await existing.unsubscribe()
+        if(!adminTeams.length&&!hasScheduledNextGameReminder())await existing.unsubscribe()
       }
       localStorage.setItem("matchTrackerGeneralPush","off");setPushButton("Push aktivieren");
       let adminTeams=[];try{adminTeams=JSON.parse(localStorage.getItem("matchTrackerGuestAdminTeams")||"[]")}catch{}
@@ -17489,6 +17426,33 @@ body.has-bottom-nav .matchday-header-panel .weather-strip{
   .matchday-header-panel .hero-logo,.live-ticker-page-hero .hero-logo,.empty-live-ticker>.hero-wrap .hero-logo{width:42px!important;height:42px!important;flex-basis:42px!important}
   .matchday-header-panel .hero-title,.live-ticker-page-hero .hero-title,.empty-live-ticker>.hero-wrap .hero-title{font-size:24px!important;line-height:1.04!important}
   .matchday-header-panel .hero-kicker,.live-ticker-page-hero .hero-kicker,.empty-live-ticker>.hero-wrap .hero-kicker{font-size:7px!important;letter-spacing:.13em!important}
+}
+</style>
+<style id="next-game-card-identity">
+.next-game-card{
+  box-sizing:border-box!important;min-height:0!important;padding:20px 22px 18px!important;overflow:hidden!important;
+  border:1px solid rgba(119,183,199,.28)!important;border-radius:12px!important;
+  background:radial-gradient(ellipse at 50% 0,rgba(88,224,255,.09),transparent 52%),linear-gradient(145deg,rgba(28,47,56,.97),rgba(17,31,38,.96))!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.24),inset 0 1px 0 rgba(230,248,251,.045)!important
+}
+.next-game-card::before{width:3px!important;background:linear-gradient(180deg,#58e0ff,#87a9ff)!important}
+.next-game-card::after{display:none!important}
+.next-game-card .next-game-label{margin:0 0 4px!important;color:#58e0ff!important;font-size:10px!important;font-weight:850!important;letter-spacing:.16em!important}
+.next-game-card .next-game-title{margin:14px 0 12px!important}
+.next-game-card .next-game-title .team-home,.next-game-card .next-game-title .team-away{text-shadow:none!important}
+.next-game-card .next-game-sub{margin-top:0!important;color:#d0dce1!important;font-size:11px!important}
+.next-game-card .next-game-location{margin-top:6px!important;color:#aab9c0!important;font-size:10px!important}
+.next-game-card .next-game-actions{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin-top:14px!important;padding-top:12px!important;border-top:1px solid rgba(190,218,226,.13)!important}
+.next-game-card .next-game-reminder-note{color:#9eafb7!important;font-size:10px!important;font-weight:700!important}
+.next-game-card .next-game-reminder{position:static!important;min-height:38px!important;margin:0!important;padding:8px 13px!important;border:1px solid rgba(185,239,103,.32)!important;border-radius:8px!important;background:linear-gradient(180deg,rgba(185,239,103,.15),rgba(185,239,103,.07))!important;color:#e3f3c9!important;font-size:10px!important;font-weight:800!important;box-shadow:0 5px 15px rgba(0,0,0,.16)!important;cursor:pointer!important}
+.next-game-card .next-game-reminder:hover{border-color:rgba(185,239,103,.58)!important;background:rgba(185,239,103,.19)!important;color:#fff!important}
+.next-game-card .next-game-reminder.is-set{border-color:rgba(88,224,255,.34)!important;background:rgba(88,224,255,.09)!important;color:#c7f5ff!important}
+.next-game-card .next-game-reminder:disabled{opacity:.6!important;cursor:wait!important}
+@media(max-width:650px){
+  .next-game-card{padding:16px 15px 15px!important;border-radius:10px!important}
+  .next-game-card .next-game-title{margin:12px 0 11px!important}
+  .next-game-card .next-game-actions{align-items:flex-start!important;flex-direction:column!important;gap:8px!important;margin-top:11px!important;padding-top:10px!important}
+  .next-game-card .next-game-reminder{width:100%!important;min-height:40px!important}
 }
 </style>
 <script src="./public-page-ui.js" defer></script>
