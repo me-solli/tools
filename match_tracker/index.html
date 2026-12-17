@@ -8099,9 +8099,9 @@ button[title*="löschen" i]:hover{
   <div id="teamQuickBar" class="matchday-quickbar" aria-label="Trainer-Zentrale Schnellzugriff"></div>
   <div id="startMatchSectionHeading" class="start-match-section-heading" aria-hidden="true"><span>BEGEGNUNGEN</span></div>
   <div id="startMatchSwitcher" class="start-match-switcher" role="group" aria-label="Begegnungen auf der Startseite">
-    <button type="button" data-start-view="next" aria-pressed="true" aria-controls="nextGameCard" onclick="setStartMatchView('next')">Nächstes Spiel</button>
-    <button type="button" data-start-view="last" aria-pressed="false" aria-controls="lastMatchdayCard" onclick="setStartMatchView('last')">Letzte Ereignisse</button>
-    <button type="button" data-start-view="push" aria-pressed="false" aria-controls="mobilePushPanel" onclick="setStartMatchView('push')">Push aktivieren</button>
+    <button type="button" data-start-view="next" aria-pressed="true" aria-controls="nextGameCard" onclick="setStartMatchView('next')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1Z"/></svg><span>Nächstes Spiel</span></button>
+    <button type="button" data-start-view="last" aria-pressed="false" aria-controls="lastMatchdayCard" onclick="setStartMatchView('last')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5M12 7v5l3 2"/></svg><span>Letzte Ereignisse</span></button>
+    <button type="button" data-start-view="push" aria-pressed="false" aria-controls="mobilePushPanel" onclick="setStartMatchView('push')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></svg><span>Push aktivieren</span></button>
   </div>
   <section id="mobilePushPanel" class="mobile-push-strip mobile-push-panel" aria-label="Spielbenachrichtigungen">
     <div class="mobile-push-copy"><span class="mobile-push-icon" aria-hidden="true">🔔</span><div><strong>Spielbenachrichtigungen</strong><small id="pushNotificationStatus" class="push-notification-status" aria-live="polite">Spielbeginn · Tore · Endstand</small></div></div>
@@ -17250,6 +17250,27 @@ document.addEventListener("visibilitychange",()=>{
   .last-matchday-kicker{color:#c3afff!important}
   .last-matchday-count{border-color:rgba(169,140,255,.25)!important;background:rgba(169,140,255,.10)!important;color:#d4c5ff!important}
   .last-matchday-card::after{opacity:.11!important}
+  #startMatchSwitcher button{display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:7px 4px!important}
+  #startMatchSwitcher button svg{display:block!important;flex:0 0 13px!important;width:13px!important;height:13px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;color:#79dff2!important}
+  #startMatchSwitcher button[aria-pressed="true"] svg{color:#c8ed8c!important;filter:drop-shadow(0 0 4px rgba(185,239,103,.28))}
+  .matchday-header-panel .hero-banner-img::before,#liveMode .hero-banner-img::before,.empty-live-ticker .hero-banner-img::before{
+    background:linear-gradient(90deg,rgba(4,10,14,.80) 0%,rgba(4,10,14,.53) 39%,rgba(4,10,14,.10) 82%),linear-gradient(180deg,rgba(5,12,16,.06),rgba(5,12,16,.34)),url("./img/matchtracker_banner_refresh.jpg") center 55%/cover no-repeat!important;
+    opacity:1!important;filter:saturate(.88) brightness(.98)!important
+  }
+  .matchday-header-panel .hero-banner-img{background:#0b1820!important;border-bottom-color:rgba(185,239,103,.24)!important}
+  .next-game-card{
+    background:linear-gradient(180deg,rgba(5,12,17,.59) 0%,rgba(6,15,20,.43) 48%,rgba(5,12,17,.66) 100%),url("./img/matchday-card-refresh.jpg") center 56%/cover no-repeat!important;
+    border-color:rgba(88,224,255,.44)!important;box-shadow:0 15px 34px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.06)!important
+  }
+  .next-game-card::after{background:linear-gradient(180deg,rgba(3,10,14,.12),transparent 42%,rgba(3,10,14,.20))!important}
+  .next-game-card .next-game-title,.next-game-card .next-game-sub,.next-game-card .next-game-location,.next-game-card .next-game-countdown{
+    text-shadow:0 2px 9px rgba(0,0,0,.78)!important
+  }
+  .last-matchday-card::after{
+    right:-3%!important;bottom:0!important;width:57%!important;height:74%!important;min-height:120px!important;
+    background:url("./img/recap-tactics-overlay.png") right center/contain no-repeat!important;
+    opacity:.20!important;mix-blend-mode:screen!important;-webkit-mask-image:none!important;mask-image:none!important
+  }
 }
 @media(prefers-reduced-motion:reduce){
   #startMatchSwitcher button{transition:none!important}
