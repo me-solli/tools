@@ -17276,7 +17276,13 @@ document.addEventListener("visibilitychange",()=>{
       box-shadow:none!important
     }
     body.has-bottom-nav .matchday-header-panel .hero-banner-img{
-      height:88px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important
+      height:88px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;
+      -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%)!important;
+      mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%)!important
+    }
+    #liveMode .live-ticker-page-hero .hero-banner-img,#liveMode .empty-live-ticker>.hero-wrap .hero-banner-img{
+      -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%)!important;
+      mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%)!important
     }
     body.has-bottom-nav .matchday-header-panel .hero-banner-img::before{
       background:linear-gradient(0deg,rgba(18,34,41,.44) 0%,rgba(18,34,41,.20) 20%,rgba(18,34,41,0) 68%),linear-gradient(90deg,rgba(4,10,14,.80) 0%,rgba(4,10,14,.48) 42%,rgba(4,10,14,.06) 82%),url("./img/matchtracker_banner_refresh.jpg") center 55%/cover no-repeat!important;
