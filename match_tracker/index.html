@@ -8095,7 +8095,7 @@ button[title*="löschen" i]:hover{
   <div class="main">
 
   <div id="saveStatus" style="font-size:12px;opacity:.7;margin-top:-10px;margin-bottom:10px"></div>
-  <div class="mobile-start-heading"><div class="mobile-start-eyebrow">DEIN MANNSCHAFTS-DASHBOARD</div><h1>Startseite</h1><p class="mobile-start-description">Begegnungen und Benachrichtigungen deiner Mannschaft.</p><div id="mobileStartTeam" class="mobile-start-team" aria-live="polite"></div></div>
+  <div class="mobile-start-heading"><div class="mobile-start-brand"><img class="mobile-start-mark" src="img/icon-96.png" alt=""><h1>Startseite</h1></div><p class="mobile-start-description">Begegnungen und Benachrichtigungen deiner Mannschaft.</p><div id="mobileStartTeam" class="mobile-start-team" aria-live="polite"></div></div>
   <div id="teamQuickBar" class="matchday-quickbar" aria-label="Trainer-Zentrale Schnellzugriff"></div>
   <div id="startMatchSectionHeading" class="start-match-section-heading" aria-hidden="true"><span>BEGEGNUNGEN</span></div>
   <div id="startMatchSwitcher" class="start-match-switcher" role="group" aria-label="Begegnungen auf der Startseite">
@@ -17416,6 +17416,49 @@ body.has-bottom-nav .app-bottom-nav-links>a{border-radius:8px!important}
   .live-ticker-page-hero .hero-banner-img,.empty-live-ticker>.hero-wrap .hero-banner-img{height:78px!important;border-radius:14px!important}
   .live-ticker-page-hero .hero-overlay,.empty-live-ticker>.hero-wrap .hero-overlay{padding:0 58px 0 14px!important}
   .live-ticker-page-hero .hero-title,.empty-live-ticker>.hero-wrap .hero-title{font-size:24px!important}
+}
+</style>
+<style id="soft-fade-weather-and-menu-plates">
+/* Dunkle, weich auslaufende Flächen für Wetter und Menüs. */
+body.has-bottom-nav .matchday-header-panel .weather-strip{
+  box-sizing:border-box!important;min-height:42px!important;padding:7px 10px!important;
+  border:1px solid rgba(180,220,232,.12)!important;border-radius:12px!important;
+  background:linear-gradient(145deg,rgba(230,241,245,.045),rgba(211,229,235,.018)),rgba(10,21,27,.91)!important;
+  box-shadow:0 8px 20px rgba(0,0,0,.18)!important;-webkit-backdrop-filter:blur(7px)!important;backdrop-filter:blur(7px)!important;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9px,#000 calc(100% - 9px),transparent 100%),linear-gradient(180deg,transparent 0,#000 8px,#000 calc(100% - 8px),transparent 100%)!important;
+  -webkit-mask-composite:source-in!important;
+  mask-image:linear-gradient(90deg,transparent 0,#000 9px,#000 calc(100% - 9px),transparent 100%),linear-gradient(180deg,transparent 0,#000 8px,#000 calc(100% - 8px),transparent 100%)!important;
+  mask-composite:intersect!important
+}
+@media(max-width:780px){
+  body.has-bottom-nav .app-bottom-nav,body.has-bottom-nav #startMatchSwitcher,
+  body.has-bottom-nav .plan-filters,body.has-bottom-nav .plan-filters .segmented{
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9px,#000 calc(100% - 9px),transparent 100%),linear-gradient(180deg,transparent 0,#000 8px,#000 calc(100% - 8px),transparent 100%)!important;
+    -webkit-mask-composite:source-in!important;
+    mask-image:linear-gradient(90deg,transparent 0,#000 9px,#000 calc(100% - 9px),transparent 100%),linear-gradient(180deg,transparent 0,#000 8px,#000 calc(100% - 8px),transparent 100%)!important;
+    mask-composite:intersect!important
+  }
+}
+@media(min-width:781px){
+  .desktop-start-nav>a{
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7px,#000 calc(100% - 7px),transparent 100%),linear-gradient(180deg,transparent 0,#000 6px,#000 calc(100% - 6px),transparent 100%);
+    -webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 7px,#000 calc(100% - 7px),transparent 100%),linear-gradient(180deg,transparent 0,#000 6px,#000 calc(100% - 6px),transparent 100%);mask-composite:intersect
+  }
+}
+</style>
+<style id="mobile-start-title-mark">
+@media(max-width:780px){
+  .mobile-start-heading .mobile-start-brand{display:flex!important;align-items:center!important;gap:8px!important;min-height:42px!important}
+  .mobile-start-heading .mobile-start-brand h1{margin:0!important;color:#f4f8fa!important;font-size:28px!important;font-weight:750!important;line-height:1.04!important;letter-spacing:-.045em!important}
+  .mobile-start-heading .mobile-start-mark{
+    display:block!important;flex:0 0 40px!important;width:40px!important;height:40px!important;object-fit:contain!important;
+    border:0!important;border-radius:0!important;background:transparent!important;mix-blend-mode:screen!important;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 5px,#000 calc(100% - 5px),transparent 100%),linear-gradient(180deg,transparent 0,#000 5px,#000 calc(100% - 5px),transparent 100%);
+    -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(90deg,transparent 0,#000 5px,#000 calc(100% - 5px),transparent 100%),linear-gradient(180deg,transparent 0,#000 5px,#000 calc(100% - 5px),transparent 100%);
+    mask-composite:intersect
+  }
+  .mobile-start-heading .mobile-start-description{margin:3px 0 0!important}
 }
 </style>
 <script src="./public-page-ui.js" defer></script>

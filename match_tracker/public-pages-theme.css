@@ -281,6 +281,17 @@ body.has-bottom-nav .app-bottom-nav-links>a{border-radius:8px!important}
   html,body{scrollbar-width:none!important;-ms-overflow-style:none!important}
   html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 }
+/* Wetter, Filter und Navigation teilen die weichen, schwebenden Plattenkanten. */
+body.has-bottom-nav .public-weather-summary{
+  background:linear-gradient(145deg,rgba(230,241,245,.045),rgba(211,229,235,.018)),rgba(10,21,27,.91);
+  border-color:rgba(180,220,232,.12);box-shadow:0 8px 20px rgba(0,0,0,.18)
+}
+body.has-bottom-nav :is(.public-weather-summary,.nav a,.plan-filters,.plan-filters .segmented,.app-bottom-nav){
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9px,#000 calc(100% - 9px),transparent 100%),linear-gradient(180deg,transparent 0,#000 8px,#000 calc(100% - 8px),transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0,#000 9px,#000 calc(100% - 9px),transparent 100%),linear-gradient(180deg,transparent 0,#000 8px,#000 calc(100% - 8px),transparent 100%);
+  mask-composite:intersect
+}
 @media(max-width:780px){
   body.has-bottom-nav .app-bottom-nav{
     border-color:rgba(151,190,202,.42)!important;
