@@ -1,4 +1,4 @@
-const CACHE_VERSION = "mt-cache-v151"
+const CACHE_VERSION = "mt-cache-v152"
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,11 +8,14 @@ const APP_SHELL = [
   "./impressum.html",
   "./datenschutz.html",
   "./mobile-nav.css",
-  "./public-pages-theme.css?v=42",
+  "./public-pages-theme.css?v=43",
   "./page-transition.css",
   "./public-page-ui.js",
   "./img/bg_pitch_bw.jpg",
   "./img/matchday-football-bg.jpg",
+  "./img/matchtracker_banner_refresh.jpg",
+  "./img/matchday-card-refresh.jpg",
+  "./img/recap-tactics-overlay.png",
   "./img/icon-96.png",
   "./img/icon-192.png",
   "./manifest.json"

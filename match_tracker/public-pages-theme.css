@@ -250,3 +250,9 @@ body.has-bottom-nav .public-team-select select option{background:#17232a;color:#
   .match-card.upcoming{box-shadow:inset 3px 0 0 rgba(184,201,158,.72),0 12px 28px rgba(0,0,0,.26)}
   .match-card.upcoming .result.scheduled{min-height:38px;display:grid;place-items:center}
 }
+
+/* A more angular, consistent language across all public sections. */
+body.has-bottom-nav :is(.hero-image,.public-weather-summary,.nav a,.roster-card,.summary-card,.match-card,.loading,.empty,.error,.player,.summary-item,.datebox,.result,.segmented,.segmented button,.stats-panel,.metric,.season-result,.scorer-list li,.official-link,.public-team-select,.plan-filters,.box){border-radius:8px!important}
+body.has-bottom-nav :is(.team-picker select,.plan-filters select,.public-team-select,.filters select,input:not([type="checkbox"]):not([type="radio"]),textarea){border-radius:6px!important}
+body.has-bottom-nav .app-bottom-nav{border-radius:12px!important}
+body.has-bottom-nav .app-bottom-nav-links>a{border-radius:8px!important}

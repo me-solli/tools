@@ -17325,6 +17325,47 @@ document.addEventListener("visibilitychange",()=>{
   html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 }
 </style>
+<style id="mobile-nav-depth-and-quiet-footer">
+@media(max-width:780px){
+  body.has-bottom-nav .footer{
+    margin:24px 0 0!important;padding:12px 8px 24px!important;border:0!important;
+    background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    color:rgba(207,222,226,.34)!important;font-size:9px!important
+  }
+  body.has-bottom-nav .footer a{color:rgba(207,222,226,.48)!important;transition:color .16s ease}
+  body.has-bottom-nav .footer a:hover{color:rgba(236,245,247,.82)!important}
+  body.has-bottom-nav .app-bottom-nav{
+    border-color:rgba(185,205,163,.46)!important;
+    background:linear-gradient(180deg,rgba(37,49,39,.97),rgba(17,24,20,.985))!important;
+    box-shadow:0 14px 32px rgba(0,0,0,.38),inset 0 1px 0 rgba(249,255,240,.12),0 0 0 1px rgba(255,255,255,.025)!important;
+    backdrop-filter:blur(16px) saturate(1.16)!important;-webkit-backdrop-filter:blur(16px) saturate(1.16)!important
+  }
+  body.has-bottom-nav .app-bottom-nav-links>a{
+    border:1px solid rgba(220,237,221,.10)!important;border-bottom-color:rgba(0,0,0,.25)!important;border-radius:12px!important;
+    background:linear-gradient(180deg,rgba(237,249,239,.12) 0%,rgba(193,219,207,.045) 48%,rgba(0,0,0,.12) 100%)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.16),0 2px 4px rgba(0,0,0,.19)!important;
+    transition:transform .14s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease!important
+  }
+  body.has-bottom-nav .app-bottom-nav-links>a>span:first-child{filter:drop-shadow(0 1px 1px rgba(0,0,0,.28))}
+  body.has-bottom-nav .app-bottom-nav-links>a.active{
+    border-color:rgba(207,231,173,.76)!important;border-bottom-color:rgba(75,101,52,.85)!important;
+    background:linear-gradient(180deg,rgba(205,235,164,.40) 0%,rgba(142,178,113,.23) 50%,rgba(56,83,48,.30) 100%)!important;
+    color:#f0f7e5!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -2px 0 rgba(31,54,30,.26),0 3px 0 rgba(68,96,47,.70),0 5px 11px rgba(0,0,0,.23),0 0 13px rgba(185,239,103,.10)!important;
+    transform:translateY(-1px)
+  }
+  body.has-bottom-nav .app-bottom-nav-links>a:active{transform:translateY(1px) scale(.98)!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.24)!important}
+  body.has-bottom-nav .app-bottom-nav-links>a:focus-visible{outline:2px solid rgba(88,224,255,.86)!important;outline-offset:2px!important}
+}
+@media(prefers-reduced-motion:reduce){body.has-bottom-nav .app-bottom-nav-links>a{transition:none!important}}
+</style>
+<style id="angular-surface-system">
+body.has-bottom-nav :is(.next-game-card,.last-matchday-card,.panel,.matches-panel,.sidebar-section,.roster-card,.summary-card,.match-card,.stats-panel,.metric,.season-result,.scorer-list li,.player,.summary-item,.ticker-upcoming-card,.ticker-upcoming-empty,.live-ticker-shell,.live-score-big,.live-feed,.live-actions,.live-admin-panel,.live-photos,.todo-modal,.empty-live-status-card,#mobileStartTeam,#startMatchSwitcher,#mobilePushPanel){border-radius:8px!important}
+body.has-bottom-nav :is(select,input:not([type="checkbox"]):not([type="radio"]),textarea,.start-match-switcher button,.push-subscribe-button,.guest-ticker-request-btn,.guest-ticker-session-bar button,.guest-ticker-reset-btn,.quickbar-button,.secondary,.primary){border-radius:6px!important}
+body.has-bottom-nav .app-bottom-nav{border-radius:12px!important}
+body.has-bottom-nav .app-bottom-nav-links>a{border-radius:8px!important}
+@media(min-width:621px){body.has-bottom-nav .hero-banner-img{border-radius:8px!important}}
+</style>
 <script src="./public-page-ui.js" defer></script>
 </body>
 </html>
