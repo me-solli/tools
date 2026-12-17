@@ -49,14 +49,14 @@ body.has-bottom-nav .hero-wrap{width:calc(100% - 24px);max-width:1540px;margin:0
 }
 .hero-banner-img::before{
   content:"";position:absolute;inset:0;z-index:0;
-  background:linear-gradient(90deg,rgba(4,8,11,.86) 0%,rgba(4,8,11,.52) 44%,rgba(4,8,11,.08) 100%),linear-gradient(90deg,transparent 42%,rgba(88,224,255,.10) 100%),linear-gradient(180deg,rgba(4,8,11,.08),rgba(4,8,11,.32)),url("./img/matchday-football-bg.jpg") center/cover no-repeat;
+  background:linear-gradient(90deg,rgba(4,10,14,.80) 0%,rgba(4,10,14,.48) 42%,rgba(4,10,14,.06) 82%),linear-gradient(180deg,rgba(5,12,16,.06),rgba(5,12,16,.34)),url("./img/matchtracker_banner_refresh.jpg") center 55%/cover no-repeat;
   opacity:.96;filter:saturate(.88) brightness(.98)
 }
 .hero-banner-img::after{content:"";position:absolute;z-index:3;inset:0 0 auto;height:2px;pointer-events:none;background:#b8c99e;opacity:.86}
 .hero-overlay{position:relative;z-index:2;height:100%;padding:0 22px;display:flex;align-items:center;justify-content:space-between}
 .hero-brand{padding:0;background:transparent}
 .hero-kicker{margin:0 0 5px;color:#d9d2e8;font-size:8px;font-weight:700;letter-spacing:.18em;line-height:1;text-transform:uppercase}
-.hero-title{color:#d9d2e8;font-size:29px;font-weight:720;letter-spacing:-.012em;line-height:1.08;text-shadow:none}
+.hero-title{margin:0;color:#d9d2e8;font-size:29px;font-weight:720;letter-spacing:-.012em;line-height:1.08;text-shadow:none}
 .hero-badge{display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid rgba(88,224,255,.14);border-radius:999px;background:rgba(9,18,24,.76);color:#eaf3f6;font-size:9px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
 .hero-badge .pulse{width:8px;height:8px;border-radius:50%;background:#b9ef67;box-shadow:0 0 12px rgba(185,239,103,.56)}
 
@@ -71,6 +71,8 @@ main{margin-top:0}
 .intro h1{color:#f4f8fa}
 .intro h1{margin:5px 0 0;font-size:clamp(28px,4vw,42px);font-weight:750;line-height:1.04;letter-spacing:-.045em}
 .intro p{margin:8px 0 0;color:#b4c3ca;font-size:14px}
+body.has-bottom-nav .intro{align-items:center;margin-top:12px}
+body.has-bottom-nav .intro p{margin:0}
 .page-sync-state{display:flex;align-items:center;gap:8px;margin:-7px 2px 12px;color:#c6d5da;font-size:10px;font-weight:650}
 .page-sync-state::before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#58e0ff;box-shadow:0 0 10px rgba(88,224,255,.32)}
 .page-sync-state[hidden]{display:none}
@@ -256,3 +258,20 @@ body.has-bottom-nav :is(.hero-image,.public-weather-summary,.nav a,.roster-card,
 body.has-bottom-nav :is(.team-picker select,.plan-filters select,.public-team-select,.filters select,input:not([type="checkbox"]):not([type="radio"]),textarea){border-radius:6px!important}
 body.has-bottom-nav .app-bottom-nav{border-radius:12px!important}
 body.has-bottom-nav .app-bottom-nav-links>a{border-radius:8px!important}
+@media(max-width:780px){
+  body.has-bottom-nav .app-bottom-nav{
+    border-color:rgba(151,190,202,.42)!important;
+    background:linear-gradient(180deg,rgba(47,64,73,.97),rgba(20,33,40,.985))!important;
+    box-shadow:0 14px 32px rgba(0,0,0,.38),inset 0 1px 0 rgba(239,249,250,.13),0 0 0 1px rgba(255,255,255,.025)!important
+  }
+  body.has-bottom-nav .app-bottom-nav-links>a{
+    border:1px solid rgba(209,231,236,.12)!important;border-bottom-color:rgba(0,0,0,.25)!important;border-radius:8px!important;
+    background:linear-gradient(180deg,rgba(230,245,248,.13) 0%,rgba(180,208,216,.055) 48%,rgba(0,0,0,.13) 100%)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.16),0 2px 4px rgba(0,0,0,.19)!important
+  }
+  body.has-bottom-nav .app-bottom-nav-links>a.active{
+    border-color:rgba(133,220,232,.78)!important;border-bottom-color:rgba(42,112,124,.88)!important;
+    background:linear-gradient(180deg,rgba(125,215,226,.36) 0%,rgba(70,151,164,.22) 50%,rgba(31,76,86,.34) 100%)!important;
+    color:#e7f8fa!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -2px 0 rgba(20,58,66,.28),0 3px 0 rgba(38,99,111,.68),0 5px 11px rgba(0,0,0,.23),0 0 13px rgba(88,224,255,.12)!important
+  }
+}

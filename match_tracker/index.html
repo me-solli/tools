@@ -8242,7 +8242,7 @@ function showTickerLoading(){
   if(typeof matchTrackerSetNav==="function")matchTrackerSetNav("ticker")
   const box=document.getElementById("liveMode");if(!box)return
   document.body.style.overflow="hidden"
-  box.innerHTML='<section class="empty-live-ticker" role="status"><div class="hero-wrap"><div class="hero-banner-img"><div class="hero-overlay"><div class="hero-brand"><div><div class="hero-kicker">MATCHDAY · TEAM MANAGEMENT</div><div class="hero-title">Match Tracker</div></div></div><button class="live-close" type="button" aria-label="Live-Ticker schließen" onclick="matchTrackerNavigate(\'start\')">✕</button></div></div></div><div class="empty-live-page-heading"><div class="empty-live-page-eyebrow">ÖFFENTLICHER BEREICH</div><h1>Live-Ticker</h1></div><div class="empty-live-status-card"><div class="empty-live-ball">◉</div><div class="empty-live-status-copy"><h2>Live-Spiel wird gesucht</h2><p>Die aktuellen Spieldaten werden geladen.</p></div></div></section>'
+  box.innerHTML='<section class="empty-live-ticker" role="status"><div class="hero-wrap"><div class="hero-banner-img"><div class="hero-overlay"><div class="hero-brand"><div><div class="hero-kicker">LIVE-TICKER · ÖFFENTLICHER BEREICH</div><h1 class="hero-title">Live-Ticker</h1></div></div><button class="live-close" type="button" aria-label="Live-Ticker schließen" onclick="matchTrackerNavigate(\'start\')">✕</button></div></div></div><div class="empty-live-status-card"><div class="empty-live-ball">◉</div><div class="empty-live-status-copy"><h2>Live-Spiel wird gesucht</h2><p>Die aktuellen Spieldaten werden geladen.</p></div></div></section>'
   box.classList.remove("hidden")
 }
 function matchTrackerSetNav(section){
@@ -12989,9 +12989,8 @@ function openLiveTickerEmpty(){
   if(!box)return
   document.body.style.overflow="hidden"
   box.innerHTML=`<section class="empty-live-ticker" role="status">
-    <div class="hero-wrap"><div class="hero-banner-img"><div class="hero-overlay"><div class="hero-brand"><div><div class="hero-kicker">MATCHDAY · TEAM MANAGEMENT</div><div class="hero-title">Match Tracker</div></div></div><button class="live-close" type="button" aria-label="Live-Ticker schließen" onclick="closeLiveMode()">✕</button></div></div></div>
+    <div class="hero-wrap"><div class="hero-banner-img"><div class="hero-overlay"><div class="hero-brand"><div><div class="hero-kicker">LIVE-TICKER · ÖFFENTLICHER BEREICH</div><h1 class="hero-title">Live-Ticker</h1></div></div><button class="live-close" type="button" aria-label="Live-Ticker schließen" onclick="closeLiveMode()">✕</button></div></div></div>
     ${renderTickerDesktopNav()}
-    <div class="empty-live-page-heading"><div class="empty-live-page-eyebrow">ÖFFENTLICHER BEREICH</div><h1>Live-Ticker</h1></div>
     <div class="empty-live-status-card"><div class="empty-live-ball">◉</div><div class="empty-live-status-copy"><h2>Aktuell läuft kein Spiel</h2><p>Sobald ein Spiel live getickert wird, erscheinen hier Spielstand und Ereignisse.</p><a href="spielplan.html">Zum Spielplan <span aria-hidden="true">↗</span></a></div></div>
     ${renderUpcomingTickerMatches()}
   </section>`
@@ -13046,14 +13045,7 @@ function openLiveMode(matchId){
   box.innerHTML = `
 
 <div class="live-ticker-shell">
-  <div class="live-ticker-brand">
-    <div class="live-ticker-brand-left">
-      <span class="live-brand-dot"></span>
-      <span>MATCH TRACKER</span>
-      ${isGuestTickerMode && guestTickerName ? `<small class="guest-ticker-byline">LIVETICKER/IN ${escapeHtml(guestTickerName)}</small>` : ""}
-    </div>
-    <button class="live-close" ${getTooltipAttrs("Live-Modus schließen")} onclick="closeLiveMode()">✕</button>
-  </div>
+  <div class="hero-wrap live-ticker-page-hero"><div class="hero-banner-img"><div class="hero-overlay"><div class="hero-brand"><div><div class="hero-kicker">LIVE-TICKER · ÖFFENTLICHER BEREICH</div><h1 class="hero-title">Live-Ticker</h1>${isGuestTickerMode && guestTickerName ? `<small class="guest-ticker-byline">LIVETICKER/IN ${escapeHtml(guestTickerName)}</small>` : ""}</div></div><button class="live-close" ${getTooltipAttrs("Live-Ticker schließen")} onclick="closeLiveMode()">✕</button></div></div></div>
   ${renderTickerDesktopNav()}
   ${isGuestTickerMode?`<div class="guest-ticker-session-bar"><span>✓ Gastticker-Zugang auf diesem Handy gespeichert</span><button type="button" onclick="matchTrackerNavigate('start')">Zur Startseite</button></div>`:""}
 
@@ -17335,23 +17327,23 @@ document.addEventListener("visibilitychange",()=>{
   body.has-bottom-nav .footer a{color:rgba(207,222,226,.48)!important;transition:color .16s ease}
   body.has-bottom-nav .footer a:hover{color:rgba(236,245,247,.82)!important}
   body.has-bottom-nav .app-bottom-nav{
-    border-color:rgba(185,205,163,.46)!important;
-    background:linear-gradient(180deg,rgba(37,49,39,.97),rgba(17,24,20,.985))!important;
-    box-shadow:0 14px 32px rgba(0,0,0,.38),inset 0 1px 0 rgba(249,255,240,.12),0 0 0 1px rgba(255,255,255,.025)!important;
+    border-color:rgba(151,190,202,.42)!important;
+    background:linear-gradient(180deg,rgba(47,64,73,.97),rgba(20,33,40,.985))!important;
+    box-shadow:0 14px 32px rgba(0,0,0,.38),inset 0 1px 0 rgba(239,249,250,.13),0 0 0 1px rgba(255,255,255,.025)!important;
     backdrop-filter:blur(16px) saturate(1.16)!important;-webkit-backdrop-filter:blur(16px) saturate(1.16)!important
   }
   body.has-bottom-nav .app-bottom-nav-links>a{
-    border:1px solid rgba(220,237,221,.10)!important;border-bottom-color:rgba(0,0,0,.25)!important;border-radius:12px!important;
-    background:linear-gradient(180deg,rgba(237,249,239,.12) 0%,rgba(193,219,207,.045) 48%,rgba(0,0,0,.12) 100%)!important;
+    border:1px solid rgba(209,231,236,.12)!important;border-bottom-color:rgba(0,0,0,.25)!important;border-radius:12px!important;
+    background:linear-gradient(180deg,rgba(230,245,248,.13) 0%,rgba(180,208,216,.055) 48%,rgba(0,0,0,.13) 100%)!important;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.16),0 2px 4px rgba(0,0,0,.19)!important;
     transition:transform .14s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease!important
   }
   body.has-bottom-nav .app-bottom-nav-links>a>span:first-child{filter:drop-shadow(0 1px 1px rgba(0,0,0,.28))}
   body.has-bottom-nav .app-bottom-nav-links>a.active{
-    border-color:rgba(207,231,173,.76)!important;border-bottom-color:rgba(75,101,52,.85)!important;
-    background:linear-gradient(180deg,rgba(205,235,164,.40) 0%,rgba(142,178,113,.23) 50%,rgba(56,83,48,.30) 100%)!important;
-    color:#f0f7e5!important;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -2px 0 rgba(31,54,30,.26),0 3px 0 rgba(68,96,47,.70),0 5px 11px rgba(0,0,0,.23),0 0 13px rgba(185,239,103,.10)!important;
+    border-color:rgba(133,220,232,.78)!important;border-bottom-color:rgba(42,112,124,.88)!important;
+    background:linear-gradient(180deg,rgba(125,215,226,.36) 0%,rgba(70,151,164,.22) 50%,rgba(31,76,86,.34) 100%)!important;
+    color:#e7f8fa!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -2px 0 rgba(20,58,66,.28),0 3px 0 rgba(38,99,111,.68),0 5px 11px rgba(0,0,0,.23),0 0 13px rgba(88,224,255,.12)!important;
     transform:translateY(-1px)
   }
   body.has-bottom-nav .app-bottom-nav-links>a:active{transform:translateY(1px) scale(.98)!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.24)!important}
@@ -17365,6 +17357,51 @@ body.has-bottom-nav :is(select,input:not([type="checkbox"]):not([type="radio"]),
 body.has-bottom-nav .app-bottom-nav{border-radius:12px!important}
 body.has-bottom-nav .app-bottom-nav-links>a{border-radius:8px!important}
 @media(min-width:621px){body.has-bottom-nav .hero-banner-img{border-radius:8px!important}}
+</style>
+<style id="live-ticker-page-banner-unified">
+/* Live-Ticker verwendet denselben Seitenkopf wie Spielplan, Team und Saison. */
+.live-ticker-page-hero,
+.empty-live-ticker>.hero-wrap{
+  box-sizing:border-box!important;width:min(1496px,100%)!important;max-width:1496px!important;
+  margin:0 auto 12px!important;padding:0!important
+}
+.live-ticker-page-hero .hero-banner-img,
+.empty-live-ticker>.hero-wrap .hero-banner-img{
+  position:relative!important;height:76px!important;overflow:hidden!important;
+  border:1px solid rgba(255,255,255,.07)!important;border-radius:8px!important;
+  background:#0b1820!important;box-shadow:0 12px 28px rgba(0,0,0,.24)!important
+}
+.live-ticker-page-hero .hero-banner-img::before,
+.empty-live-ticker>.hero-wrap .hero-banner-img::before{
+  content:"";position:absolute;inset:0!important;
+  opacity:1!important;filter:saturate(.88) brightness(.98)!important
+}
+#liveMode .live-ticker-page-hero .hero-banner-img::before,
+#liveMode .empty-live-ticker>.hero-wrap .hero-banner-img::before{
+  background:linear-gradient(90deg,rgba(4,10,14,.80) 0%,rgba(4,10,14,.53) 39%,rgba(4,10,14,.10) 82%),linear-gradient(180deg,rgba(5,12,16,.06),rgba(5,12,16,.34)),url("./img/matchtracker_banner_refresh.jpg") center 55%/cover no-repeat!important
+}
+#liveMode .live-ticker-shell{padding:12px 24px 24px!important}
+.live-ticker-page-hero .hero-overlay,
+.empty-live-ticker>.hero-wrap .hero-overlay{
+  position:relative!important;z-index:2!important;height:100%!important;padding:0 58px 0 18px!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important
+}
+.live-ticker-page-hero .hero-brand,
+.empty-live-ticker>.hero-wrap .hero-brand{padding:0!important;background:transparent!important}
+.live-ticker-page-hero .hero-kicker,
+.empty-live-ticker>.hero-wrap .hero-kicker{margin:0 0 4px!important;color:#d9d2e8!important;font-size:8px!important;font-weight:700!important;letter-spacing:.18em!important;line-height:1!important}
+.live-ticker-page-hero .hero-title,
+.empty-live-ticker>.hero-wrap .hero-title{margin:0!important;color:#d9d2e8!important;font-size:28px!important;font-weight:720!important;letter-spacing:-.012em!important;line-height:1.08!important;text-shadow:none!important}
+.live-ticker-page-hero .live-close,
+.empty-live-ticker>.hero-wrap .live-close{position:absolute!important;z-index:4!important;top:50%!important;right:9px!important;left:auto!important;transform:translateY(-50%)!important;width:36px!important;height:36px!important;margin:0!important}
+.live-ticker-page-hero .guest-ticker-byline{display:block!important;margin-top:3px!important;color:#b9ef67!important;font-size:8px!important;letter-spacing:.08em!important}
+@media(max-width:780px){
+  #liveMode .live-ticker-shell{padding:8px 10px 18px!important}
+  .live-ticker-page-hero,.empty-live-ticker>.hero-wrap{width:100%!important;max-width:none!important;margin:0 0 12px!important}
+  .live-ticker-page-hero .hero-banner-img,.empty-live-ticker>.hero-wrap .hero-banner-img{height:78px!important;border-radius:14px!important}
+  .live-ticker-page-hero .hero-overlay,.empty-live-ticker>.hero-wrap .hero-overlay{padding:0 58px 0 14px!important}
+  .live-ticker-page-hero .hero-title,.empty-live-ticker>.hero-wrap .hero-title{font-size:24px!important}
+}
 </style>
 <script src="./public-page-ui.js" defer></script>
 </body>
