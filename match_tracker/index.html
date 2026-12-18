@@ -11309,12 +11309,12 @@ players
 let active = match.squad?.includes(p.name) ? "selected" : ""
 
 html+=`
-<span class="player-chip small pos-${p.pos} ${active}"
-onclick='toggleSquad(${match.id}, ${JSON.stringify(p.name)})'>
+<button type="button" class="player-chip small pos-${p.pos} ${active}" aria-pressed="${active?"true":"false"}"
+onclick="toggleSquad(${escapeHtml(JSON.stringify(match.id))},${escapeHtml(JSON.stringify(p.name))})">
 
 <span class="pos">${p.pos}</span>${p.name}
 
-</span>
+</button>
 `
 })
 
@@ -11329,7 +11329,7 @@ players
 .sort((a, b) => getPositionRank(a.pos) - getPositionRank(b.pos))
 .forEach(p=>{
   let active = match.lineup.includes(p.name)?"selected":""
-  html+=`<span class="player-chip small pos-${p.pos} ${active}" onclick='toggleLineup(${match.id}, ${JSON.stringify(p.name)})'><span class="pos">${p.pos}</span>${p.name}</span>`
+  html+=`<button type="button" class="player-chip small pos-${p.pos} ${active}" aria-pressed="${active?"true":"false"}" onclick="toggleLineup(${escapeHtml(JSON.stringify(match.id))},${escapeHtml(JSON.stringify(p.name))})"><span class="pos">${p.pos}</span>${p.name}</button>`
 })
 
 html+=`</div><div class="planning-block planning-bench"><div class="section-title">Bank wählen <small>${match.bench.length} ausgewählt</small></div>`
@@ -11339,7 +11339,7 @@ players
 .sort((a,b)=>getPositionRank(a.pos)-getPositionRank(b.pos))
 .forEach(p=>{
   let active = match.bench.includes(p.name)?"selected":""
-  html+=`<span class="player-chip small pos-${p.pos} ${active}" onclick='toggleBench(${match.id}, ${JSON.stringify(p.name)})'><span class="pos">${p.pos}</span>${p.name}</span>`
+  html+=`<button type="button" class="player-chip small pos-${p.pos} ${active}" aria-pressed="${active?"true":"false"}" onclick="toggleBench(${escapeHtml(JSON.stringify(match.id))},${escapeHtml(JSON.stringify(p.name))})"><span class="pos">${p.pos}</span>${p.name}</button>`
 })
 
 html+=`</div><div class="planning-pitch-area">` + renderPitch(match) + `</div>`
@@ -16089,6 +16089,12 @@ body::after{
 .planning-selection-hint strong{font-size:12px;color:#edf8fb}
 .planning-selection-hint p{margin:4px 0 0;color:#8ea5b0;font-size:11px;line-height:1.5}
 @media(max-width:760px){.match-body.open .planning-roster .player-chip{min-height:34px;padding:7px 9px}.planning-selection-hint{padding:12px}}
+@media(max-width:780px){
+  .match-body.open .planning-block button.player-chip{-webkit-appearance:none!important;appearance:none!important;box-sizing:border-box!important;min-height:40px!important;margin:3px 4px 3px 0!important;padding:8px 10px!important;font-family:inherit!important;font-size:11px!important;font-weight:650!important;line-height:1.15!important;text-align:left!important;color:#f2f7f8!important;touch-action:manipulation!important;cursor:pointer!important;pointer-events:auto!important}
+  .match-body.open .planning-block button.player-chip .pos{pointer-events:none!important}
+  .matches-grid .match-actions-right button{height:40px!important;min-height:40px!important}
+  .matches-grid .match-actions-right .match-action-label{display:inline!important}
+}
 
 /* ===== Match planning editor: cleaner grouping, same functionality ===== */
 .match-body.open{
