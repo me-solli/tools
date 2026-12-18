@@ -35,6 +35,14 @@
 .ticker-upcoming-meta{display:flex;flex-wrap:wrap;gap:8px;color:#a9bac0;font-size:9px}
 .ticker-not-started{justify-self:start;padding:4px 7px;border:1px solid rgba(185,239,103,.17);border-radius:999px;background:rgba(185,239,103,.08);color:#d5e7b5;font-size:9px;font-weight:800}
 .ticker-upcoming-empty{margin:0;padding:13px;border:1px solid rgba(180,220,232,.12);border-radius:12px;color:#b7c5ca;font-size:12px}
+.quick-game-create-card{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:14px;width:min(680px,100%);box-sizing:border-box;margin:22px auto 0;padding:15px 16px;border:1px solid rgba(91,204,226,.25);border-left:3px solid #53cde5;background:rgba(18,34,41,.74);color:#eef5f7}
+.quick-game-create-card>div{display:grid;gap:4px;min-width:0}
+.quick-game-create-card strong{font-size:13px}
+.quick-game-create-card small,.quick-game-form-note{color:#aebfc6;font-size:11px;line-height:1.5}
+.quick-game-create-card button{flex:0 0 auto;min-height:40px}
+.quick-game-form-note{margin:14px 0 4px;padding:10px 12px;border-left:2px solid rgba(83,205,229,.75);background:rgba(83,205,229,.06)}
+.live-quick-game-note{color:#52d9ef;font-size:9px;font-weight:850;letter-spacing:.12em}
+@media(max-width:600px){.quick-game-create-card{align-items:stretch;flex-direction:column;margin-top:16px;padding:13px}.quick-game-create-card button{width:100%}}
 #liveMode:not(.hidden):has(.empty-live-ticker){display:block!important;overflow-y:auto!important;overflow-x:hidden!important;padding:0!important}
 @media(max-width:780px){
   #liveMode:not(.hidden):has(.empty-live-ticker){-webkit-overflow-scrolling:touch}

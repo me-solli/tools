@@ -8655,10 +8655,12 @@ function generateId(prefix = "id"){
 }
 
 function createMatchEvent(type, extra = {}){
+  const liveMatch=matches.find(match=>String(match.id)===String(liveMatchId))
   return {
     id: generateId("event"),
     type,
     time: Date.now(),
+    ...(liveMatch?.quickGame?{quickGame:true}:{}),
     ...extra
   }
 }
@@ -9178,7 +9180,7 @@ function save(){
     window.matchTrackerSavePending = true
     const sendLiveSave = () => fetch(API + "/live-update/" + encodeURIComponent(liveMatchId), {
       method:"POST",
-      headers:{"Content-Type":"application/json"},
+      headers:{"Content-Type":"application/json",...(liveMatch.quickGame?{"X-Team-Session":getTeamSession(liveMatch.team)?.token||""}:{})},
       body:liveSnapshot
     }).then(res => res.json()).then(res => {
       if(res.error) showToast(res.error,"info")
@@ -9731,11 +9733,11 @@ if(big){
 }
 
 let matchCount = matches
-.filter(m=>m.team===activeTeam && m.events.length > 0)
+.filter(m=>m.team===activeTeam && !m.quickGame && m.events.length > 0)
 .length
 
 let completedMatches = matches
-  .filter(m => m.team===activeTeam && m.events.length > 0)
+  .filter(m => m.team===activeTeam && !m.quickGame && m.events.length > 0)
   .sort((a,b)=>{
     let dateA = new Date(a.date + " " + (a.time || "00:00"))
     let dateB = new Date(b.date + " " + (b.time || "00:00"))
@@ -11154,7 +11156,7 @@ function renderMatches(){
 
   // 🔥 SORTIERUNG NACH DATUM + ZEIT
 let sortedMatches = [...matches]
-.filter(m=> m.team === activeTeam)
+.filter(m=> m.team === activeTeam && !m.quickGame)
 .sort((a,b)=>{
 
   let dateA = new Date(a.date + " " + (a.time || "00:00"))
@@ -11489,7 +11491,7 @@ function renderRankings(){
 let goalMap={}
 
 matches
-.filter(m=>m.team===activeTeam)
+.filter(m=>m.team===activeTeam&&!m.quickGame)
 .forEach(m=>{
 
 m.events.forEach(ev=>{
@@ -11560,7 +11562,7 @@ if(!box.classList.contains("hidden")){
 let html=""
 
 matches
-.filter(m=>m.team===activeTeam)
+.filter(m=>m.team===activeTeam&&!m.quickGame)
 .forEach(m=>{
 
   let goals = m.events.filter(e=>e.type==="goal" && e.player===name)
@@ -11610,6 +11612,7 @@ function getEventPeriod(event){
 
 function getEventSortSeconds(event){
   if(!event) return 0
+  if(event.quickGame && event.clockSeconds != null) return Math.max(0,Number(event.clockSeconds)||0)
   if(event.phase === "stoppage" || event.matchClock?.includes(" + ")){
     return getEventPeriod(event) * 900 + Number(event.stoppageSeconds || 0)
   }
@@ -11621,6 +11624,10 @@ function getEventSortSeconds(event){
 
 function formatReportEventTime(event){
   if(!event) return ""
+  if(event.quickGame){
+    const seconds=Math.max(0,Number(event.clockSeconds)||0)
+    return String(Math.max(1,Math.ceil(seconds/60)))
+  }
 
   // Neue Live-Events enthalten die exakte Viertel-/Nachspielzeit.
   // Im kompakten Spielbericht wird Nachspielzeit als z.B. 15+1 dargestellt.
@@ -11644,6 +11651,10 @@ function formatReportEventTime(event){
 
 function formatTickerEventTime(event){
   if(!event) return ""
+  if(event.quickGame){
+    const seconds=Math.max(0,Number(event.clockSeconds)||0)
+    return `${Math.max(1,Math.ceil(seconds/60))}'`
+  }
 
   // Nachspielzeit kompakt und robust darstellen (z.B. 15+1').
   // Ältere Events haben teils nur matchClock gespeichert, nicht stoppageSeconds.
@@ -11915,7 +11926,7 @@ function findActiveLiveMatch(){
     match.liveState.phase !== "ended"
   // Prefer the selected team, but the public ticker must still find a live
   // match when another team (for example SV Testhausen) is currently selected.
-  return (activeTeam&&matches.find(match=>match.team===activeTeam&&isRunning(match))) || matches.find(isRunning) || null
+  return (activeTeam&&matches.find(match=>match.team===activeTeam&&isRunning(match))) || matches.find(isRunning) || (activeTeam&&matches.find(match=>match.team===activeTeam&&match.quickGame&&!match.liveState?.completed)) || matches.find(match=>match.quickGame&&!match.liveState?.completed) || null
 }
 
 function jumpToMatch(matchId){
@@ -11984,7 +11995,7 @@ function renderLastMatchday(){
   if(!latestMatch){box.innerHTML="";return}
   const latestDate=lastMatchdayDateKey(latestMatch)
   const dayMatches=matches.filter(m=>{
-    if(m.team!==activeTeam || !m.date || lastMatchdayDateKey(m)!==latestDate) return false
+    if(m.team!==activeTeam || !m.date || m.quickGame || lastMatchdayDateKey(m)!==latestDate) return false
     const at=new Date(`${m.date}T${String(m.time||"23:59").slice(0,5)}:00`)
     return !Number.isNaN(at.getTime()) && at<=new Date()
   }).sort((a,b)=>String(a.time||"23:59").localeCompare(String(b.time||"23:59")))
@@ -12172,7 +12183,7 @@ function renderNextGameCard(){
 
   const liveMatch = findActiveLiveMatch()
 
-  if(liveMatch){
+  if(liveMatch&&!liveMatch.quickGame){
     const locationText = liveMatch.location ? `<div class="next-game-location">📍 ${liveMatch.location}</div>` : ""
     box.innerHTML = `
       <div class="next-game-card clickable live-now" onclick="handleNextGameCardClick(${liveMatch.id}, true)">
@@ -12196,7 +12207,7 @@ function renderNextGameCard(){
 
   const now = new Date()
   const upcomingMatches = matches
-    .filter(match => match.team === activeTeam && match.date)
+    .filter(match => match.team === activeTeam && match.date && !match.quickGame)
     .map(match => ({
       match,
       date: new Date(match.date + " " + (match.time || "23:59"))
@@ -12271,7 +12282,7 @@ function renderCalendar(){
   const monthNames = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
   title.textContent = `${monthNames[month]} ${year}`
 
-  const teamMatches = (matches || []).filter(m => m.team === activeTeam && m.date)
+  const teamMatches = (matches || []).filter(m => m.team === activeTeam && m.date && !m.quickGame)
   const byDate = {}
   teamMatches.forEach(m => { (byDate[m.date] ||= []).push(m) })
 
@@ -12563,7 +12574,7 @@ function renderReactionLight(){
 function getLatestPastTeamMatch(){
   if(!activeTeam) return null
   const now=new Date()
-  return matches.filter(m=>m.team===activeTeam&&m.date).map(match=>({match,at:new Date(`${match.date}T${String(match.time||"23:59").slice(0,5)}:00`)})).filter(x=>!Number.isNaN(x.at.getTime())&&x.at<=now).sort((a,b)=>b.at-a.at)[0]?.match||null
+  return matches.filter(m=>m.team===activeTeam&&m.date&&!m.quickGame).map(match=>({match,at:new Date(`${match.date}T${String(match.time||"23:59").slice(0,5)}:00`)})).filter(x=>!Number.isNaN(x.at.getTime())&&x.at<=now).sort((a,b)=>b.at-a.at)[0]?.match||null
 }
 function matchHasReport(match){return !!(match?.report&&(String(match.report.text||"").trim()||match.report.attachment?.dataUrl))}
 function openLatestTeamMatchReport(){
@@ -12621,12 +12632,12 @@ function quickBarCreateMatch(){
 }
 function getNextTeamMatch(){
   const live=findActiveLiveMatch()
-  if(live) return live
+  if(live&&!live.quickGame) return live
   const now=new Date()
-  return matches.filter(m=>m.team===activeTeam && m.date)
+  return matches.filter(m=>m.team===activeTeam && m.date && !m.quickGame)
     .map(match=>({match,date:new Date(match.date+" "+(match.time||"23:59"))}))
     .filter(x=>!Number.isNaN(x.date.getTime()) && x.date>=now)
-    .sort((a,b)=>a.date-b.date)[0]?.match || matches.filter(m=>m.team===activeTeam).sort((a,b)=>new Date((b.date||"")+" "+(b.time||"00:00"))-new Date((a.date||"")+" "+(a.time||"00:00")))[0] || null
+    .sort((a,b)=>a.date-b.date)[0]?.match || matches.filter(m=>m.team===activeTeam&&!m.quickGame).sort((a,b)=>new Date((b.date||"")+" "+(b.time||"00:00"))-new Date((a.date||"")+" "+(a.time||"00:00")))[0] || null
 }
 function quickBarLineup(){
   if(!hasAccess(activeTeam)) return showToast("🔒 Bitte zuerst anmelden","info")
@@ -12638,7 +12649,7 @@ function quickBarLineup(){
 }
 function quickBarLiveTicker(){
   if(!hasAccess(activeTeam)) return showToast("🔒 Bitte zuerst anmelden","info")
-  const match=getNextTeamMatch()
+  const match=findActiveLiveMatch()||getNextTeamMatch()
   if(!match){showToast("Lege zuerst ein Spiel an","info");quickBarCreateMatch();return}
   openLiveMode(match.id)
 }
@@ -12775,7 +12786,7 @@ if(header){
 
   // 🔥 Modus aus letztem Spiel ziehen (optional fallback)
   let lastMatch = matches
-    .filter(m => m.team === activeTeam)
+    .filter(m => m.team === activeTeam && !m.quickGame)
     .slice(-1)[0]
 
   let mode = lastMatch ? (lastMatch.mode + "vs" + lastMatch.mode) : "7vs7"
@@ -12850,6 +12861,8 @@ btn.disabled = !(date && opponent)
 function closeLiveMode(){
 
   forceHideTooltip()
+
+  if(window.emptyTickerInterval){clearInterval(window.emptyTickerInterval);window.emptyTickerInterval=null}
 
   if(window.liveAutoInterval){
     clearInterval(window.liveAutoInterval)
@@ -12927,6 +12940,7 @@ function getUpcomingTickerMatches(){
   const now=new Date()
   const nextByTeam=new Map()
   matches.forEach(match=>{
+    if(match?.quickGame)return
     if(!match?.team||!match?.date||match.liveState?.startTime||match.liveState?.completed)return
     const time=String(match.time||"23:59").slice(0,5)
     const date=new Date(`${match.date}T${time}:00`)
@@ -12965,6 +12979,44 @@ function renderTickerDesktopNav(){
   </nav>`
 }
 
+function renderQuickGameCreateAction(){
+  if(!activeTeam||!isUnlocked||!hasAccess(activeTeam)||isGuestTickerMode||isViewerMode)return ""
+  return `<section class="quick-game-create-card"><div><strong>Turnier oder Freundschaftsspiel?</strong><small>Ein temporäres Spiel mit freier Dauer, ohne Viertel und ohne Saison-Eintrag.</small></div><button type="button" class="primary" onclick="openQuickGameForm()">＋ Schnellspiel anlegen</button></section>`
+}
+
+function openQuickGameForm(){
+  if(!activeTeam||!isUnlocked||!hasAccess(activeTeam)||isGuestTickerMode||isViewerMode)return showToast("Bitte zuerst mit dem Teamzugang anmelden","info")
+  if(findActiveLiveMatch())return showToast("Beende zuerst das aktuell geöffnete Live-Spiel","info")
+  openFormModal("Schnellspiel anlegen",[
+    {id:"quickGameOpponent",type:"text",placeholder:"Gegner oder Turniername",maxLength:80},
+    {id:"quickGameDuration",type:"number",value:"12",placeholder:"Spielzeit in Minuten"},
+    {id:"quickGameSide",type:"select",value:"home",options:[{value:"home",label:"Heimspiel"},{value:"away",label:"Auswärtsspiel"}]},
+    {id:"quickGameLocation",type:"text",placeholder:"Ort optional",maxLength:100}
+  ],createQuickGame,{submitLabel:"Schnellspiel anlegen"})
+  const box=document.querySelector("#modal .modal-box")
+  if(box){const note=document.createElement("p");note.className="quick-game-form-note";note.textContent="Läuft als ein einziger Abschnitt. Zum Beispiel 1 × 12 oder 1 × 10 Minuten. Das Spiel bleibt nur im Live-Ticker, bis du es beendest.";box.insertBefore(note,box.querySelector(".modal-actions"))}
+}
+
+async function createQuickGame(values){
+  const session=getTeamSession(activeTeam)
+  if(!session?.token||!hasAccess(activeTeam))return showToast("Teamzugang nicht mehr aktiv – bitte erneut anmelden","red")
+  const now=new Date()
+  const date=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`
+  const time=`${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`
+  window.quickGameCreatePending=true
+  try{
+    const response=await fetch(API+"/quick-game/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:session.token,team:activeTeam,opponent:String(values.quickGameOpponent||"").trim(),durationMinutes:Number(values.quickGameDuration||12),homeAway:values.quickGameSide,location:String(values.quickGameLocation||"").trim(),date,time})})
+    const result=await response.json()
+    if(!response.ok||!result.ok)throw new Error(result.error||"Schnellspiel konnte nicht angelegt werden")
+    matches.push(result.match)
+    data.matches=matches
+    try{localStorage.setItem("matchTrackerData",JSON.stringify(data))}catch{}
+    showToast(`Schnellspiel bereit · 1 × ${result.match.quickDurationMinutes} Min. · Timer mit Start beginnen`,"info")
+    window.quickGameCreatePending=false
+    openLiveMode(result.match.id)
+  }catch(error){window.quickGameCreatePending=false;showToast(error.message||"Schnellspiel konnte nicht angelegt werden","red")}
+}
+
 function openLiveTickerEmpty(){
   forceHideTooltip()
   if(typeof matchTrackerSetNav==="function")matchTrackerSetNav("ticker")
@@ -12975,16 +13027,31 @@ function openLiveTickerEmpty(){
     <div class="hero-wrap"><div class="hero-banner-img"><div class="hero-overlay"><div class="hero-brand"><div class="hero-logo"><img src="img/icon-96.png" alt=""></div><h1 class="hero-title">Live-Ticker</h1><div class="hero-kicker">LIVE-TICKER · ÖFFENTLICH</div></div></div></div></div>
     ${renderTickerDesktopNav()}
     <div class="empty-live-status-card"><div class="empty-live-ball">◉</div><div class="empty-live-status-copy"><h2>Aktuell läuft kein Spiel</h2><p>Sobald ein Spiel live getickert wird, erscheinen hier Spielstand und Ereignisse.</p><a href="spielplan.html">Zum Spielplan <span aria-hidden="true">↗</span></a></div></div>
+    ${renderQuickGameCreateAction()}
     ${renderUpcomingTickerMatches()}
   </section>`
   box.classList.remove("hidden")
   box.ontouchstart=null;box.ontouchend=null
+  if(window.emptyTickerInterval)clearInterval(window.emptyTickerInterval)
+  window.emptyTickerInterval=setInterval(()=>{
+    if(window.quickGameCreatePending||!box.isConnected||box.classList.contains("hidden")||!document.getElementById("modal")?.classList.contains("hidden"))return
+    fetch(API+"/data").then(response=>response.ok?response.json():null).then(serverData=>{
+      if(!serverData||liveMatchId||!box.isConnected||box.classList.contains("hidden"))return
+      const live=(serverData.matches||[]).find(match=>match?.quickGame&&!match.liveState?.completed) || (serverData.matches||[]).find(match=>match?.liveState?.startTime&&!match.liveState?.pausedAt&&!match.liveState?.completed)
+      if(!live)return
+      matches=serverData.matches||matches
+      data.matches=matches
+      if(Array.isArray(serverData.players))players=serverData.players
+      openLiveMode(live.id)
+    }).catch(()=>{})
+  },2200)
   refreshUpcomingGuestRequestStatuses()
 }
 
 function openLiveMode(matchId){
 
   forceHideTooltip()
+  if(window.emptyTickerInterval){clearInterval(window.emptyTickerInterval);window.emptyTickerInterval=null}
   if(typeof matchTrackerSetNav==="function")matchTrackerSetNav("ticker")
   document.body.style.overflow = "hidden";
 
@@ -13039,9 +13106,10 @@ function openLiveMode(matchId){
       <small>HEIM</small>
     </div>
     <div class="live-score-center">
-      <div class="live-status-pill" id="liveStatusPill">LIVE</div>
+      <div class="live-status-pill" id="liveStatusPill">${match.quickGame?"SCHNELLSPIEL":"LIVE"}</div>
       <span class="score" id="liveScoreBigValue">0 : 0</span>
       <div class="live-minute"><span id="liveTimeValue">00:00</span></div>
+      ${match.quickGame?`<small class="live-quick-game-note">SCHNELLSPIEL · 1 × ${Number(match.quickDurationMinutes)||12} MIN</small>`:""}
     </div>
     <div class="live-team-block away">
       ${teamCrestMarkup(getMatchSides(match).away)}
@@ -13050,7 +13118,7 @@ function openLiveMode(matchId){
     </div>
   </div>
 
-  ${(!isUnlocked && !isGuestTickerMode) ? `<div class="live-guest-request"><button type="button" class="guest-ticker-request-btn" data-match-id="${escapeHtml(String(match.id))}" onclick="requestGuestTicker(this.dataset.matchId)">Gastticker beantragen</button></div>` : ""}
+  ${(!match.quickGame && !isUnlocked && !isGuestTickerMode) ? `<div class="live-guest-request"><button type="button" class="guest-ticker-request-btn" data-match-id="${escapeHtml(String(match.id))}" onclick="requestGuestTicker(this.dataset.matchId)">Gastticker beantragen</button></div>` : ""}
 
 
 
@@ -13097,7 +13165,7 @@ function openLiveMode(matchId){
     <div class="live-header-actions">
 
 
-      ${isUnlocked ? `
+      ${isUnlocked && !match.quickGame ? `
         <button class="secondary" aria-label="Gastticker-Link" ${getTooltipAttrs("Gastticker-Link erstellen")} onclick="createGuestTickerLink()"><span aria-hidden="true">🔐</span><span>Gastlink</span></button>
         <button class="secondary" aria-label="Gastlink widerrufen" ${getTooltipAttrs("Gastlink widerrufen")} onclick="revokeGuestTickerLink()"><span aria-hidden="true">⛔</span><span>Widerrufen</span></button>
         <button class="secondary" aria-label="Live-Spiel zurücksetzen" ${getTooltipAttrs("Live-Spiel zurücksetzen")} onclick="resetLiveMatch()"><span aria-hidden="true">↺</span><span>Reset</span></button>
@@ -13177,6 +13245,7 @@ function updateLiveFeed(){
 
     return Number(b.time || 0) - Number(a.time || 0)
   })
+  const isQuickGame=!!match.quickGame
 
 
 // 🔥🔥🔥 NUR DAS NEUESTE EVENT CHECKEN (FIX)
@@ -13256,12 +13325,13 @@ if(latestEvent){
   // Keine künstliche Begrenzung auf 10 Events – der komplette Ticker bleibt sichtbar.
   let lastPeriod = null
   const addQuarterHeading = (period, empty=false) => {
+    if(isQuickGame)return
     html += `<div class="live-quarter-heading"><span>${period}. Viertel</span></div>`
     if(empty) html += `<div class="live-quarter-empty">Keine Ereignisse in diesem Viertel</div>`
   }
 
   // Leere Viertel oberhalb des neuesten Events ergänzen.
-  for(let period = playedThrough; period > firstEventPeriod; period--){
+  for(let period = playedThrough; !isQuickGame && period > firstEventPeriod; period--){
     addQuarterHeading(period, true)
     lastPeriod = period
   }
@@ -13308,7 +13378,7 @@ if(latestEvent){
     const period = getEventPeriod(e)
 
     // Viertel als eigene Überschrift – leere Lücken werden ebenfalls dargestellt.
-    if(period !== lastPeriod){
+    if(!isQuickGame && period !== lastPeriod){
       if(lastPeriod !== null){
         for(let missingPeriod = lastPeriod - 1; missingPeriod > period; missingPeriod--){
           addQuarterHeading(missingPeriod, true)
@@ -13347,7 +13417,9 @@ if(latestEvent){
   })
 
   // Auch nach dem letzten Event fehlende, bereits gespielte Viertel anzeigen.
-  if(lastPeriod === null){
+  if(isQuickGame){
+    if(!events.length)html+="<div class='live-quarter-empty'>Noch keine Ereignisse in diesem Schnellspiel</div>"
+  } else if(lastPeriod === null){
     for(let period = playedThrough; period >= 1; period--){
       addQuarterHeading(period, true)
     }
@@ -13696,6 +13768,23 @@ function getLiveClockState(){
   let now = livePausedAt || Date.now()
   let diffMs = now - liveStartTime - livePausedTotal
   let elapsed = Math.max(0, Math.floor(diffMs / 1000))
+  const activeMatch=matches.find(m=>String(m.id)===String(liveMatchId))
+  if(activeMatch?.quickGame){
+    const durationSeconds=Math.max(60,Number(activeMatch.quickDurationMinutes||12)*60)
+    if(elapsed>=durationSeconds && livePhase!=="stoppage" && livePhase!=="ended"){
+      livePhase="stoppage"
+      const reachedAt=Number(liveStartTime)+livePausedTotal+durationSeconds*1000
+      if(!livePausedAt)livePausedAt=reachedAt
+      ensureLiveState(activeMatch)
+      activeMatch.liveState.pausedAt=livePausedAt
+      activeMatch.liveState.phase="stoppage"
+      activeMatch.liveState.period=1
+      activeMatch.liveState.pausedTotal=livePausedTotal
+      if(hasAccess(activeMatch.team)&&getTeamSession(activeMatch.team)?.token&&!isViewerMode)save()
+      showLiveStatusOverlay("⏱ SPIELZEIT ERREICHT")
+    }
+    return {period:1,phase:livePhase||"regular",regularSeconds:durationSeconds,stoppageSeconds:0,displaySeconds:Math.min(elapsed,durationSeconds),durationSeconds,quickGame:true}
+  }
 
   // Viertel 1 läuft 00:00 bis 15:00 = 900 Sekunden.
   // Ab Viertel 2 beginnt die Anzeige bei 15:01, daher sind dort 899 reguläre Sekunden nötig,
@@ -13741,6 +13830,10 @@ function getLiveClockState(){
 
 function formatLiveClock(state){
   if(!state) return "00:00"
+  if(state.quickGame){
+    const seconds=Math.max(0,Number(state.displaySeconds)||0)
+    return `${String(Math.floor(seconds/60)).padStart(2,"0")}:${String(seconds%60).padStart(2,"0")}`
+  }
   // In der Nachspielzeit bleibt die reguläre Uhr am Viertelende stehen.
   // Nur der Zusatz zählt weiter: z.B. 15:00 + 13:34, nicht 28:34 + 13:34.
   if(state.phase === "stoppage" || state.phase === "ended"){
@@ -13759,11 +13852,18 @@ function formatLiveClock(state){
 
 function getLiveMinute(){
   const state = getLiveClockState()
+  if(state.quickGame)return Math.min(Math.max(1,Math.floor(state.durationSeconds/60)),Math.max(1,Math.floor(state.displaySeconds/60)+1))
   return Math.min(60, Math.floor(state.displaySeconds / 60) + 1)
 }
 
 function getLiveEventClock(){
   const state = getLiveClockState()
+  if(state.quickGame){
+    const seconds=Math.max(0,Number(state.displaySeconds)||0)
+    const minute=Math.max(1,Math.min(Math.max(1,Math.floor(state.durationSeconds/60)),Math.ceil(seconds/60)))
+    const base=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0")
+    return {period:1,phase:state.phase,seconds,stoppageSeconds:0,label:`${minute}' · ${base}`,quickGame:true}
+  }
   const clockSeconds = (state.phase === "stoppage" || state.phase === "ended")
     ? Math.max(1, Number(state.period) || 1) * 900
     : Math.max(0, Number(state.displaySeconds) || 0)
@@ -13812,6 +13912,8 @@ function startLiveTimer(){
     const statusPill = document.getElementById("liveStatusPill")
     if(statusPill){
       const running = !!liveStartTime && !livePausedAt
+      const currentMatch=matches.find(m=>String(m.id)===String(liveMatchId))
+      if(currentMatch?.quickGame)statusPill.textContent=!liveStartTime?"BEREIT":livePhase==="stoppage"?"ZEIT UM":running?"SCHNELLSPIEL":"PAUSE"
       statusPill.classList.toggle("live-active", running)
       statusPill.classList.toggle("live-paused", !running)
     }
@@ -13835,7 +13937,8 @@ function startLiveTimer(){
       el.innerText = formatLiveClock(readyState)
       const readyTimer = document.getElementById("liveTimer")
       const readyPhase = readyTimer && readyTimer.querySelector(".live-phase")
-      if(readyPhase) readyPhase.innerText = `${readyState.period}. VIERTEL · BEREIT`
+      const readyMatch=matches.find(m=>String(m.id)===String(liveMatchId))
+      if(readyPhase) readyPhase.innerText = readyMatch?.quickGame ? `SCHNELLSPIEL · 1 × ${readyMatch.quickDurationMinutes||12} MIN · BEREIT` : `${readyState.period}. VIERTEL · BEREIT`
       updateLiveButton()
       return
     }
@@ -13847,7 +13950,7 @@ function startLiveTimer(){
     if(timer){
       const phase = timer.querySelector(".live-phase")
       if(phase){
-        phase.innerText = state.phase === "ended" ? "🏁 SPIEL BEENDET" : state.phase === "stoppage" ? `🔴 NACHSPIELZEIT · ${state.period}. VIERTEL` : `${state.period}. VIERTEL`
+        phase.innerText = state.quickGame ? (state.phase === "stoppage" ? "⏱ SPIELZEIT ERREICHT" : `SCHNELLSPIEL · 1 × ${matches.find(m=>String(m.id)===String(liveMatchId))?.quickDurationMinutes||12} MIN`) : state.phase === "ended" ? "🏁 SPIEL BEENDET" : state.phase === "stoppage" ? `🔴 NACHSPIELZEIT · ${state.period}. VIERTEL` : `${state.period}. VIERTEL`
       }
     }
 
@@ -13914,6 +14017,13 @@ function showLiveFlowModal(title, message, actions){
 function promptLiveStart(){
   const match = matches.find(m => String(m.id) === String(liveMatchId));
   if(!match) return;
+  if(match.quickGame){
+    showLiveFlowModal("Schnellspiel starten?",`Der Timer läuft für einen Abschnitt von ${match.quickDurationMinutes||12} Minuten. Es gibt keine Viertel.`,[
+      {label:"▶ Spiel starten",className:"live-flow-primary",run:()=>resumeLiveGame()},
+      {label:"Abbrechen",className:"live-flow-cancel",run:()=>{}}
+    ])
+    return
+  }
   const period = Math.max(1, Math.min(4, Number(livePeriod) || 1));
   showLiveFlowModal(
     period === 1 ? "Spiel starten?" : `${period}. Viertel starten?`,
@@ -13928,6 +14038,7 @@ function promptLiveStart(){
 function toggleLiveState(){
   const match = matches.find(m => String(m.id) === String(liveMatchId));
   if(match && match.liveState && match.liveState.completed) return;
+  if(match?.quickGame&&livePhase==="stoppage")return showToast("Spielzeit erreicht – beende das Schnellspiel, wenn es vorbei ist","info")
   if(!liveStartTime){
     promptLiveStart();
     return;
@@ -13939,7 +14050,7 @@ function toggleLiveState(){
       "Die Spielzeit steht. Wähle bewusst, wie es weitergehen soll.",
       [
         {label:"▶ Spiel fortsetzen", className:"live-flow-primary", run:()=>resumeLiveGame()},
-        {label:`✓ ${livePeriod}. Viertel beenden`, className:"live-flow-warning", run:()=>finishLiveQuarter()},
+        {label:match?.quickGame?"✓ Schnellspiel beenden":`✓ ${livePeriod}. Viertel beenden`, className:"live-flow-warning", run:()=>finishLiveQuarter()},
         {label:"Später entscheiden", className:"live-flow-cancel", run:()=>{}}
       ]
     );
@@ -13949,7 +14060,7 @@ function toggleLiveState(){
       "Möchtest du weiterspielen oder das aktuelle Viertel abschließen?",
       [
         {label:"▶ Spiel fortsetzen", className:"live-flow-primary", run:()=>resumeLiveGame()},
-        {label:`✓ ${livePeriod}. Viertel beenden`, className:"live-flow-warning", run:()=>finishLiveQuarter()},
+        {label:match?.quickGame?"✓ Schnellspiel beenden":`✓ ${livePeriod}. Viertel beenden`, className:"live-flow-warning", run:()=>finishLiveQuarter()},
         {label:"Abbrechen", className:"live-flow-cancel", run:()=>{}}
       ]
     );
@@ -14095,18 +14206,27 @@ function updateLiveButton(){
   if(!liveStartTime){
     btn.innerText = "▶ Start"
     btn.className = "primary"
+    btn.disabled = false
   }else if(livePausedAt){
-    btn.innerText = livePhase === "stoppage" ? "▶ Nachspielzeit weiter" : "▶ Weiter"
+    btn.innerText = currentMatch?.quickGame&&livePhase==="stoppage" ? "⏱ Spielzeit erreicht" : livePhase === "stoppage" ? "▶ Nachspielzeit weiter" : "▶ Weiter"
     btn.className = "primary"
+    btn.disabled = !!(currentMatch?.quickGame&&livePhase==="stoppage")
   }else{
     btn.innerText = "⏸ Pause"
     btn.className = "secondary"
+    btn.disabled = false
   }
 
   if(quarterBtn){
+    if(currentMatch?.quickGame){
+      quarterBtn.classList.remove("hidden")
+      quarterBtn.innerText="✓ Schnellspiel beenden"
+      updateLiveQuickActions()
+      return
+    }
     // Viertelabschluss ist an den Timerzustand gekoppelt, niemals an die Anzahl der Events.
     // In der Nachspielzeit kann das Viertel auch direkt beendet werden; der Klick hält den Timer an.
-    const show = !!liveStartTime && livePhase === "stoppage" && livePeriod <= 4
+    const show = currentMatch?.quickGame ? true : (!!liveStartTime && livePhase === "stoppage" && livePeriod <= 4)
     quarterBtn.classList.toggle("hidden", !show)
     quarterBtn.innerText = livePeriod === 4 ? "✓ Spiel beenden" : `✓ ${livePeriod}. Viertel beenden`
   }
@@ -14124,23 +14244,49 @@ function updateLiveQuickActions(){
   if(!timer)return
   const icon=timer.querySelector(".live-quick-timer-icon")
   const label=timer.querySelector(".live-quick-timer-label")
-  timer.disabled=locked||!match||completed
+  timer.disabled=locked||!match||completed||(!!match?.quickGame&&livePhase==="stoppage")
   if(completed){icon.textContent="🏁";label.textContent="Fertig"}
+  else if(match?.quickGame&&livePhase==="stoppage"){icon.textContent="⏱";label.textContent="Zeit um"}
   else if(!liveStartTime){icon.textContent="▶";label.textContent="Start"}
   else if(livePausedAt){icon.textContent="▶";label.textContent="Weiter"}
   else{icon.textContent="⏸";label.textContent="Pause"}
   const sourceQuarter=document.getElementById("liveQuarterBtn")
   const quickQuarter=bar.querySelector("[data-live-quick='quarter']")
   if(quickQuarter){
-    quickQuarter.hidden=!sourceQuarter||sourceQuarter.classList.contains("hidden")
+    quickQuarter.hidden=match?.quickGame?completed:(!sourceQuarter||sourceQuarter.classList.contains("hidden"))
     quickQuarter.disabled=locked||quickQuarter.hidden||!!sourceQuarter?.disabled
-    quickQuarter.querySelector(".live-quick-quarter-label").textContent=livePeriod===4?"Beenden":"Viertel"
+    quickQuarter.querySelector(".live-quick-quarter-label").textContent=match?.quickGame?"Beenden":(livePeriod===4?"Beenden":"Viertel")
   }
+}
+
+function finishQuickGame(match){
+  if(!match?.quickGame)return
+  if(!isUnlocked||!hasAccess(match.team)||isGuestTickerMode||isViewerMode)return showToast("Schnellspiel kann nur mit dem Teamzugang beendet werden","info")
+  const score=getMatchScore(match)
+  confirmChoiceAction("Schnellspiel beenden?",`Der aktuelle Stand ist ${score.home} : ${score.away}. Danach wird das Spiel aus dem Live-Ticker entfernt.`,"Spiel beenden",async()=>{
+    const session=getTeamSession(match.team)
+    if(window.matchTrackerLiveSaveQueue)await window.matchTrackerLiveSaveQueue.catch(()=>{})
+    try{
+      const response=await fetch(API+"/quick-game/"+encodeURIComponent(String(match.id))+"/end",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:session?.token||""})})
+      const result=await response.json()
+      if(!response.ok||!result.ok)throw new Error(result.error||"Schnellspiel konnte nicht beendet werden")
+      matches=matches.filter(item=>String(item.id)!==String(match.id))
+      data.matches=matches
+      try{localStorage.setItem("matchTrackerData",JSON.stringify(data))}catch{}
+      if(liveTimerInterval){clearInterval(liveTimerInterval);liveTimerInterval=null}
+      if(window.liveAutoInterval){clearInterval(window.liveAutoInterval);window.liveAutoInterval=null}
+      liveStartTime=null;livePausedAt=null;livePausedTotal=0;liveMatchId=null;livePeriod=1;livePhase="regular"
+      document.body.style.overflow=""
+      openLiveTickerEmpty()
+      showToast(`Schnellspiel beendet · ${result.score.home} : ${result.score.away}`,"info")
+    }catch(error){showToast(error.message||"Schnellspiel konnte nicht beendet werden","red")}
+  })
 }
 
 function finishLiveQuarter(){
 
   let match = matches.find(m => m.id === liveMatchId)
+  if(match?.quickGame)return finishQuickGame(match)
   if(!match || !liveStartTime || (!livePausedAt && livePhase !== "stoppage")) return
 
   // Auch ein leeres Viertel ist ein gültiges Viertel. Beim Beenden zuerst den Timer
@@ -14490,7 +14636,20 @@ function startLiveAutoUpdate(){
         let localMatch = matches
           .find(m => m.id === liveMatchId)
 
+        if(localMatch?.quickGame&&!serverMatch){
+          matches=matches.filter(match=>String(match.id)!==String(liveMatchId))
+          data.matches=matches
+          try{localStorage.setItem("matchTrackerData",JSON.stringify(data))}catch{}
+          if(liveTimerInterval){clearInterval(liveTimerInterval);liveTimerInterval=null}
+          if(window.liveAutoInterval){clearInterval(window.liveAutoInterval);window.liveAutoInterval=null}
+          liveStartTime=null;livePausedAt=null;livePausedTotal=0;liveMatchId=null;livePeriod=1;livePhase="regular"
+          document.body.style.overflow=""
+          openLiveTickerEmpty()
+          showToast("Dieses Schnellspiel wurde beendet","info")
+          return
+        }
         if(!serverMatch || !localMatch) return
+        if(localMatch.quickGame&&livePhase==="stoppage"&&!serverMatch.liveState?.pausedAt&&serverMatch.liveState?.phase!=="stoppage")return
 
         // Nach einem vollständigen Reset alte Server-Events nicht wieder einspielen,
         // solange der Server noch nicht den leeren Eventstand bestätigt hat.

@@ -1456,7 +1456,7 @@ app.get("/public/teams", (req, res) => {
 app.get("/public/schedule", (req, res) => {
   try {
     const data = readData()
-    const matches = (Array.isArray(data.matches) ? data.matches : []).map(match => {
+    const matches = (Array.isArray(data.matches) ? data.matches : []).filter(match => !match?.quickGame).map(match => {
       const events = Array.isArray(match?.events) ? match.events : []
       const goalsFor = events.filter(event => event?.type === "goal" || (event?.type === "ownGoal" && event?.ownGoalResult === "forUs")).length
       const goalsAgainst = events.filter(event => event?.type === "goalAgainst" || (event?.type === "ownGoal" && event?.ownGoalResult === "againstUs")).length
@@ -1483,7 +1483,7 @@ app.get("/public/season", (req, res) => {
     const registeredTeams = (Array.isArray(data.teams) ? data.teams : [])
       .map(team => typeof team === "string" ? team : team?.name)
       .filter(name => typeof name === "string" && name.trim())
-    const allMatches = Array.isArray(data.matches) ? data.matches : []
+    const allMatches = (Array.isArray(data.matches) ? data.matches : []).filter(match => !match?.quickGame)
     const teams = [...new Set([
       ...registeredTeams,
       ...allMatches.map(match => String(match?.team || "").trim()).filter(Boolean)
@@ -1577,6 +1577,10 @@ app.post("/live-update/:matchId", (req, res) => {
     const data = readData()
     const match = data.matches.find(item => String(item.id) === matchId)
     if (!match) return res.status(404).json({ error: "Spiel nicht gefunden" })
+    if(match.quickGame){
+      const token=String(req.headers["x-team-session"]||"")
+      if(!validTeamSession(match.team,token)) return res.status(403).json({error:"Teamzugang für dieses Schnellspiel ist abgelaufen"})
+    }
 
     const previous={...match,liveState:{...(match.liveState||{})},events:Array.isArray(match.events)?[...match.events]:[]}
     match.liveState = incoming.liveState
@@ -1813,6 +1817,62 @@ function cleanExpiredTeamSessions(sessions, now=Date.now()){
   for(const [hash,session] of Object.entries(sessions)) if(!session || !Number.isFinite(session.expiresAt) || session.expiresAt<=now) delete sessions[hash];
   return sessions;
 }
+function validTeamSession(team,token){
+  if(typeof team!=="string"||!team.trim()||typeof token!=="string"||!token)return false;
+  const sessions=cleanExpiredTeamSessions(readTeamSessions());
+  const session=sessions[hashTeamSession(token)];
+  writeTeamSessions(sessions);
+  return session?.team===team;
+}
+
+app.post("/quick-game/create",(req,res)=>{
+  try{
+    const body=req.body||{};
+    const team=String(body.team||"").trim();
+    const opponent=String(body.opponent||"").trim().slice(0,80);
+    const durationMinutes=Number(body.durationMinutes);
+    const now=new Date();
+    const date=String(body.date||now.toISOString().slice(0,10)).slice(0,10);
+    const time=String(body.time||`${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`).slice(0,5);
+    if(!validTeamSession(team,String(body.token||"")))return res.status(403).json({ok:false,error:"Bitte mit dem Teamzugang anmelden"});
+    if(!opponent)return res.status(400).json({ok:false,error:"Bitte einen Gegner eintragen"});
+    if(!Number.isInteger(durationMinutes)||durationMinutes<1||durationMinutes>90)return res.status(400).json({ok:false,error:"Spielzeit muss zwischen 1 und 90 Minuten liegen"});
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time))return res.status(400).json({ok:false,error:"Ungültige Spielzeit oder Datum"});
+    const data=readData();
+    const activeQuickGame=data.matches.find(match=>match?.quickGame&&match.team===team&&!match.liveState?.completed);
+    if(activeQuickGame)return res.status(409).json({ok:false,error:"Für dieses Team läuft bereits ein Schnellspiel"});
+    const activeRegularGame=data.matches.find(match=>!match?.quickGame&&match.team===team&&match.liveState?.startTime&&!match.liveState?.completed);
+    if(activeRegularGame)return res.status(409).json({ok:false,error:"Für dieses Team ist bereits ein Live-Spiel aktiv oder pausiert"});
+    const match={
+      id:`quick_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`,
+      team,opponent,date,time,
+      location:String(body.location||"").trim().slice(0,100),homeAway:body.homeAway==="away"?"away":"home",
+      mode:"quick",quickGame:true,quickDurationMinutes:durationMinutes,
+      events:[],squad:[],lineup:[],bench:[],
+      liveState:{startTime:null,pausedAt:null,pausedTotal:0,period:1,phase:"regular",periodStartAt:null,periodPausedAt:null,periodPausedTotal:0,completed:false}
+    };
+    data.matches.push(match);
+    const tempFile=FILE+".tmp";fs.writeFileSync(tempFile,JSON.stringify(data,null,2));fs.renameSync(tempFile,FILE);
+    res.setHeader("Cache-Control","no-store");res.json({ok:true,match});
+  }catch(error){console.error("QUICK GAME CREATE ERROR",error);res.status(500).json({ok:false,error:"Schnellspiel konnte nicht angelegt werden"});}
+});
+
+app.post("/quick-game/:matchId/end",(req,res)=>{
+  try{
+    const matchId=String(req.params.matchId||"").trim();
+    const data=readData();
+    const index=data.matches.findIndex(match=>String(match?.id)===matchId&&match?.quickGame);
+    if(index<0)return res.status(404).json({ok:false,error:"Schnellspiel wurde bereits beendet"});
+    const match=data.matches[index];
+    if(!validTeamSession(match.team,String(req.body?.token||"")))return res.status(403).json({ok:false,error:"Teamzugang für dieses Schnellspiel ist abgelaufen"});
+    const own=(match.events||[]).filter(event=>event?.type==="goal"||(event?.type==="ownGoal"&&event.ownGoalResult==="forUs")).length;
+    const opponent=(match.events||[]).filter(event=>event?.type==="goalAgainst"||(event?.type==="ownGoal"&&event.ownGoalResult==="againstUs")).length;
+    const score=match.homeAway==="away"?{home:opponent,away:own}:{home:own,away:opponent};
+    data.matches.splice(index,1);
+    const tempFile=FILE+".tmp";fs.writeFileSync(tempFile,JSON.stringify(data,null,2));fs.renameSync(tempFile,FILE);
+    res.setHeader("Cache-Control","no-store");res.json({ok:true,score});
+  }catch(error){console.error("QUICK GAME END ERROR",error);res.status(500).json({ok:false,error:"Schnellspiel konnte nicht beendet werden"});}
+});
 
 app.post("/team-session/login", (req,res)=>{
   try{
