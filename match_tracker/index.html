@@ -8020,7 +8020,7 @@ if(document.documentElement.classList.contains("mt-app-launching")){
   const dismissLaunchSplash=()=>{
     if(splashDismissQueued)return
     splashDismissQueued=true
-    const started=window.__mtAppLaunchStarted||Date.now(),wait=Math.max(0,1500-(Date.now()-started))
+    const started=window.__mtAppLaunchStarted||Date.now(),wait=Math.max(0,3000-(Date.now()-started))
     setTimeout(()=>{
       document.documentElement.classList.add("mt-app-launching-out")
       setTimeout(()=>document.documentElement.classList.remove("mt-app-launching","mt-app-launching-out"),260)
