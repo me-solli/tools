@@ -2,9 +2,9 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>
-(()=>{try{if(window.matchMedia("(max-width:780px)").matches&&!sessionStorage.getItem("mt-app-launch-seen")){sessionStorage.setItem("mt-app-launch-seen","1");window.__mtAppLaunchStarted=Date.now();document.documentElement.classList.add("mt-app-launching")}}catch{}})()
+(()=>{try{if(window.matchMedia("(max-width:780px)").matches&&!sessionStorage.getItem("mt-app-launch-seen-v2")){sessionStorage.setItem("mt-app-launch-seen-v2","1");window.__mtAppLaunchStarted=Date.now();document.documentElement.classList.add("mt-app-launching")}}catch{}})()
 </script>
 <style id="mobile-app-launch-splash">
 html.mt-app-launching,html.mt-app-launching body{overflow:hidden!important}
@@ -8020,14 +8020,14 @@ if(document.documentElement.classList.contains("mt-app-launching")){
   const dismissLaunchSplash=()=>{
     if(splashDismissQueued)return
     splashDismissQueued=true
-    const started=window.__mtAppLaunchStarted||Date.now(),wait=Math.max(0,680-(Date.now()-started))
+    const started=window.__mtAppLaunchStarted||Date.now(),wait=Math.max(0,1500-(Date.now()-started))
     setTimeout(()=>{
       document.documentElement.classList.add("mt-app-launching-out")
       setTimeout(()=>document.documentElement.classList.remove("mt-app-launching","mt-app-launching-out"),260)
     },wait)
   }
   document.addEventListener("DOMContentLoaded",dismissLaunchSplash,{once:true})
-  setTimeout(dismissLaunchSplash,2600)
+  setTimeout(dismissLaunchSplash,4200)
 }
 </script>
 

@@ -3,7 +3,7 @@
   "short_name": "MT",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "description": "Match Tracker für Spiele, Kader und Live-Events.",
   "background_color": "#30414b",
   "theme_color": "#30414b",
