@@ -9584,6 +9584,7 @@ function restoreSavedTeamSession(){
 }
 
 function requestTeamLogin(team){
+  const returnToMobileStart=window.matchMedia("(max-width:780px)").matches&&document.body.classList.contains("mobile-login-open");
   activeTeam = team;
   localStorage.setItem("activeTeam", team);
   openFormModal("🔐 Team-Zugang · " + team, [
@@ -9604,6 +9605,7 @@ function requestTeamLogin(team){
       const all=readTeamSessions(); all[team]={token:result.token, expiresAt:result.expiresAt}; writeTeamSessions(all);
       accessCache[team]=true; isUnlocked=(activeTeam===team);
       renderAll();
+      if(returnToMobileStart)matchTrackerNavigate("start");
       const selected=TEAM_SESSION_OPTIONS.find(o=>o.value===String(durationHours));
       showToast("🔓 Angemeldet für " + (selected ? selected.label.replace(" (empfohlen)","").replace(" (privates Gerät)","") : durationHours+" Stunden"), "info");
     }).catch(()=>showToast("⚠️ Server nicht erreichbar – Anmeldung nicht gespeichert", "info"));
