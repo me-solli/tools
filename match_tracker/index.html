@@ -8301,7 +8301,7 @@ function matchTrackerNavigate(section,event){
     const order=["start","schedule","team","season","ticker","login"]
     const currentLink=document.querySelector(".app-bottom-nav a.active[data-nav],.desktop-start-nav a.active[data-nav]")
     const current=order.indexOf(currentLink?.dataset.nav||"start"),next=order.indexOf(section)
-    if(current===next)return false
+    if(current===next){if(section==="start"&&document.body.classList.contains("mobile-match-center-open"))matchTrackerNavigate("start");return false}
     const direction=next>current?"left":"right"
     const clear=()=>{delete document.documentElement.dataset.mtSwipeStage;delete document.documentElement.dataset.mtPageSwipe;delete document.documentElement.dataset.mtTransitionMode}
     document.documentElement.dataset.mtPageSwipe=direction
@@ -8316,6 +8316,7 @@ function matchTrackerNavigate(section,event){
   const dismissTicker=()=>{if(!liveBox||liveBox.classList.contains("hidden"))return;if(liveBox.querySelector(".empty-live-ticker")){liveBox.classList.add("hidden");document.body.style.overflow=""}else closeLiveMode()}
   if(section==="start"){
     pendingTickerNavigation=false
+    document.body.classList.remove("mobile-match-center-open")
     document.body.classList.remove("mobile-login-open")
     dismissTicker()
     history.replaceState(null,"",location.pathname+location.search)
@@ -8323,6 +8324,7 @@ function matchTrackerNavigate(section,event){
     return false
   }
   if(section==="ticker"){
+    document.body.classList.remove("mobile-match-center-open")
     document.body.classList.remove("mobile-login-open")
     const urlHasGuestTicker=new URLSearchParams(location.search).has("guestTicker")
     if(!urlHasGuestTicker&&getSavedGuestTicker()?.token){resumeApprovedGuestTicker();return false}
@@ -8333,6 +8335,7 @@ function matchTrackerNavigate(section,event){
   }
   if(section!=="login")return false
   pendingTickerNavigation=false
+  document.body.classList.remove("mobile-match-center-open")
   dismissTicker()
   document.body.classList.add("mobile-login-open")
   history.replaceState(null,"",location.pathname+location.search+"#login")
@@ -12610,6 +12613,7 @@ function getTeamTodos(){
 }
 function quickBarCreateMatch(){
   if(!hasAccess(activeTeam)) return showToast("🔒 Bitte zuerst anmelden","info")
+  if(window.matchMedia("(max-width:780px)").matches)document.body.classList.add("mobile-match-center-open")
   const form=document.getElementById("matchForm")
   if(form && form.classList.contains("hidden")) toggleMatchForm()
   document.getElementById("createMatchBox")?.scrollIntoView({behavior:"smooth",block:"center"})
@@ -12628,6 +12632,7 @@ function quickBarLineup(){
   if(!hasAccess(activeTeam)) return showToast("🔒 Bitte zuerst anmelden","info")
   const match=getNextTeamMatch()
   if(!match){showToast("Lege zuerst ein Spiel an","info");quickBarCreateMatch();return}
+  if(window.matchMedia("(max-width:780px)").matches)document.body.classList.add("mobile-match-center-open")
   jumpToMatch(match.id)
   showToast("Spiel geöffnet – Kader, Startelf und Bearbeiten findest du direkt in den Spielaktionen","info")
 }

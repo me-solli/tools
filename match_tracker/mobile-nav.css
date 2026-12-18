@@ -51,6 +51,7 @@
   body.has-bottom-nav:not(.mobile-login-open) .app #reactionLightBox,
   body.has-bottom-nav:not(.mobile-login-open) .app .scorer-panel,
   body.has-bottom-nav:not(.mobile-login-open) .app #toolsPanel{display:none!important}
+  body.has-bottom-nav.mobile-match-center-open:not(.mobile-login-open) .app .matches-panel{display:block!important}
   body.has-bottom-nav.mobile-login-open .app>.sidebar{display:block!important;width:100%!important;margin:0!important}
   body.has-bottom-nav.mobile-login-open .app>.sidebar .sidebar-section.squad-hub{display:none!important}
   body.has-bottom-nav.mobile-login-open .app .main,
