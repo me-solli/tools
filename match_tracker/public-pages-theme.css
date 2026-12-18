@@ -298,13 +298,13 @@ body.has-bottom-nav .hero-wrap .hero-overlay{display:flex;align-items:center;jus
 body.has-bottom-nav .hero-wrap .hero-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;padding:0;background:transparent;text-align:center;transform:translateY(-8px)}
 body.has-bottom-nav .hero-wrap .hero-logo{display:block;box-sizing:border-box;width:48px;height:48px;flex:0 0 48px;overflow:hidden;border:0;border-radius:0;background:transparent}
 body.has-bottom-nav .hero-wrap .hero-logo img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 6px,#000 calc(100% - 6px),transparent 100%),linear-gradient(180deg,transparent 0,#000 6px,#000 calc(100% - 6px),transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 6px,#000 calc(100% - 6px),transparent 100%),linear-gradient(180deg,transparent 0,#000 6px,#000 calc(100% - 6px),transparent 100%);mask-composite:intersect}
-body.has-bottom-nav .hero-wrap .hero-title{margin:0;color:#d9d2e8;font-size:26px;font-weight:720;line-height:1.04;letter-spacing:-.02em}
-body.has-bottom-nav .hero-wrap .hero-kicker{margin:0;color:#d9d2e8;font-size:8px;font-weight:700;letter-spacing:.16em;line-height:1.15;white-space:nowrap}
+body.has-bottom-nav .hero-wrap .hero-title{margin:0;color:#d9d2e8;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:26px;font-weight:650;line-height:1.08;letter-spacing:-.005em}
+body.has-bottom-nav .hero-wrap .hero-kicker{margin:0;color:#d9d2e8;font-size:9px;font-weight:650;letter-spacing:.11em;line-height:1.2;white-space:nowrap}
 @media(max-width:780px){
   body.has-bottom-nav .hero-wrap .hero-banner-img{height:123px;min-height:123px}
   body.has-bottom-nav .hero-wrap .hero-logo{width:42px;height:42px;flex-basis:42px}
   body.has-bottom-nav .hero-wrap .hero-title{font-size:24px}
-  body.has-bottom-nav .hero-wrap .hero-kicker{font-size:7px;letter-spacing:.13em}
+  body.has-bottom-nav .hero-wrap .hero-kicker{font-size:8px;letter-spacing:.1em}
 }
 @media(max-width:780px){
   body.has-bottom-nav .app-bottom-nav{

@@ -16386,12 +16386,13 @@ body.has-bottom-nav{
   background:#30414b!important;
 }
 body.has-bottom-nav::before{
-  content:""!important;position:fixed!important;inset:0!important;z-index:-1!important;display:block!important;pointer-events:none!important;
+  content:""!important;position:fixed!important;inset:0!important;z-index:-2!important;display:block!important;pointer-events:none!important;
   background:
     radial-gradient(1000px 620px at 8% 0%,rgba(88,224,255,.10),transparent 62%),
     radial-gradient(900px 620px at 94% 15%,rgba(169,140,255,.075),transparent 62%),
     linear-gradient(180deg,rgba(59,79,90,.90),rgba(42,58,67,.92)),
     url("./img/bg_pitch_bw.jpg") center top/cover no-repeat!important;
+  opacity:1!important;filter:none!important;mix-blend-mode:normal!important;
 }
 .matchday-header-panel{position:relative}
 .matchday-header-panel::before{
@@ -17410,9 +17411,11 @@ body.has-bottom-nav .matchday-header-panel .weather-strip{
   mask-image:linear-gradient(90deg,transparent 0,#000 6px,#000 calc(100% - 6px),transparent 100%),linear-gradient(180deg,transparent 0,#000 6px,#000 calc(100% - 6px),transparent 100%);
   mask-composite:intersect
 }
-.matchday-header-panel .hero-title,.live-ticker-page-hero .hero-title,.empty-live-ticker>.hero-wrap .hero-title{margin:0!important}
+.matchday-header-panel .hero-title,.live-ticker-page-hero .hero-title,.empty-live-ticker>.hero-wrap .hero-title{
+  margin:0!important;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;font-weight:650!important;letter-spacing:-.005em!important;line-height:1.08!important
+}
 .matchday-header-panel .hero-kicker,.live-ticker-page-hero .hero-kicker,.empty-live-ticker>.hero-wrap .hero-kicker{
-  margin:0!important;color:#d9d2e8!important;font-size:8px!important;font-weight:700!important;letter-spacing:.16em!important;line-height:1.15!important;white-space:nowrap!important
+  margin:0!important;color:#d9d2e8!important;font-size:9px!important;font-weight:650!important;letter-spacing:.11em!important;line-height:1.2!important;white-space:nowrap!important
 }
 .live-ticker-page-hero .hero-banner-img,.empty-live-ticker>.hero-wrap .hero-banner-img{height:134px!important}
 .live-ticker-page-hero .hero-overlay,.empty-live-ticker>.hero-wrap .hero-overlay{justify-content:center!important;text-align:center!important}
@@ -17425,7 +17428,7 @@ body.has-bottom-nav .matchday-header-panel .weather-strip{
   .matchday-header-panel .hero-overlay{padding:7px 12px!important}
   .matchday-header-panel .hero-logo,.live-ticker-page-hero .hero-logo,.empty-live-ticker>.hero-wrap .hero-logo{width:42px!important;height:42px!important;flex-basis:42px!important}
   .matchday-header-panel .hero-title,.live-ticker-page-hero .hero-title,.empty-live-ticker>.hero-wrap .hero-title{font-size:24px!important;line-height:1.04!important}
-  .matchday-header-panel .hero-kicker,.live-ticker-page-hero .hero-kicker,.empty-live-ticker>.hero-wrap .hero-kicker{font-size:7px!important;letter-spacing:.13em!important}
+  .matchday-header-panel .hero-kicker,.live-ticker-page-hero .hero-kicker,.empty-live-ticker>.hero-wrap .hero-kicker{font-size:8px!important;letter-spacing:.1em!important}
 }
 </style>
 <style id="next-game-card-identity">
