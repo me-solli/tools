@@ -12016,7 +12016,7 @@ function renderLastMatchday(){
     <span class="last-recap-side away"><span class="last-recap-crest">${teamCrestMarkup(getMatchSides(match).away)}</span><span class="last-recap-name">${getMatchSides(match).away}</span></span>
   </div>
   <div class="last-recap-scoreline"><div class="last-recap-score">${getMatchScore(match).home} : ${getMatchScore(match).away}</div><div class="last-recap-result ${result.cls}">${result.text}</div></div>
-</div></div><details class="last-recap-details"><summary>Spielinfos, Ereignisse &amp; Bilder</summary><div class="last-recap-detail-content"><div class="last-recap-meta">${match.time?"🕒 "+match.time:""}${location} • ${eventCount} Tracker-Ereignis${eventCount===1?"":"se"}</div><div class="last-recap-events">${eventPills||`<span class="last-event-pill">Keine Events</span>`}</div><div class="match-report-actions">${(match.report?.text||match.report?.attachment?.dataUrl)?`<button type="button" class="secondary match-report-button" onclick="openMatchReport('${match.id}')">📄 Spielbericht ansehen${hasAccess(activeTeam)?" / bearbeiten":""}</button>`:(hasAccess(activeTeam)?`<button type="button" class="secondary match-report-button" onclick="openMatchReport('${match.id}')">＋ Spielbericht hinzufügen</button>`:"")}</div><div class="last-recap-media" id="last-recap-media-${match.id}"><span class="last-recap-no-photo">📷 Bilder werden geladen …</span></div></div></details></article>`
+</div></div><details class="last-recap-details"><summary>Spielinfos, Ereignisse &amp; Bilder</summary><div class="last-recap-detail-content"><div class="last-recap-meta">${match.time?"🕒 "+match.time:""}${location} • ${eventCount} Tracker-Ereignis${eventCount===1?"":"se"}</div><div class="last-recap-events">${eventPills||`<span class="last-event-pill">Keine Events</span>`}</div><div class="last-recap-media" id="last-recap-media-${match.id}"><span class="last-recap-no-photo">📷 Bilder werden geladen …</span></div></div></details></article>`
         }).join("")}
       </div>
     </section>`
@@ -12586,10 +12586,6 @@ function renderTeamQuickBar(){
   if(!bar) return
   const allowed=!!activeTeam && hasAccess(activeTeam) && !isGuestTickerMode
   if(!allowed){bar.classList.remove("visible");bar.innerHTML="";return}
-  const latestPast=getLatestPastTeamMatch()
-  const reportMissing=!!latestPast&&!matchHasReport(latestPast)
-  const reportStatus=!latestPast?"Kein vergangenes Spiel":reportMissing?"⚠ Spielbericht fehlt":"✓ Bericht vorhanden"
-  const reportClass=reportMissing?"report-reminder-missing":"report-reminder-done"
   const lineupStatus=getUpcomingLineupStatus()
   const lineupLabel=lineupStatus.complete?"✓ Aufstellung geplant":"⚠ Aufstellung prüfen"
   const lineupClass=lineupStatus.complete?"quickbar-status-done":"quickbar-status-pending"
@@ -12598,11 +12594,9 @@ function renderTeamQuickBar(){
     <div class="quickbar-head"><span class="quickbar-kicker">⚽ Trainer-Zentrale</span><span class="quickbar-team">${escapeHtml(activeTeam)} · Teamzugang aktiv</span></div>
     <div class="quickbar-grid">
       <button type="button" class="quickbar-button" onclick="quickBarCreateMatch()"><span class="quickbar-button-top"><span class="qicon">＋</span>Spiel anlegen</span><small>Neues Spiel eintragen</small></button>
+      <button type="button" class="quickbar-button" onclick="quickBarLineup()"><span class="quickbar-button-top"><span class="qicon">👥</span>Aufstellung</span><small>Kader fürs nächste Spiel öffnen</small><span class="quickbar-status-pill ${lineupClass}">${lineupLabel}</span></button>
       <button type="button" class="quickbar-button" onclick="quickBarLiveTicker()"><span class="quickbar-button-top"><span class="qicon">◉</span>Live-Ticker</span><small>Laufendes oder nächstes Spiel</small></button>
       <button type="button" class="quickbar-button quickbar-push-button" onclick="openGuestAdminPushPairing()"><span class="quickbar-button-top"><span class="qicon">🔔</span>Anfragen-Push</span><small>Dieses Handy für Gastticker-Anfragen koppeln</small><span class="quickbar-status-pill ${isGuestAdminPushPaired(activeTeam)?"quickbar-status-done":"quickbar-status-pending"}">${isGuestAdminPushPaired(activeTeam)?"✓ Auf diesem Handy aktiv":"Push einrichten"}</span></button>
-      <button type="button" class="quickbar-button" onclick="quickBarLineup()"><span class="quickbar-button-top"><span class="qicon">👥</span>Aufstellung</span><small>Kader fürs nächste Spiel öffnen</small><span class="quickbar-status-pill ${lineupClass}">${lineupLabel}</span></button>
-      <button type="button" class="quickbar-button" onclick="openTeamTodos()"><span class="quickbar-button-top"><span class="qicon">☑</span>Aufgaben</span><small>Notizen & Aufgaben verwalten</small><span class="quickbar-status-pill ${getTeamTodos().filter(t=>t.status!=="Abgeschlossen").length?"quickbar-status-pending":"quickbar-status-done"}">${getTeamTodos().filter(t=>t.status!=="Abgeschlossen").length?`${getTeamTodos().filter(t=>t.status!=="Abgeschlossen").length} offen`:"✓ Alles erledigt"}</span></button>
-      <button type="button" class="quickbar-button quickbar-report-button" onclick="openLatestTeamMatchReport()"><span class="quickbar-button-top"><span class="qicon">📄</span>Spielbericht</span><small>${latestPast?`${escapeHtml(getMatchSides(latestPast).home)} · ${escapeHtml(formatDate(latestPast.date||""))}`:"Bericht zum letzten Spiel"}</small><span class="report-reminder ${reportClass}">${reportStatus}</span></button>
     </div>`
 }
 function isGuestAdminPushPaired(team){
@@ -12635,7 +12629,7 @@ function quickBarLineup(){
   const match=getNextTeamMatch()
   if(!match){showToast("Lege zuerst ein Spiel an","info");quickBarCreateMatch();return}
   jumpToMatch(match.id)
-  showToast("Spiel geöffnet – Aufstellung findest du in den Spielaktionen","info")
+  showToast("Spiel geöffnet – Kader, Startelf und Bearbeiten findest du direkt in den Spielaktionen","info")
 }
 function quickBarLiveTicker(){
   if(!hasAccess(activeTeam)) return showToast("🔒 Bitte zuerst anmelden","info")
@@ -16021,7 +16015,7 @@ body::after{
 .quickbar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px}
 .quickbar-kicker{font-size:10px;letter-spacing:.14em;font-weight:800;color:#76dff8;text-transform:uppercase}
 .quickbar-team{font-size:10px;color:#8ea6b1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.quickbar-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.quickbar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .quickbar-button{margin:0!important;width:100%;min-width:0;display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:center!important;gap:5px!important;padding:11px 12px!important;border:1px solid rgba(108,168,188,.2)!important;border-radius:10px!important;background:rgba(25,44,54,.88)!important;color:#edf7fb!important;text-align:left;white-space:normal;min-height:68px}
 .quickbar-button:hover{border-color:rgba(87,218,247,.5)!important;background:rgba(34,59,70,.95)!important}
 .quickbar-button-top{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;line-height:1.2}
