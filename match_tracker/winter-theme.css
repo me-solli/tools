@@ -1,0 +1,122 @@
+/* Warmer Match Tracker palette: soft pitch canvas with deep green surfaces. */
+:root{
+  color-scheme:light;
+  --winter-canvas:#e8e9df;
+  --winter-ink:#26342b;
+  --winter-muted:#69756b;
+  --winter-surface:#1d2b22;
+  --winter-surface-raised:#26372b;
+  --winter-line:rgba(191,176,126,.25);
+  --winter-gold:#c4b176;
+  --winter-gold-soft:rgba(196,177,118,.14);
+}
+
+html,body{background:var(--winter-canvas)!important}
+body.has-bottom-nav{
+  color:var(--winter-ink)!important;
+  background:var(--winter-canvas)!important;
+}
+body.has-bottom-nav::before{
+  background:
+    radial-gradient(900px 600px at 8% 0%,rgba(255,255,245,.5),transparent 65%),
+    linear-gradient(180deg,rgba(234,235,224,.82),rgba(224,228,218,.90)),
+    url("./img/bg_pitch_bw.jpg") center top/cover no-repeat!important;
+  opacity:1!important;filter:none!important;mix-blend-mode:normal!important;
+}
+body.has-bottom-nav::after{background:linear-gradient(180deg,rgba(245,245,236,.06),rgba(39,53,43,.08))!important}
+
+/* Reusable content surfaces stay dark for strong, consistent contrast. */
+body.has-bottom-nav :is(
+  .roster-card,.summary-card,.match-card,.stats-panel,.metric,.season-result,
+  .scorer-list li,.player,.summary-item,.datebox,.result,.plan-filters,
+  .segmented,.loading,.empty,.error,.ticker-upcoming-card,.ticker-upcoming-empty,
+  .live-ticker-shell,.live-score-big,.live-feed,.live-actions,.live-admin-panel,
+  .live-photos,.empty-live-status-card,.panel,.matches-panel,.sidebar-section,
+  .next-game-card,.last-matchday-card,#mobileStartTeam,#startMatchSwitcher,#mobilePushPanel
+){
+  background-color:var(--winter-surface)!important;
+  border-color:var(--winter-line)!important;
+  color:#f1f0e7!important;
+}
+body.has-bottom-nav :is(.roster-card,.summary-card,.stats-panel,.panel,.matches-panel,.sidebar-section){
+  background-image:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,0))!important;
+}
+body.has-bottom-nav :is(.player,.summary-item,.metric,.season-result,.scorer-list li,.datebox,.result){
+  background-color:var(--winter-surface-raised)!important;
+}
+body.has-bottom-nav :is(.nav,.app-bottom-nav){
+  background:rgba(25,38,29,.97)!important;
+  border-color:rgba(196,177,118,.32)!important;
+}
+body.has-bottom-nav .app-bottom-nav-links>a{color:#deded2!important}
+body.has-bottom-nav .app-bottom-nav-links>a.active{
+  background:rgba(196,177,118,.17)!important;border-color:rgba(196,177,118,.62)!important;color:#f4e9c2!important;
+}
+
+/* Warm gold replaces the old icy cyan/bright green as the main UI accent. */
+body.has-bottom-nav :is(.eyebrow,.section-title,.section-heading .section-title,.panel-kicker){color:#9e8748!important}
+body.has-bottom-nav .section-heading .section-title::before{background:linear-gradient(180deg,#c7b477,#8aa68a)!important}
+body.has-bottom-nav :is(.segmented button.active,.nav a[aria-current=page]){
+  background:var(--winter-gold-soft)!important;border-color:rgba(196,177,118,.50)!important;color:#f0e3b8!important;
+}
+body.has-bottom-nav :is(button:focus-visible,a:focus-visible,select:focus-visible){outline-color:#a88f50!important}
+body.has-bottom-nav .public-team-select,
+body.has-bottom-nav :is(.team-picker select,.filters select,.team-filter select){
+  background-color:var(--winter-surface)!important;border-color:var(--winter-line)!important;color:#f1f0e7!important;
+}
+body.has-bottom-nav .public-team-arrow{border-color:rgba(196,177,118,.45)!important;background:var(--winter-gold-soft)!important;color:#e8d69e!important}
+body.has-bottom-nav :is(.meta,.summary-card p,.page-sync-state,.public-weather-details){color:#c4c8b9!important}
+body.has-bottom-nav .footer{color:#667267!important;border-top-color:rgba(61,77,62,.16)!important}
+body.has-bottom-nav .footer a{color:#667267!important}
+
+/* The site header image remains dark; the weather strip now belongs to the green palette. */
+body.has-bottom-nav .public-weather-summary,
+body.has-bottom-nav .matchday-header-panel .weather-strip{
+  background:rgba(29,43,34,.94)!important;border-color:rgba(196,177,118,.22)!important;color:#e9e9de!important;
+}
+body.has-bottom-nav .public-weather-place,
+body.has-bottom-nav .public-weather-temp{color:#f1f0e7!important}
+
+/* Main app page shares the same cream canvas and forest-green card language. */
+html body.has-bottom-nav :is(.next-game-card,.last-matchday-card,.panel,.matches-panel,.sidebar-section,.roster-card,.summary-card,.match-card,.stats-panel,.metric,.season-result,.scorer-list li,.player,.summary-item,.ticker-upcoming-card,.ticker-upcoming-empty,.live-ticker-shell,.live-score-big,.live-feed,.live-actions,.live-admin-panel,.live-photos,.empty-live-status-card,#mobileStartTeam,#startMatchSwitcher,#mobilePushPanel){
+  background-color:var(--winter-surface)!important;
+  border-color:var(--winter-line)!important;
+  color:#f1f0e7!important;
+}
+html body.has-bottom-nav :is(.player,.summary-item,.metric,.season-result,.scorer-list li,.datebox,.result){background-color:var(--winter-surface-raised)!important}
+html body.has-bottom-nav :is(.app-bottom-nav,#startMatchSwitcher){background:rgba(25,38,29,.97)!important;border-color:rgba(196,177,118,.32)!important}
+html body.has-bottom-nav .app-bottom-nav-links>a.active{background:rgba(196,177,118,.17)!important;border-color:rgba(196,177,118,.62)!important;color:#f4e9c2!important}
+html body.has-bottom-nav .mobile-start-heading{color:#26342b!important}
+html body.has-bottom-nav .start-match-section-heading{color:#4d5d4d!important}
+html body.has-bottom-nav .start-match-switcher button[aria-selected="true"],
+html body.has-bottom-nav #startMatchSwitcher button.active{background:var(--winter-gold-soft)!important;border-color:rgba(196,177,118,.50)!important;color:#f4e9c2!important}
+html body.has-bottom-nav .matchday-header-panel .weather-strip{background:transparent!important}
+html body.has-bottom-nav .matchday-header-panel .weather-place,
+html body.has-bottom-nav .matchday-header-panel .weather-live{color:#e9e9de!important}
+html body.has-bottom-nav #liveMode{background:transparent!important}
+
+/* index.html has legacy style blocks late in the document; these selectors keep
+   the new canvas and surfaces in control from the first paint. */
+body.has-bottom-nav[data-start-match-view]{background:var(--winter-canvas)!important;color:var(--winter-ink)!important}
+body.has-bottom-nav[data-start-match-view]::before{
+  background:
+    radial-gradient(900px 600px at 8% 0%,rgba(255,255,245,.5),transparent 65%),
+    linear-gradient(180deg,rgba(234,235,224,.82),rgba(224,228,218,.90)),
+    url("./img/bg_pitch_bw.jpg") center top/cover no-repeat!important;
+  opacity:1!important;filter:none!important;mix-blend-mode:normal!important;
+}
+body.has-bottom-nav[data-start-match-view] :is(
+  .next-game-card,.last-matchday-card,.panel,.matches-panel,.sidebar-section,
+  .roster-card,.summary-card,.match-card,.stats-panel,.metric,.season-result,
+  .scorer-list li,.player,.summary-item,.ticker-upcoming-card,.ticker-upcoming-empty,
+  .live-ticker-shell,.live-score-big,.live-feed,.live-actions,.live-admin-panel,
+  .live-photos,.empty-live-status-card,#mobileStartTeam,#startMatchSwitcher,#mobilePushPanel
+){background-color:var(--winter-surface)!important;border-color:var(--winter-line)!important;color:#f1f0e7!important}
+body.has-bottom-nav[data-start-match-view] :is(.app-bottom-nav,#startMatchSwitcher){background:rgba(25,38,29,.97)!important;border-color:rgba(196,177,118,.32)!important}
+body.has-bottom-nav[data-start-match-view] .matchday-header-panel .weather-strip{background:rgba(29,43,34,.94)!important}
+body.has-bottom-nav[data-start-match-view] .mobile-start-heading{color:#26342b!important}
+
+@media(max-width:780px){
+  body.has-bottom-nav .plan-filters{background:transparent!important}
+  body.has-bottom-nav .plan-filters .segmented{background:rgba(29,43,34,.82)!important}
+}

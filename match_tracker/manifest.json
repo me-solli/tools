@@ -6,7 +6,7 @@
   "display": "fullscreen",
   "description": "Match Tracker für Spiele, Kader und Live-Events.",
   "background_color": "#30414b",
-  "theme_color": "#30414b",
+  "theme_color": "#e8e9df",
   "orientation": "portrait",
   "icons": [
     {
