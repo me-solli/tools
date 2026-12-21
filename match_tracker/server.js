@@ -1841,8 +1841,6 @@ app.post("/quick-game/create",(req,res)=>{
     const data=readData();
     const activeQuickGame=data.matches.find(match=>match?.quickGame&&match.team===team&&!match.liveState?.completed);
     if(activeQuickGame)return res.status(409).json({ok:false,error:"Für dieses Team läuft bereits ein Schnellspiel"});
-    const activeRegularGame=data.matches.find(match=>!match?.quickGame&&match.team===team&&match.liveState?.startTime&&!match.liveState?.completed);
-    if(activeRegularGame)return res.status(409).json({ok:false,error:"Für dieses Team ist bereits ein Live-Spiel aktiv oder pausiert"});
     const match={
       id:`quick_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`,
       team,opponent,date,time,
