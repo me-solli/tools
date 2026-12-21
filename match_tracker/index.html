@@ -6666,7 +6666,7 @@ body{
 #liveMode::before{
   background:
     linear-gradient(90deg,rgba(6,12,16,.96) 0%,rgba(7,14,18,.88) 48%,rgba(7,14,18,.94) 100%),
-    url("./img/matchday-football-bg.jpg") center/cover no-repeat !important;
+    url("./img/bg_pitch_bw.jpg") center top/cover no-repeat !important;
   opacity:.30 !important;
 }
 .live-ticker-shell{
@@ -8004,10 +8004,18 @@ button[title*="löschen" i]:hover{
 </style>
 
 <style id="critical-mobile-banner-image">
+body.has-bottom-nav .matchday-header-panel .hero-banner-img,
+body.has-bottom-nav #liveMode .live-ticker-page-hero .hero-banner-img,
+body.has-bottom-nav #liveMode .empty-live-ticker>.hero-wrap .hero-banner-img,
+body.has-bottom-nav .empty-live-ticker>.hero-wrap .hero-banner-img{background:#0b1820!important}
+body.has-bottom-nav .matchday-header-panel .hero-banner-img::before,
+body.has-bottom-nav #liveMode .live-ticker-page-hero .hero-banner-img::before,
+body.has-bottom-nav #liveMode .empty-live-ticker>.hero-wrap .hero-banner-img::before,
+body.has-bottom-nav .empty-live-ticker>.hero-wrap .hero-banner-img::before{
+  background:linear-gradient(90deg,rgba(4,10,14,.80) 0%,rgba(4,10,14,.53) 39%,rgba(4,10,14,.10) 82%),linear-gradient(180deg,rgba(5,12,16,.06),rgba(5,12,16,.34)),url("./img/matchtracker_banner_refresh.jpg") center 55%/cover no-repeat!important;
+  opacity:1!important;filter:saturate(.88) brightness(.98)!important
+}
 @media(max-width:780px){
-  body.has-bottom-nav .matchday-header-panel .hero-banner-img,
-  body.has-bottom-nav #liveMode .live-ticker-page-hero .hero-banner-img,
-  body.has-bottom-nav #liveMode .empty-live-ticker>.hero-wrap .hero-banner-img{background:#0b1820!important}
   body.has-bottom-nav .matchday-header-panel .hero-banner-img::before{
     background:linear-gradient(0deg,rgba(18,34,41,.44) 0%,rgba(18,34,41,.20) 20%,rgba(18,34,41,0) 68%),linear-gradient(90deg,rgba(4,10,14,.80) 0%,rgba(4,10,14,.48) 42%,rgba(4,10,14,.06) 82%),url("./img/matchtracker_banner_refresh.jpg") center 55%/cover no-repeat!important;
     opacity:1!important;filter:saturate(.88) brightness(.98)!important
@@ -15572,7 +15580,7 @@ body::after{
 #liveMode::before{
   background:
     linear-gradient(rgba(48,65,75,.78),rgba(42,58,67,.90)),
-    url("./img/matchday-football-bg.jpg") center/cover no-repeat !important;
+    url("./img/bg_pitch_bw.jpg") center top/cover no-repeat !important;
   opacity:1 !important;
 }
 
@@ -15639,7 +15647,7 @@ body::after{
   #liveMode::before{
     background:
       linear-gradient(rgba(48,65,75,.82),rgba(42,58,67,.92)),
-      url("./img/matchday-football-bg.jpg") center/cover no-repeat !important;
+      url("./img/bg_pitch_bw.jpg") center top/cover no-repeat !important;
   }
 }
 
