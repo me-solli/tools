@@ -8164,8 +8164,9 @@ if(document.documentElement.classList.contains("mt-app-launching")){
   <div class="main">
 
   <div id="saveStatus" style="font-size:12px;opacity:.7;margin-top:-10px;margin-bottom:10px"></div>
-  <div class="mobile-start-heading"><p class="mobile-start-description">Begegnungen und Benachrichtigungen deiner Mannschaft.</p><div id="mobileStartTeam" class="mobile-start-team" aria-live="polite"></div></div>
+  <div class="mobile-start-heading"><div class="home-greeting"><strong id="homeGreetingText">Willkommen</strong><button type="button" id="homeGreetingEdit" onclick="editHomeDisplayName()" aria-label="Deinen Namen für die Startseite und Gastticker-Anträge speichern">Name festlegen</button></div><p class="mobile-start-description">Begegnungen und Benachrichtigungen deiner Mannschaft.</p><div id="mobileStartTeam" class="mobile-start-team" aria-live="polite"></div></div>
   <div id="teamQuickBar" class="matchday-quickbar" aria-label="Trainer-Zentrale Schnellzugriff"></div>
+  <div id="homeLiveShortCard"></div>
   <div id="startMatchSectionHeading" class="start-match-section-heading" aria-hidden="true"><span>BEGEGNUNGEN</span></div>
   <div id="startMatchSwitcher" class="start-match-switcher" role="group" aria-label="Begegnungen auf der Startseite">
     <button type="button" data-start-view="next" aria-pressed="true" aria-controls="nextGameCard" onclick="setStartMatchView('next')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1Z"/></svg><span>Nächstes Spiel</span></button>
@@ -12200,36 +12201,42 @@ async function setNextGamePushReminder(matchId){
 
 function renderNextGameCard(){
   const box = document.getElementById("nextGameCard")
+  const liveBox = document.getElementById("homeLiveShortCard")
   if(!box) return
+  if(window.homeLiveMinuteInterval){clearInterval(window.homeLiveMinuteInterval);window.homeLiveMinuteInterval=null}
 
   if(!activeTeam){
     box.innerHTML = ""
+    if(liveBox)liveBox.innerHTML=""
     return
   }
 
   const liveMatch = findActiveLiveMatch()
 
-  if(liveMatch&&!liveMatch.quickGame){
-    const locationText = liveMatch.location ? `<div class="next-game-location">📍 ${liveMatch.location}</div>` : ""
-    box.innerHTML = `
-      <div class="next-game-card clickable live-now" onclick="handleNextGameCardClick(${liveMatch.id}, true)">
-        <div class="next-game-label">Jetzt live</div>
-        <div class="next-game-main">
-        <div class="next-game-teams">
-          <div class="next-game-title">
-            <span class="team-home"><span class="pairing-team-name">${getMatchSides(liveMatch).home}</span>${teamCrestMarkup(getMatchSides(liveMatch).home)}</span>
-            <span class="vs-pill">vs</span>
-            <span class="team-away">${teamCrestMarkup(getMatchSides(liveMatch).away)}<span class="pairing-team-name">${getMatchSides(liveMatch).away}</span></span>
-          </div>
-          <div class="next-game-sub">🔴 Live läuft gerade${liveMatch.time ? " • 🕒 " + liveMatch.time : ""}</div>
-          ${locationText}
-        </div>
-          <div class="next-game-score live">Jetzt live</div>
-        </div>
-      </div>
-    `
+  if(liveMatch&&liveMatch.liveState?.startTime&&!liveMatch.liveState?.pausedAt&&!liveMatch.liveState?.completed&&liveMatch.liveState?.phase!=="ended"){
+    box.innerHTML=""
+    const sides=getMatchSides(liveMatch)
+    const score=getMatchScore(liveMatch)
+    const minute=getHomeLiveMinuteLabel(liveMatch)
+    if(!liveBox)return
+    liveBox.innerHTML = `
+      <button type="button" class="home-live-short" aria-label="Live-Ticker öffnen: ${escapeHtml(sides.home)} ${score.home} zu ${score.away} ${escapeHtml(sides.away)}, ${minute}" onclick="handleNextGameCardClick(${JSON.stringify(liveMatch.id)}, true)">
+        <span class="home-live-indicator"><i></i> LIVE</span>
+        <span class="home-live-team home-live-home">${teamCrestMarkup(sides.home)}<span>${escapeHtml(sides.home)}</span></span>
+        <strong class="home-live-score">${score.home} : ${score.away}</strong>
+        <span class="home-live-team home-live-away">${teamCrestMarkup(sides.away)}<span>${escapeHtml(sides.away)}</span></span>
+        <span class="home-live-minute" data-home-live-minute>${minute}</span>
+        <span class="home-live-link">Ticker <b aria-hidden="true">↗</b></span>
+      </button>
+      ${getHomeLiveRecentEventsMarkup(liveMatch)}
+    window.homeLiveMinuteInterval=setInterval(()=>{
+      const current=findActiveLiveMatch(),clock=document.querySelector("#homeLiveShortCard [data-home-live-minute]")
+      if(!current||!clock){clearInterval(window.homeLiveMinuteInterval);window.homeLiveMinuteInterval=null;return}
+      clock.textContent=getHomeLiveMinuteLabel(current)
+    },10000)
     return
   }
+  if(liveBox)liveBox.innerHTML=""
 
   const now = new Date()
   const upcomingMatches = matches
@@ -12273,6 +12280,63 @@ function renderNextGameCard(){
       </div>
     </div>
   `
+}
+
+function getHomeLiveMinuteLabel(match, now=Date.now()){
+  const state=match?.liveState||{}
+  const period=Math.min(4,Math.max(1,Number(state.period)||1))
+  const startedAt=Number(state.startTime)
+  if(!Number.isFinite(startedAt)||startedAt<=0)return "Bereit"
+  const elapsed=Math.max(0,Math.floor((now-startedAt-Math.max(0,Number(state.pausedTotal)||0))/1000))
+  if(match.quickGame){
+    const duration=Math.max(60,Number(match.quickDurationMinutes||12)*60)
+    return `${Math.min(Math.max(1,Math.floor(duration/60)),Math.floor(Math.min(elapsed,duration)/60)+1)}′`
+  }
+  const regularLimit=period===1?900:899
+  if(elapsed>=regularLimit)return `${period*15}+${Math.floor((elapsed-regularLimit)/60)+1}′`
+  return `${(period-1)*15+Math.floor(elapsed/60)+1}′`
+}
+
+function getHomeLiveRecentEventsMarkup(match){
+  const events=(Array.isArray(match?.events)?match.events:[])
+    .filter(event=>["goal","goalAgainst","ownGoal","yellow","red","sub","substitution"].includes(event?.type))
+    .sort((a,b)=>Number(a.minute||0)-Number(b.minute||0)||Number(a.time||0)-Number(b.time||0))
+    .slice(-3)
+  if(!events.length)return ""
+  const details=events.map(event=>{
+    const minute=event.minute!=null&&event.minute!==""?`${escapeHtml(String(event.minute))}′`:""
+    let text=""
+    if(event.type==="goal")text=`⚽ ${minute} ${escapeHtml(event.player||"Tor")}`
+    else if(event.type==="goalAgainst")text=`🥅 ${minute} Gegentor${event.opponentNumber?` · Nr. ${escapeHtml(String(event.opponentNumber))}`:""}`
+    else if(event.type==="ownGoal")text=`⚽ ${minute} Eigentor`
+    else if(event.type==="yellow")text=`🟨 ${minute} ${escapeHtml(event.player||"Gelb")}`
+    else if(event.type==="red")text=`🟥 ${minute} ${escapeHtml(event.player||"Rot")}`
+    else text=`🔄 ${minute} Auswechslung`
+    return `<span class="home-live-event">${text}</span>`
+  })
+  return `<div class="home-live-events" aria-label="Letzte Live-Ereignisse">${details.join("")}</div>`
+}
+
+function getHomeDisplayName(){
+  try{return String(localStorage.getItem("matchTrackerDisplayName")||"").trim().slice(0,40)}catch{return ""}
+}
+function saveHomeDisplayName(name){
+  try{if(name)localStorage.setItem("matchTrackerDisplayName",name);else localStorage.removeItem("matchTrackerDisplayName")}catch{}
+}
+function renderHomeGreeting(){
+  const greeting=document.getElementById("homeGreetingText"),edit=document.getElementById("homeGreetingEdit")
+  if(!greeting||!edit)return
+  const name=getHomeDisplayName()
+  greeting.textContent=name?`Hallo ${name}`:"Willkommen"
+  edit.textContent=name?"✎":"Name festlegen"
+  edit.setAttribute("aria-label",name?"Gespeicherten Namen ändern":"Deinen Namen speichern")
+}
+function editHomeDisplayName(){
+  openFormModal("Dein Name auf diesem Gerät",[{id:"homeDisplayName",type:"text",value:getHomeDisplayName(),placeholder:"Zum Beispiel Daniel",maxLength:40}],values=>{
+    const name=String(values.homeDisplayName||"").trim().replace(/\s+/g," ").slice(0,40)
+    saveHomeDisplayName(name)
+    renderHomeGreeting()
+  },{submitLabel:"Speichern"})
 }
   
 
@@ -12778,6 +12842,7 @@ function deleteTeamTodo(id){
 function renderAll(){
 
   updateGuestAdminPushVisibility()
+  renderHomeGreeting()
   renderMobileTeamIdentity()
   renderTeamQuickBar()
   renderNextGameCard()
@@ -14777,7 +14842,7 @@ function requestGuestTicker(matchId){
   box.className="modal-box guest-approval-modal guest-request-modal";
   box.innerHTML=`<div class="modal-header"><div class="modal-title">Gastticker beantragen</div></div>
     <p class="guest-request-explainer">Erlaube eine Push-Mitteilung nur für diesen Antrag. Bei der Freigabe bekommst du einmalig den direkten Link zum Live-Ticker – keine allgemeinen Spielmeldungen.</p>
-    <label class="guest-approval-password-label" for="guestTickerRequestName">Dein Name</label><input id="guestTickerRequestName" type="text" autocomplete="name" maxlength="40" placeholder="Name eingeben">
+    <label class="guest-approval-password-label" for="guestTickerRequestName">Dein Name</label><input id="guestTickerRequestName" type="text" autocomplete="name" maxlength="40" placeholder="Name eingeben" value="${escapeHtml(getHomeDisplayName())}">
     <div id="guestTickerRequestError" class="guest-admin-push-error" aria-live="polite"></div>
     <div class="modal-actions"><button id="guestTickerRequestSubmit" class="primary" type="button">Push erlauben &amp; beantragen</button><button class="secondary" type="button" onclick="closeModal()">Abbrechen</button></div>`;
   modal.classList.remove("hidden");modal.style.display="flex";
@@ -14785,6 +14850,7 @@ function requestGuestTicker(matchId){
     const name=String(box.querySelector("#guestTickerRequestName").value||"").trim().replace(/\s+/g," ");
     const errorBox=box.querySelector("#guestTickerRequestError"),button=box.querySelector("#guestTickerRequestSubmit");
     if(!name||name.length>40){errorBox.textContent="Bitte deinen Namen eingeben (max. 40 Zeichen).";return}
+    saveHomeDisplayName(name);renderHomeGreeting()
     button.disabled=true;errorBox.textContent="";
     try{
       if(!window.isSecureContext||!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))throw new Error("Dieser Browser unterstützt keine Push-Mitteilungen für Gastticker-Anfragen.");
@@ -17696,5 +17762,61 @@ body.has-bottom-nav .matchday-header-panel .weather-strip{
 }
 </style>
 <script src="./public-page-ui.js" defer></script>
+<style id="compact-mobile-match-actions">
+@media(max-width:780px){
+  #matchForm{padding:10px!important;border-radius:10px!important}
+  #matchForm .match-form-row{gap:7px!important;margin-bottom:8px!important}
+  #matchForm .match-form-row input,
+  #matchForm .match-form-row select{height:38px!important;min-height:38px!important;padding:0 9px!important;font-size:12px!important}
+  #matchForm #createBtn{height:36px!important;min-height:36px!important;padding:0 11px!important;font-size:11px!important}
+  #createMatchBox>.add-btn{height:36px!important;min-height:36px!important;padding:0 12px!important;font-size:11px!important}
+  .matches-grid .match-actions-right{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:center!important;justify-content:stretch!important;gap:6px!important;padding-top:7px!important}
+  .matches-grid .match-actions-right button{box-sizing:border-box!important;width:100%!important;min-width:0!important;height:34px!important;min-height:34px!important;padding:0 4px!important;gap:4px!important;font-size:9px!important;line-height:1!important;white-space:nowrap!important}
+  .matches-grid .match-actions-right button>span[aria-hidden="true"]{font-size:11px!important}
+  .matches-grid .match-actions-right .match-action-label{font-size:9px!important;letter-spacing:-.01em!important}
+}
+@media(max-width:360px){
+  .matches-grid .match-actions-right{gap:4px!important}
+  .matches-grid .match-actions-right button{padding:0 2px!important;font-size:8px!important}
+  .matches-grid .match-actions-right .match-action-label{font-size:8px!important}
+}
+.home-live-short{
+  display:grid!important;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto auto!important;
+  align-items:center!important;gap:8px!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;
+  min-height:54px!important;margin:0 0 12px!important;padding:8px 11px!important;
+  border:1px solid rgba(88,224,255,.24)!important;border-left:3px solid #54d6df!important;border-radius:10px!important;
+  background:linear-gradient(105deg,rgba(37,68,70,.94),rgba(22,39,42,.94))!important;
+  color:#edf5ed!important;text-align:left!important;box-shadow:0 8px 20px rgba(10,24,28,.12)!important;cursor:pointer!important;
+}
+.home-live-indicator{display:inline-flex!important;align-items:center!important;gap:5px!important;color:#cbe88d!important;font-size:9px!important;font-weight:900!important;letter-spacing:.1em!important}
+.home-live-indicator i{width:7px;height:7px;border-radius:50%;background:#a9df67;box-shadow:0 0 8px rgba(169,223,103,.55);animation:home-live-pulse 1.6s ease-in-out infinite}
+.home-live-team{display:flex!important;align-items:center!important;gap:5px!important;min-width:0!important;color:#eef3e9!important;font-size:11px!important;font-weight:750!important}
+.home-live-team>span:last-child{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.home-live-team img,.home-live-team svg,.home-live-team .club-crest{display:block!important;flex:0 0 20px!important;width:20px!important;height:22px!important;object-fit:contain!important}
+.home-live-score{padding:5px 8px!important;border:1px solid rgba(196,177,118,.34)!important;border-radius:7px!important;background:rgba(196,177,118,.11)!important;color:#e5ca78!important;font-size:14px!important;font-weight:900!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important}
+.home-live-minute{color:#d9e2d5!important;font-size:11px!important;font-weight:850!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important}
+.home-live-link{display:inline-flex!important;align-items:center!important;gap:3px!important;color:#9be2e2!important;font-size:9px!important;font-weight:800!important;white-space:nowrap!important}
+.home-live-link b{font-size:12px!important}
+.home-live-events{display:flex!important;flex-wrap:wrap!important;gap:5px!important;margin:5px 0 12px!important;padding:0 2px!important}
+.home-live-event{display:inline-flex!important;align-items:center!important;min-height:22px!important;padding:3px 7px!important;border:1px solid rgba(180,220,232,.13)!important;border-radius:6px!important;background:rgba(28,45,48,.58)!important;color:#d9e3dc!important;font-size:9px!important;font-weight:650!important;line-height:1.2!important}
+.home-greeting{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important}
+.home-greeting strong{min-width:0!important;overflow:hidden!important;color:#f2f6f7!important;font-size:24px!important;font-weight:800!important;letter-spacing:-.035em!important;line-height:1.12!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.home-greeting button{flex:0 0 auto!important;min-height:25px!important;padding:3px 7px!important;border:1px solid rgba(180,220,232,.16)!important;border-radius:6px!important;background:rgba(20,35,42,.35)!important;color:#b9c9cb!important;font-size:9px!important;font-weight:700!important}
+@keyframes home-live-pulse{50%{opacity:.55;box-shadow:0 0 3px rgba(169,223,103,.35)}}
+@media(max-width:780px){
+  .home-live-short{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto!important;gap:6px!important;min-height:50px!important;padding:7px 8px!important}
+  .home-live-team{gap:4px!important;font-size:10px!important}
+  .home-live-team img,.home-live-team svg,.home-live-team .club-crest{flex-basis:18px!important;width:18px!important;height:20px!important}
+  .home-live-score{padding:4px 6px!important;font-size:12px!important}
+  .home-live-link{display:none!important}
+  .home-greeting strong{font-size:25px!important}
+}
+@media(max-width:380px){
+  .home-live-short{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto!important;gap:4px!important;padding:6px!important}
+  .home-live-indicator{font-size:8px!important}
+  .home-live-team{font-size:9px!important}
+  .home-live-minute{font-size:10px!important}
+}
+</style>
 </body>
 </html>

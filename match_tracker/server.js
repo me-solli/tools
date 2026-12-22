@@ -203,7 +203,26 @@ function notifyMatchChanges(previous,next){
   const newGoals=(Array.isArray(next.events)?next.events:[]).filter(event=>["goal","goalAgainst","ownGoal"].includes(event?.type)&&!oldEvents.has(eventSignature(event)))
   for(const event of newGoals){
     const minute=Number.isFinite(Number(event.minute))?` · ${event.minute}. Minute`:""
-    notifications.push({title:"🥅 Tor gefallen",body:`${scoreText}${minute}`,url:"./index.html#ticker",tag:`match-${next.id}-goal-${eventSignature(event)}`})
+    const forUs=event.type==="goal"||(event.type==="ownGoal"&&event.ownGoalResult==="forUs")
+    const scoringTeam=forUs?(next.team||"Unsere Mannschaft"):(next.opponent||"Gegner")
+    let scorer=""
+    if(event.type==="goal") scorer=String(event.player||"").trim()
+    else if(event.type==="goalAgainst") scorer=event.opponentNumber?`Gegner Nr. ${String(event.opponentNumber).trim()}`:"Gegner"
+    else {
+      const side=event.ownGoalResult==="forUs"?"Gegner":"Spieler"
+      scorer=`Eigentor ${side}${event.playerNumber?` Nr. ${String(event.playerNumber).trim()}`:""}`
+    }
+    const scoreLine=`${score.home}–${score.away}`
+    const title=scorer&&event.type==="goal"
+      ? `⚽ Tor durch ${scorer}`
+      : forUs?`⚽ Tor für ${scoringTeam}`:`🥅 Tor für ${scoringTeam}`
+    const scorerDetail=event.type==="goal"?"":(scorer?` · ${scorer}`:"")
+    notifications.push({
+      title,
+      body:`${scoringTeam} · ${scoreLine}${scorerDetail}${minute}`,
+      url:"./index.html#ticker",
+      tag:`match-${next.id}-goal-${eventSignature(event)}`
+    })
   }
   if(!oldState.completed && state.completed){
     notifications.push({title:"🏁 Spiel beendet",body:scoreText,url:"./index.html#ticker",tag:`match-${next.id}-finished`})
