@@ -8789,7 +8789,7 @@ function buildPlayerSelectionModal(title, entries, onSelect){
 
   const cancel = document.createElement("button")
   cancel.type = "button"
-  cancel.className = "danger-outline"
+  cancel.className = "secondary"
   cancel.innerText = "Abbrechen"
   cancel.onclick = closeModal
   box.appendChild(cancel)
@@ -8834,6 +8834,8 @@ function openFormModal(title, fields, onSubmit, options = {}){
     }
 
     element.id = field.id
+    element.classList.add("modal-control")
+    element.setAttribute("aria-label",field.label||field.placeholder||field.id)
     box.appendChild(element)
   })
 
@@ -12301,31 +12303,34 @@ function renderHomeOverview(){
   const box=document.getElementById("homeOverview")
   if(!box)return
   const now=Date.now()
-  const all=matches.filter(match=>match?.team&&match?.date&&!match.quickGame).map(match=>{
-    const time=String(match.time||"23:59").slice(0,5)
-    const date=new Date(`${match.date}T${time}:00`)
-    const hasScore=Boolean(match.liveState?.completed)||(Array.isArray(match.events)&&match.events.some(event=>["goal","goalAgainst","ownGoal"].includes(event?.type)))
-    return {match,date,hasScore}
-  }).filter(item=>!Number.isNaN(item.date.getTime()))
-  const upcoming=all.filter(item=>item.date.getTime()>=now&&!item.match.liveState?.startTime)
-    .sort((a,b)=>a.date-b.date).slice(0,2)
-  const results=all.filter(item=>item.hasScore)
-    .sort((a,b)=>b.date-a.date).slice(0,3)
-  const entries=[...results.map(item=>({...item,kind:"result"})),...upcoming.map(item=>({...item,kind:"upcoming"}))].slice(0,5)
-  if(!entries.length){box.innerHTML="";return}
+  const teamNames=[...new Set([...(Array.isArray(teams)?teams:[]),...matches.map(match=>match?.team).filter(Boolean)])]
+  const groups=teamNames.map(team=>{
+    const all=matches.filter(match=>match?.team===team&&match?.date&&!match.quickGame).map(match=>{
+      const time=String(match.time||"23:59").slice(0,5)
+      const date=new Date(`${match.date}T${time}:00`)
+      const hasScore=Boolean(match.liveState?.completed)||(Array.isArray(match.events)&&match.events.some(event=>["goal","goalAgainst","ownGoal"].includes(event?.type)))
+      return {match,date,hasScore}
+    }).filter(item=>!Number.isNaN(item.date.getTime()))
+    const latest=all.filter(item=>item.hasScore&&(item.date.getTime()<now||item.match.liveState?.completed)).sort((a,b)=>b.date-a.date).slice(0,1).map(item=>({...item,kind:"result"}))
+    const upcoming=all.filter(item=>item.date.getTime()>=now&&!item.match.liveState?.startTime)
+      .sort((a,b)=>a.date-b.date).slice(0,2).map(item=>({...item,kind:"upcoming"}))
+    return {team,entries:[...latest,...upcoming]}
+  }).filter(group=>group.entries.length)
+  if(!groups.length){box.innerHTML="";return}
+  const entryCount=groups.reduce((sum,group)=>sum+group.entries.length,0)
   box.innerHTML=`<section class="home-overview" aria-label="Letzte Ergebnisse und nächste Termine">
-    <div class="home-overview-heading"><span>VEREINSÜBERBLICK</span><small>${entries.length} Einträge</small></div>
-    <div class="home-overview-list">${entries.map(({match,date,hasScore,kind})=>{
+    <div class="home-overview-heading"><span>VEREINSÜBERBLICK</span><small>${groups.length} Mannschaften · ${entryCount} Einträge</small></div>
+    <div class="home-overview-list">${groups.map(({team,entries})=>`<section class="home-overview-team"><h3>${teamCrestMarkup(team)}<span>${escapeHtml(team)}</span></h3>${entries.map(({match,date,hasScore,kind})=>{
       const sides=getMatchSides(match),score=getMatchScore(match)
       const result=kind==="result"&&hasScore
       const label=result?`${score.home} : ${score.away}`:(match.time||"Termin")
-      const subline=result?(match.liveState?.completed?"Beendet":"Ergebnis"):`Termin · ${match.homeAway==="away"?"Auswärts":"Heimspiel"}`
+      const subline=result?(match.liveState?.completed?"Beendet":"Ergebnis"):`${kind==="upcoming"?"Nächstes Spiel":"Termin"} · ${match.homeAway==="away"?"Auswärts":"Heimspiel"}`
       return `<div class="home-overview-item ${result?"is-result":"is-fixture"}">
         <span class="home-overview-date"><b>${String(date.getDate()).padStart(2,"0")}</b><small>${date.toLocaleDateString("de-DE",{month:"short"}).replace(".","")}</small></span>
-        <span class="home-overview-copy"><strong>${escapeHtml(match.team)}</strong><small>${escapeHtml(sides.home)} <i>vs</i> ${escapeHtml(sides.away)} · ${subline}</small></span>
+        <span class="home-overview-copy"><small>${escapeHtml(sides.home)} <i>vs</i> ${escapeHtml(sides.away)} · ${subline}</small></span>
         <span class="home-overview-value">${label}</span>
       </div>`
-    }).join("")}</div>
+    }).join("")}</section>`).join("")}</div>
   </section>`
 }
 
@@ -17814,6 +17819,9 @@ body.has-bottom-nav .matchday-header-panel .weather-strip{
 .home-overview-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px;padding:0 2px;color:#a8e8ec;font-size:9px;font-weight:850;letter-spacing:.13em}
 .home-overview-heading small{color:#aab8bf;font-size:9px;font-weight:650;letter-spacing:0}
 .home-overview-list{display:grid;gap:4px}
+.home-overview-team{min-width:0;margin:3px 0 7px}
+.home-overview-team h3{display:flex;align-items:center;gap:7px;margin:0;padding:4px 5px 5px;color:#e9f1f3;font-size:10px;font-weight:800;line-height:1.2}
+.home-overview-team h3 img,.home-overview-team h3 svg,.home-overview-team h3 .club-crest{display:block;flex:0 0 18px;width:18px;height:20px;object-fit:contain}
 .home-overview-item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:43px;padding:5px 8px;border-bottom:1px solid rgba(180,220,232,.12);background:linear-gradient(90deg,rgba(230,241,245,.045),rgba(211,229,235,.012));}
 .home-overview-date{display:grid;place-items:center;align-content:center;line-height:1}
 .home-overview-date b{font-size:13px;font-weight:850;font-variant-numeric:tabular-nums}
@@ -17844,6 +17852,30 @@ body.has-bottom-nav .matchday-header-panel .weather-strip{
   .home-live-minute{font-size:10px!important}
   .home-overview-item{grid-template-columns:31px minmax(0,1fr) auto;gap:6px;padding-right:5px}
   .home-overview-copy small{font-size:8px}
+}
+</style>
+<style id="refined-app-dialogs">
+#modal.modal{padding:20px!important;box-sizing:border-box!important;background:rgba(5,13,17,.74)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
+#modal .modal-box{box-sizing:border-box!important;width:min(440px,calc(100vw - 32px))!important;max-height:min(78vh,680px)!important;gap:12px!important;padding:22px!important;overflow-y:auto!important;border:1px solid rgba(112,201,216,.22)!important;border-radius:16px!important;background:linear-gradient(145deg,rgba(35,57,65,.98),rgba(17,29,35,.985))!important;color:#eef4f5!important;box-shadow:0 24px 70px rgba(0,0,0,.42),inset 0 1px 0 rgba(230,248,251,.055)!important}
+#modal .modal-header{display:flex!important;align-items:center!important;min-height:26px!important;margin:0 0 2px!important;padding:0 0 10px!important;border-bottom:1px solid rgba(180,220,232,.12)!important}
+#modal .modal-title{color:#f3f7f8!important;font-size:16px!important;font-weight:800!important;line-height:1.35!important;letter-spacing:-.02em!important}
+#modal .modal-box>p:not(.quick-game-form-note){margin:0!important;color:#bdcbd0!important;font-size:12px!important;line-height:1.55!important}
+#modal .modal-box input:not([type="checkbox"]):not([type="radio"]),#modal .modal-box select,#modal .modal-box textarea,#modal .modal-box .modal-control{box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:10px 12px!important;border:1px solid rgba(117,169,184,.32)!important;border-radius:9px!important;outline:0!important;background:rgba(8,19,25,.58)!important;color:#f1f6f7!important;font:500 14px/1.35 Inter,ui-sans-serif,system-ui,sans-serif!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.18)!important;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease!important}
+#modal .modal-box input::placeholder,#modal .modal-box textarea::placeholder{color:#93a6ae!important;opacity:1!important}
+#modal .modal-box input:focus,#modal .modal-box select:focus,#modal .modal-box textarea:focus{border-color:rgba(88,224,255,.72)!important;background:rgba(12,28,35,.82)!important;box-shadow:0 0 0 3px rgba(88,224,255,.12)!important}
+#modal .modal-actions{display:flex!important;gap:9px!important;margin:4px 0 0!important;padding-top:12px!important;border-top:1px solid rgba(180,220,232,.11)!important}
+#modal .modal-actions button{flex:1 1 0!important;min-width:0!important;min-height:42px!important;padding:9px 12px!important;border-radius:9px!important;font:750 12px/1.2 Inter,ui-sans-serif,system-ui,sans-serif!important;box-shadow:none!important;transition:transform .14s ease,filter .14s ease,border-color .14s ease!important}
+#modal .modal-actions button:active{transform:translateY(1px)!important}
+#modal .modal-actions button.primary{border:1px solid rgba(88,224,255,.38)!important;background:linear-gradient(135deg,rgba(88,224,255,.16),rgba(88,224,255,.07))!important;color:#c9f5ff!important}
+#modal .modal-actions button.secondary{border:1px solid rgba(180,220,232,.2)!important;background:rgba(180,220,232,.07)!important;color:#d7e3e6!important}
+#modal .modal-actions button.danger-outline{border:1px solid rgba(255,111,135,.38)!important;background:rgba(255,111,135,.09)!important;color:#ffb8c2!important}
+#modal .modal-box button:not(.modal-actions button){border-radius:8px!important}
+@media(max-width:520px){
+  #modal.modal{align-items:flex-end!important;padding:12px 12px max(12px,env(safe-area-inset-bottom))!important}
+  #modal .modal-box{width:100%!important;max-height:min(76vh,620px)!important;padding:18px!important;border-radius:15px!important}
+  #modal .modal-title{font-size:15px!important}
+  #modal .modal-actions{gap:8px!important}
+  #modal .modal-actions button{min-height:44px!important;font-size:12px!important}
 }
 </style>
 </body>
