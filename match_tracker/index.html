@@ -12324,10 +12324,9 @@ function renderHomeOverview(){
       const sides=getMatchSides(match),score=getMatchScore(match)
       const result=kind==="result"&&hasScore
       const label=result?`${score.home} : ${score.away}`:(match.time||"Termin")
-      const subline=result?(match.liveState?.completed?"Beendet":"Ergebnis"):`${kind==="upcoming"?"Nächstes Spiel":"Termin"} · ${match.homeAway==="away"?"Auswärts":"Heimspiel"}`
       return `<div class="home-overview-item ${result?"is-result":"is-fixture"}">
         <span class="home-overview-date"><b>${String(date.getDate()).padStart(2,"0")}</b><small>${date.toLocaleDateString("de-DE",{month:"short"}).replace(".","")}</small></span>
-        <span class="home-overview-copy"><small>${escapeHtml(sides.home)} <i>vs</i> ${escapeHtml(sides.away)} · ${subline}</small></span>
+        <span class="home-overview-copy"><strong>${escapeHtml(sides.home)} <i>vs</i> ${escapeHtml(sides.away)}</strong>${result?`<small>${match.liveState?.completed?"Beendet":"Ergebnis"}</small>`:""}</span>
         <span class="home-overview-value">${label}</span>
       </div>`
     }).join("")}</section>`).join("")}</div>
